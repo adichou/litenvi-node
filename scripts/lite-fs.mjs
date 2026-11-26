@@ -5,12 +5,16 @@
 // 写不可能穿透真实磁盘（白名单口径曾让未声明路径静默走真实 fs，已废弃）。内存卷带真 fs
 // 错误语义（ENOENT/EEXIST/EISDIR/ENOTDIR/ENOTEMPTY/EBADF）；statSync 逐段解析符号链接
 // （跟随链接链，循环 ELOOP、悬空 ENOENT；lstat 保留链接条目且 size 为目标字符串字节长）；
+// statSync/lstatSync 支持 throwIfNoEntry：默认缺失抛 ENOENT，显式 false 返回 undefined；
+// 不吞掉 ENOTDIR、ELOOP、权限错误，也不改变 lstat 对悬空链接的识别。
+// readlinkSync 读取链接目标字符串（含悬空链接），支持 encoding/buffer；普通文件 EINVAL。
 // rename 覆盖既有目标按 rename(2) 口径（文件→目录 EISDIR、目录→文件 ENOTDIR、目录→非空
 // 目录 ENOTEMPTY）；copyFileSync 卷内支持 COPYFILE_EXCL（EEXIST），源缺失按 copyfile 口径
 // ENOENT。默认（未 mock）全量转发真实
 // node:fs，生产行为不变。错误注入是内存实现上的能力：inject({ op?, path?, code }) 对卷内
 // 命中操作抛指定 code 的 fs 错误（如 EACCES 模拟写入失败），返回移除函数；op 省略匹配全部
-// 操作，path 精确匹配。多路径操作默认按首个路径参数判定作用域；copyFileSync 从排除目录
+// 操作，path 精确匹配。多路径操作默认按首个路径参数判定作用域；symlinkSync 按第二参的
+// 链接创建位置判定（第一参只是保存的目标字符串）；copyFileSync 从排除目录
 // 复制到卷内时读取真实源并写入内存目标，不向真实目标写入；卷内触
 // 到未实现的 fs 面会明确报错（不静默落真实磁盘）。t_unmock() 移除内存实现（卷与规则随实例
 // 丢弃；markPersistent 登记的持久根子树除外——unmock 时快照、下次 mock 建卷后恢复，跨卷
@@ -21,6 +25,7 @@
 // t_stageStdin / t_releaseStdin 测试协作面装配与复位）：虚拟命令
 // 运行期 readFileSync(0)/readSync(0) 同步返回 spawnSync 输入快照，写侧 EBADF——stdin 协议类
 // 黑盒的同步读面。
+// 包内 i_memoryToken 提供不透明卷身份，供安装入口在 unmock/mock 后失效；业务不操作此标识。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -219,9 +224,9 @@ const f_createMemoryFs = () => {
             });
         },
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
-        statSync(target) { return f_stat(target, false); },
+        statSync(target, options) { return f_stat(target, false, options); },
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
-        lstatSync(target) { return f_stat(target, true); },
+        lstatSync(target, options) { return f_stat(target, true, options); },
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
         utimesSync(target, atime, mtime) {
             f_guard('utimesSync', target);
@@ -367,6 +372,14 @@ const f_createMemoryFs = () => {
                 f_fail('ENOENT', 'symlink', linkPath);
             hit.parent.files.set(hit.name, { data: Buffer.alloc(0), mtimeMs: Date.now(), symlink: String(target) });
         },
+        // 私有：读取链接本身，避免卸载时跟随目标而误删无关命令。
+        readlinkSync(target, options) {
+            f_guard('readlinkSync', target);
+            const hit = f_statEntry(target, true, 'readlink');
+            if (hit.kind !== 'symlink') f_fail('EINVAL', 'readlink', target);
+            const encoding = typeof options === 'string' ? options : options?.encoding;
+            return encoding === 'buffer' ? Buffer.from(hit.file.symlink) : Buffer.from(hit.file.symlink).toString(encoding || 'utf8');
+        },
         // 最小 fd 面：serveCmd 冷启动经 fs.openSync(logFile,'a') 拿 stdio fd——内存卷按打开即建
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
         openSync(target, flags = 'r') {
@@ -487,10 +500,15 @@ const f_createMemoryFs = () => {
         return { kind: 'dir', node };
     };
     // 私有方法：仅在本文件实现中使用，不导出。
-    const f_stat = (target, linkOnly) => {
+    const f_stat = (target, linkOnly, options) => {
         f_guard(linkOnly ? 'lstatSync' : 'statSync', target);
         const syscall = linkOnly ? 'lstat' : 'stat';
-        const hit = f_statEntry(target, linkOnly, syscall);
+        let hit;
+        try { hit = f_statEntry(target, linkOnly, syscall); }
+        catch (error) {
+            if (options?.throwIfNoEntry === false && error.code === 'ENOENT') return undefined;
+            throw error;
+        }
         if (hit.kind === 'symlink')
             // lstat 末段链接：不解析目标，size 为目标字符串字节长（对齐真实 lstat）
             return {
@@ -632,6 +650,12 @@ const f_isPassthrough = (target) => {
     return !f_scoped(target);
 };
 
+// 内部：命令实现写产物前核对作用域，禁止把模拟安装写进真实排除目录。
+export function i_isMemoryPath(target) { return f_memory !== null && f_scoped(String(target)); }
+
+// 内部：不透明的当前内存世界标识，供命令登记随卷复位失效，不允许消费方操作卷实现。
+export function i_memoryToken() { return f_memory; }
+
 const facade = new Proxy({}, {
     // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
     get(_target, prop) {
@@ -686,7 +710,8 @@ const facade = new Proxy({}, {
             // 混入判定会让排除目录内的文件被误路由进内存卷（黑名单模式下 'utf8' 恒视为卷内
             // 路径）；多路径操作（rename/copy/cp）同样按首个路径定作用域，跨界操作源需已在卷内。
             // 无路径参数的操作（fd 类已在上文分流）有内存实现则落内存卷。
-            const pathArg = typeof args[0] === 'string' ? args[0] : null;
+            const scopeArg = prop === 'symlinkSync' ? args[1] : args[0];
+            const pathArg = typeof scopeArg === 'string' ? scopeArg : null;
             if ((pathArg !== null && f_scoped(pathArg)) || (pathArg === null && memoryFn)) {
                 if (!memoryFn)
                     throw new Error(`lite-fs 内存实现未覆盖根内操作 fs.${String(prop)}——补充实现，或确认该路径属于运行数据`);

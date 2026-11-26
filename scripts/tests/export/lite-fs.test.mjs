@@ -10,6 +10,23 @@ const selfFile = new URL(import.meta.url).pathname; // 系统本体文件（真�
 const EXCLUDED = selfFile.slice(0, selfFile.lastIndexOf('/')); // 排除目录：本测试目录（真实磁盘）
 const ROOT = '/data/lite-fs-root'; // 内存卷路径（真实磁盘不存在的绝对路径）
 
+/** 场景：readlink 读取链接原文，支持 Buffer 与编码，悬空可读且其他输入按标准报错。 */
+test('readlinkSync：目标字符串、编码与错误语义', function test_readlinkSync_目标字符串_编码与错误语义() {
+  liteFs.t_unmock();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    liteFs.mkdirSync(ROOT, { recursive: true });
+    liteFs.writeFileSync(`${ROOT}/file`, '内容');
+    liteFs.symlinkSync('file', `${ROOT}/link`);
+    liteFs.symlinkSync('../不存在', `${ROOT}/dangling`);
+    assert.equal(liteFs.readlinkSync(`${ROOT}/link`), 'file', '应返回原始相对路径，不跟随目标');
+    assert.equal(liteFs.readlinkSync(`${ROOT}/dangling`, 'utf8'), '../不存在', '悬空链接的目标字符串应可读');
+    assert.deepEqual(liteFs.readlinkSync(`${ROOT}/dangling`, { encoding: 'buffer' }), Buffer.from('../不存在'), 'buffer 编码应返回原始路径字节');
+    assert.throws(() => liteFs.readlinkSync(`${ROOT}/file`), { code: 'EINVAL' }, '普通文件不是链接');
+    assert.throws(() => liteFs.readlinkSync(`${ROOT}/missing`), { code: 'ENOENT' }, '缺失路径应报 ENOENT');
+  } finally { liteFs.t_unmock(); }
+});
+
 /** 场景：作用域参数前置校验——exclude 必填、已废弃的 roots 白名单口径拒绝。 */
 test('exclude 必填：mock() 不带 exclude（含仅传已废弃的 roots）应拒绝', function test_exclude_必填_mock_不带_exclude_含仅传已废弃的_roots_应拒绝() {
   // 输入：mock() 不带任何参数
@@ -51,6 +68,57 @@ test('卷内内存卷基本面：mkdir/write/read/append/readdir/stat 自洽', f
     assert.ok(typeof st.ctimeMs === 'number', 'ctimeMs 应为数值');
     const dirStat = liteFs.statSync(`${ROOT}/a/b`);
     assert.ok(dirStat.mtime instanceof Date, '目录 stat 时间面同样应为 Date');
+  } finally {
+    liteFs.t_unmock();
+  }
+});
+
+/** 场景：stat/lstat 显式关闭缺失报错时返回 undefined，默认与显式 true 仍抛 ENOENT。 */
+test('stat/lstat：throwIfNoEntry 控制缺失路径报错', function test_stat_lstat_throwIfNoEntry_控制缺失路径报错() {
+  liteFs.t_unmock();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    for (const name of ['statSync', 'lstatSync']) {
+      for (const target of [`${ROOT}/missing`, `${ROOT}/missing-parent/child`]) {
+        assert.throws(() => liteFs[name](target), { code: 'ENOENT' }, `${name} 默认应对缺失路径报错：${target}`);
+        assert.throws(() => liteFs[name](target, { throwIfNoEntry: true }), { code: 'ENOENT' }, `${name} 显式 true 应报 ENOENT`);
+        assert.equal(liteFs[name](target, { throwIfNoEntry: false }), undefined, `${name} 显式 false 应返回 undefined`);
+      }
+    }
+  } finally {
+    liteFs.t_unmock();
+  }
+});
+
+/** 场景：关闭缺失报错不改变既有条目类型、链接解析，也不吞掉权限、循环或非目录错误。 */
+test('stat/lstat：throwIfNoEntry 保留链接与其他错误语义', function test_stat_lstat_throwIfNoEntry_保留链接与其他错误语义() {
+  liteFs.t_unmock();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    liteFs.mkdirSync(ROOT, { recursive: true });
+    liteFs.writeFileSync(`${ROOT}/file`, 'hello');
+    liteFs.symlinkSync('file', `${ROOT}/link`);
+    liteFs.symlinkSync('missing', `${ROOT}/dangling`);
+    liteFs.symlinkSync('cycle', `${ROOT}/cycle`);
+    liteFs.symlinkSync('.', `${ROOT}/dir-link`);
+    const options = { throwIfNoEntry: false };
+    for (const name of ['statSync', 'lstatSync']) {
+      assert.equal(liteFs[name](`${ROOT}/file`, options).isFile(), true, `${name} 应识别普通文件`);
+      assert.equal(liteFs[name](ROOT, options).isDirectory(), true, `${name} 应识别目录`);
+      assert.equal(liteFs[name](`${ROOT}/dir-link/missing`, options), undefined, `${name} 应处理经过目录链接的缺失路径`);
+      assert.throws(() => liteFs[name](`${ROOT}/file/child`, options), { code: 'ENOTDIR' }, `${name} 不得吞掉 ENOTDIR`);
+      assert.throws(() => liteFs[name](`${ROOT}/cycle/child`, options), { code: 'ELOOP' }, `${name} 不得吞掉 ELOOP`);
+      const remove = liteFs.t_inject({ op: name, path: `${ROOT}/file`, code: 'EACCES' });
+      try {
+        assert.throws(() => liteFs[name](`${ROOT}/file`, options), { code: 'EACCES' }, `${name} 不得吞掉权限错误`);
+      } finally { remove(); }
+    }
+    assert.equal(liteFs.statSync(`${ROOT}/link`, options).size, 5, 'stat 应跟随有效链接读取文件大小');
+    assert.equal(liteFs.statSync(`${ROOT}/dangling`, options), undefined, 'stat 悬空链接应返回 undefined');
+    assert.throws(() => liteFs.statSync(`${ROOT}/dangling`), { code: 'ENOENT' }, 'stat 默认仍应对悬空链接报错');
+    for (const target of ['link', 'dangling', 'cycle']) {
+      assert.equal(liteFs.lstatSync(`${ROOT}/${target}`, options).isSymbolicLink(), true, `lstat 应保留 ${target} 链接条目`);
+    }
   } finally {
     liteFs.t_unmock();
   }

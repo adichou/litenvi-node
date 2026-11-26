@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import liteChildProcess from '../../lite-child_process.mjs';
 import { liteProcess } from '../../lite-process.mjs';
 import mgr from '../../lite-cmd-mgr.mjs';
@@ -17,6 +17,257 @@ import { t_install as t_installOsCommands } from '../../lite-cmd-os.mjs';
 const NODE_COMMAND_PATH = '/mock-cmd/usr/local/bin/node';
 const selfFile = new URL(import.meta.url).pathname;
 const EXCLUDED = selfFile.slice(0, selfFile.lastIndexOf('/'));
+
+/** 场景：仅使用模拟 npm 安装后从生成的 bin 运行真实程序，以输出和业务落盘验收安装，卸载后入口失效。 */
+test('npm install 后运行 bin，以实际业务结果验收安装', async function test_npm_install_后运行_bin_以实际业务结果验收安装() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const source = fileURLToPath(new URL('../fixtures/npm-bin-app/', import.meta.url));
+  const env = { PATH: '/mock/bin-acceptance/bin', BIN_TEST_LABEL: 'after-install' };
+  liteFs.t_mock({ exclude: [EXCLUDED, path.join(source, 'cli.mjs'), path.join(source, 'total.mjs')] });
+  liteChildProcess.t_mock();
+  t_install();
+  t_installOsCommands();
+  try {
+    // 输入：只播种业务输入；源码夹具只读，安装位置和业务输出均留在内存世界。
+    liteFs.mkdirSync(source, { recursive: true });
+    liteFs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({
+      name: 'npm-bin-acceptance-fixture', version: '1.0.0', type: 'module', bin: { 'installed-demo': 'cli.mjs' },
+    }));
+    liteFs.mkdirSync('/mock/work', { recursive: true });
+    liteFs.writeFileSync('/mock/work/input.json', JSON.stringify({ id: 'installed-through-bin', values: [2, 3, 7] }));
+    assert.equal(liteFs.existsSync('/mock/work/result.json'), false, '安装前不应存在业务结果');
+    assert.equal(liteChildProcess.spawnSync('installed-demo', [], { cwd: '/mock/work', env }).error?.code, 'ENOENT', '安装前命令应不可寻址');
+
+    // 输入：通过模拟 npm 执行本地目录安装，不预先登记 bin，不直接运行 node 或入口文件。
+    const install = liteChildProcess.spawn('npm', ['install', '-g', source, '--prefix', '/mock/bin-acceptance'], { cwd: '/mock/work', env });
+    let installError = '';
+    install.stderr.on('data', chunk => { installError += chunk; });
+    const installCode = await new Promise((resolve, reject) => { install.once('error', reject); install.once('close', resolve); });
+    assert.equal(installCode, 0, `模拟 npm 安装应成功：${installError}`);
+    assert.equal(liteFs.existsSync('/mock/work/result.json'), false, '安装本身不得伪造业务运行结果');
+
+    // 输入：换到工作目录，只用 package.json.bin 声明的命令名运行，并传递真实输入输出路径。
+    const child = liteChildProcess.spawn('installed-demo', ['input.json', 'result.json'], { cwd: '/mock/work', env });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+
+    // 预期：由安装生成的 bin 完整运行相对 ESM 模块并计算，不能仅凭链接或安装返回码通过。
+    assert.equal(code, 0, `安装后的 bin 应实际执行成功：${stderr}`);
+    assert.equal(stdout, 'installed-through-bin:12\n', 'bin 输出应反映输入数据经过真实计算的结果');
+    assert.deepEqual(JSON.parse(liteFs.readFileSync('/mock/work/result.json', 'utf8')), {
+      id: 'installed-through-bin', total: 12, cwd: '/mock/work', label: 'after-install',
+    }, 'bin 应读取传入文件并写入正确结果，保留 cwd 和环境变量');
+    assert.deepEqual(JSON.parse(liteFs.readFileSync('/mock/work/input.json', 'utf8')), { id: 'installed-through-bin', values: [2, 3, 7] }, '程序运行不得改写输入数据');
+
+    // 输入：卸载后再次从相同 PATH 调用，确认入口失效且已生成的业务结果仍保留。
+    const uninstall = liteChildProcess.spawnSync('npm', ['uninstall', '-g', 'npm-bin-acceptance-fixture', '--prefix', '/mock/bin-acceptance'], { cwd: '/mock/work', env, encoding: 'utf8' });
+    assert.equal(uninstall.status, 0, `本地目录安装应可卸载：${uninstall.stderr}`);
+    assert.equal(liteChildProcess.spawnSync('installed-demo', [], { cwd: '/mock/work', env }).error?.code, 'ENOENT', '卸载后安装生成的命令必须失效');
+    assert.equal(JSON.parse(liteFs.readFileSync('/mock/work/result.json', 'utf8')).total, 12, '卸载不得删除或改写业务运行结果');
+  } finally { liteChildProcess.t_unmock(); liteFs.t_unmock(); }
+});
+
+/** 场景：已准备的生产及 peer 依赖允许离线目录安装，只有子路径导出的包也能被识别。 */
+test('npm 本地安装接受已准备的依赖并登记 bin', function test_npm_本地安装接受已准备的依赖并登记_bin() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg/node_modules/subpath-only', { recursive: true });
+    liteFs.mkdirSync('/pkg/node_modules/@scope/peer', { recursive: true });
+    liteFs.writeFileSync('/pkg/node_modules/subpath-only/package.json', JSON.stringify({ name: 'subpath-only', version: '1.0.0', exports: { './value': './value.mjs' } }));
+    liteFs.writeFileSync('/pkg/node_modules/@scope/peer/package.json', JSON.stringify({ name: '@scope/peer', version: '1.0.0' }));
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0', bin: 'cli.mjs',
+      dependencies: { 'subpath-only': '1.0.0' }, peerDependencies: { '@scope/peer': '1.0.0' }, optionalDependencies: { absent: '1.0.0' } }));
+    liteFs.writeFileSync('/pkg/cli.mjs', '#!/usr/bin/env node\n');
+    const result = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `已准备的依赖不应阻止链接安装：${result.stderr}`);
+    assert.notEqual(mgr.command('/prefix/bin/demo'), null, '安装生成的 bin 应登记到命令管理器');
+    assert.equal(liteFs.readlinkSync('/prefix/lib/node_modules/demo'), '/pkg', '包目录应链接到原源码');
+    assert.deepEqual(liteChildProcess.t_calls().map(call => call.command), ['npm'], '安装不能额外启动下载命令');
+    const removed = liteChildProcess.spawnSync('npm', ['uninstall', '-g', 'demo', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(removed.status, 0, `已登记的目录安装应可卸载：${removed.stderr}`);
+    assert.equal(mgr.command('/prefix/bin/demo'), null, '卸载应移除命令登记');
+    assert.equal(liteFs.existsSync('/pkg/node_modules/subpath-only/package.json'), true, '卸载不得删除已有依赖');
+  } finally { cleanup(); }
+});
+
+/** 场景：安装登记随内存世界复位失效，同路径重新出现也不能复活旧入口或旧钩子。 */
+test('npm bin 登记不跨内存世界泄漏', function test_npm_bin_登记不跨内存世界泄漏() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg');
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0', bin: 'cli.mjs' }));
+    liteFs.writeFileSync('/pkg/cli.mjs', '#!/usr/bin/env node\n');
+    const installed = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(installed.status, 0, `目录安装应成功：${installed.stderr}`);
+    assert.notEqual(mgr.command('/prefix/bin/demo'), null, '复位前应存在命令登记');
+    liteFs.t_unmock();
+    liteFs.t_mock({ exclude: [EXCLUDED] });
+    liteFs.mkdirSync('/prefix/bin', { recursive: true });
+    liteFs.symlinkSync('/prefix/lib/node_modules/demo/cli.mjs', '/prefix/bin/demo');
+    assert.equal(mgr.command('/prefix/bin/demo'), null, '世界复位应清除安装登记');
+    const stale = liteChildProcess.spawnSync('/prefix/bin/demo', [], { encoding: 'utf8' });
+    assert.equal(stale.error?.code, 'ENOENT', '新世界的同路径链接不能复用旧命令实现');
+  } finally { cleanup(); }
+});
+
+/** 场景：本地目录全局安装生成包链接及 bin 链接，卸载只清理所属文件。 */
+test('npm 本地目录安装和卸载形成闭环', function test_npm_本地目录安装和卸载形成闭环() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg/lib', { recursive: true });
+    liteFs.mkdirSync('/elsewhere');
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: '@scope/demo', version: '1.2.3', bin: { demo: 'cli.mjs' } }));
+    liteFs.writeFileSync('/pkg/cli.mjs', '#!/usr/bin/env node\n');
+    liteFs.writeFileSync('/pkg/lib/keep.txt', '保留内容');
+    const installed = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix'], { cwd: '/elsewhere', encoding: 'utf8' });
+    assert.equal(installed.status, 0, `本地目录全局安装应成功：${installed.stderr}`);
+    assert.equal(liteFs.readlinkSync('/prefix/lib/node_modules/@scope/demo'), '/pkg', '包目录应链接到源码');
+    assert.equal(liteFs.realpathSync('/prefix/bin/demo'), '/pkg/cli.mjs', '命令应解析到本地源码入口');
+    liteFs.writeFileSync('/prefix/bin/unrelated', '其他命令');
+    const removed = liteChildProcess.spawnSync('npm', ['uninstall', '-g', '@scope/demo', '--prefix=/prefix'], { cwd: '/elsewhere', encoding: 'utf8' });
+    assert.equal(removed.status, 0, `全局卸载应成功：${removed.stderr}`);
+    assert.equal(liteFs.lstatSync('/prefix/bin/demo', { throwIfNoEntry: false }), undefined, '卸载应清理命令链接');
+    assert.equal(liteFs.existsSync('/prefix/lib/node_modules/@scope/demo'), false, '卸载应删除包链接');
+    assert.equal(liteFs.readFileSync('/prefix/bin/unrelated', 'utf8'), '其他命令', '卸载不得删除无关命令');
+    assert.equal(liteFs.readFileSync('/pkg/lib/keep.txt', 'utf8'), '保留内容', '卸载不应删除源码');
+  } finally { cleanup(); }
+});
+
+/** 场景：目录安装 dry-run 不落盘，字符串 bin、环境 prefix、生命周期及错误输入明确处理。 */
+test('npm 本地安装边界与 dry-run', function test_npm_本地安装边界与_dry_run() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg', { recursive: true });
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0', bin: 'cli.mjs' }));
+    liteFs.writeFileSync('/pkg/cli.mjs', '#!/usr/bin/env node\n');
+    const dry = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix', '--dry-run'], { encoding: 'utf8' });
+    assert.equal(dry.status, 0, `目录安装 dry-run 应成功：${dry.stderr}`);
+    assert.equal(liteFs.existsSync('/prefix'), false, 'dry-run 不应创建安装目录');
+    const installed = liteChildProcess.spawnSync('npm', ['install', '--global', '/pkg'], { env: { npm_config_prefix: '/prefix' }, encoding: 'utf8' });
+    assert.equal(installed.status, 0, `目录安装应成功：${installed.stderr}`);
+    assert.equal(liteFs.realpathSync('/prefix/bin/demo'), '/pkg/cli.mjs', '字符串 bin 应以包名生成命令');
+    liteFs.rmSync('/pkg', { recursive: true });
+    const removed = liteChildProcess.spawnSync('npm', ['uninstall', '-g', 'demo', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(removed.status, 0, `源码丢失后仍应能卸载：${removed.stderr}`);
+    assert.equal(liteFs.lstatSync('/prefix/bin/demo', { throwIfNoEntry: false }), undefined, '应清理已悬空的 bin 链接');
+    liteFs.mkdirSync('/pkg');
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0' }));
+    for (const args of [['install', '-g', 'from-registry'], ['install', '/pkg'], ['install', '-g', '/pkg', '--unsupported']]) {
+      const result = liteChildProcess.spawnSync('npm', args, { cwd: '/pkg', encoding: 'utf8' });
+      assert.equal(result.status, 1, `未支持或错误输入应失败：${args.join(' ')}`);
+      assert.ok(result.stderr.length > 0, `失败应有原因：${args.join(' ')}`);
+    }
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'scripts-demo', version: '1.0.0', scripts: { preinstall: 'echo side-effect' } }));
+    const blocked = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(blocked.status, 1, '未实现的生命周期不得静默跳过');
+    const allowed = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix', '--ignore-scripts'], { encoding: 'utf8' });
+    assert.equal(allowed.status, 0, `显式 ignore-scripts 应允许目录安装：${allowed.stderr}`);
+  } finally { cleanup(); }
+});
+
+/** 场景：npm 异步目录安装、命令冲突、依赖缺口和写失败均通过真实命令入口验证。 */
+test('npm 本地命令：异步目录安装、冲突与错误', async function test_npm_本地命令_异步目录安装_冲突与错误() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg', { recursive: true });
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0', bin: { demo: 'cli.mjs' } }));
+    liteFs.writeFileSync('/pkg/cli.mjs', '#!/usr/bin/env node\n');
+    const child = liteChildProcess.spawn('npm', ['install', '-g', '/pkg', '--prefix', '/prefix']);
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+    assert.equal(code, 0, `异步目录安装应成功：${stderr}`);
+    assert.match(stdout, /added 1 package/, '异步安装应返回操作结果');
+    assert.equal(liteFs.lstatSync('/prefix/lib/node_modules/demo').isSymbolicLink(), true, '目录安装应建立源码链接');
+    liteFs.unlinkSync('/prefix/bin/demo');
+    liteFs.writeFileSync('/prefix/bin/demo', '用户替换的命令');
+    const conflict = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(conflict.status, 1, '命令冲突应失败');
+    assert.equal(liteFs.readFileSync('/prefix/bin/demo', 'utf8'), '用户替换的命令', '失败不得覆盖用户命令');
+    const removed = liteChildProcess.spawnSync('npm', ['uninstall', '-g', 'demo', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(removed.status, 0, `卸载包仍应成功：${removed.stderr}`);
+    assert.equal(liteFs.readFileSync('/prefix/bin/demo', 'utf8'), '用户替换的命令', '卸载应保留用户替换的命令');
+    const protectedWrite = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', EXCLUDED], { encoding: 'utf8' });
+    assert.equal(protectedWrite.status, 1, '不得向真实排除目录安装');
+    const removeFault = liteFs.t_inject({ op: 'symlinkSync', path: '/other-prefix/lib/node_modules/demo', code: 'EACCES' });
+    try {
+      const failed = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--prefix', '/other-prefix'], { encoding: 'utf8' });
+      assert.equal(failed.status, 1, '创建包链接被拒绝应非零退出');
+      assert.match(failed.stderr, /EACCES/, '错误输出应保留权限错误');
+    } finally { removeFault(); }
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'needs-dependencies', version: '1.0.0', dependencies: { missing: '1.0.0' } }));
+    const dependencies = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg'], { encoding: 'utf8' });
+    assert.equal(dependencies.status, 1, '未支持的依赖解析应明确失败');
+    assert.equal(liteFs.existsSync('/usr/local/lib/node_modules/needs-dependencies'), false, '依赖检查失败前不应创建安装包目录');
+  } finally { cleanup(); }
+});
+
+/** 场景：文件安装和复制安装说明内存模块加载限制，并在写入前拒绝。 */
+test('npm 全局安装拒绝档案和复制模式并说明原因', function test_npm_全局安装拒绝档案和复制模式并说明原因() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg');
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0' }));
+    liteFs.writeFileSync('/pkg/demo-1.0.0.tgz', '档案占位，不应被读取或解包');
+    for (const source of ['/pkg/demo-1.0.0.tgz', 'file:/pkg/demo-1.0.0.tgz', '/missing.tgz', '/pkg/package.json']) {
+      for (const extra of [[], ['--dry-run']]) {
+        const result = liteChildProcess.spawnSync('npm', ['install', '-g', source, '--prefix', '/prefix', ...extra], { encoding: 'utf8' });
+        assert.equal(result.status, 1, `文件安装应明确失败：${source} ${extra}`);
+        assert.match(result.stderr, /Node.*模块加载器/, '错误应说明 Node 模块加载器的限制');
+        assert.match(result.stderr, /纯内存/, '错误应说明解包到纯内存后无法运行');
+        assert.match(result.stderr, /npm install -g <本地源码目录>/, '错误应给出目录安装指引');
+        assert.equal(liteFs.existsSync('/prefix'), false, '拒绝档案后不得创建安装目录');
+      }
+    }
+    const copied = liteChildProcess.spawnSync('npm', ['install', '-g', '/pkg', '--install-links', '--prefix', '/prefix'], { encoding: 'utf8' });
+    assert.equal(copied.status, 1, '复制到纯内存的模式也应拒绝');
+    assert.match(copied.stderr, /--install-links.*纯内存/, '复制模式应说明同样的内存加载限制');
+    assert.equal(liteFs.existsSync('/prefix'), false, '拒绝复制模式不得产生部分安装');
+    assert.equal(liteFs.readFileSync('/pkg/demo-1.0.0.tgz', 'utf8'), '档案占位，不应被读取或解包', '拒绝安装不得修改已有文件');
+  } finally { cleanup(); }
+});
+
+/** 场景：npm pack 同步和异步调用均明确报错，任何选项都不能生成打包产物。 */
+test('npm pack 明确拒绝且无文件副作用', async function test_npm_pack_明确拒绝且无文件副作用() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg');
+    liteFs.writeFileSync('/pkg/package.json', '无效内容，不应尝试解析');
+    for (const args of [['pack'], ['pack', '--dry-run', '--json'], ['pack', '/missing', '--pack-destination', '/output']]) {
+      const result = liteChildProcess.spawnSync('npm', args, { cwd: '/pkg', encoding: 'utf8' });
+      assert.equal(result.status, 1, `打包应非零退出：${args.join(' ')}`);
+      assert.equal(result.stdout, '', '拒绝打包不应输出成功结果');
+      assert.match(result.stderr, /不支持 npm pack/, '错误应明确指出不支持打包命令');
+      assert.match(result.stderr, /仅支持本地目录安装与卸载/, '错误应说明支持的范围');
+      assert.deepEqual(liteFs.readdirSync('/pkg'), ['package.json'], '拒绝打包不得生成安装包或修改源码');
+      assert.equal(liteFs.existsSync('/output'), false, '拒绝打包不得创建输出目录');
+    }
+    const child = liteChildProcess.spawn('npm', ['pack'], { cwd: '/pkg' });
+    let stderr = '';
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+    assert.equal(code, 1, '异步打包也应非零退出');
+    assert.match(stderr, /不支持 npm pack/, '异步打包应给出相同的能力提示');
+  } finally { cleanup(); }
+});
 // 逐用例装配：命令集安装（幂等）+ 内存卷（命令执行寻址依赖）+ spawn 边界
 function f_setup() {
   t_install();

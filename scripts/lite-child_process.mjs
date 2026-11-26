@@ -12,6 +12,8 @@
 // 故障优先于钩子；取消或卸载世界后丢弃迟到回包与错误。
 // 命令实现通过 lite-process 的 i_commandContext 获取进程能力；不在命令模块维护子进程账本。
 // 退出意图类型直接引用 lite-process-exit-error，与命令实现共用同一类型。
+// 寻址时将该次 cwd 和显式 env（未提供则继承 lite-process 环境）传给命令管理器；安装生成的
+// bin 支持 PATH 裸名、绝对路径和带斜线相对路径，未登记或卸载后的入口仍按 ENOENT 失败。
 import {
     spawn as realSpawn, spawnSync as realSpawnSync, exec as realExec, execSync as realExecSync,
     execFile as realExecFile, execFileSync as realExecFileSync,
@@ -549,8 +551,13 @@ const f_createMemorySpawn = () => {
                 return { error: f_spawnError(kind, command, args, error.code || 'ENOENT') };
             }
         }
-        const cmd = mgr.i_resolve(command);
-        return cmd ? { cmd } : { error: f_spawnError(kind, command, args) };
+        try {
+            const context = i_commandContext();
+            const cmd = mgr.i_resolve(command, { cwd: cwd ?? context.cwd(), env: options.env ?? context.env });
+            return cmd ? { cmd } : { error: f_spawnError(kind, command, args) };
+        } catch (error) {
+            return { error: f_spawnError(kind, command, args, error.code || 'ENOENT') };
+        }
     };
     // 私有方法：仅在本文件实现中使用，不导出。
     function f_signalName(sig) {

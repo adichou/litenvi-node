@@ -30,9 +30,12 @@
 // argv 查询（i_currentArgv——分派层建立、进程门面读取）。状态为模块级单例：同进程内经同一
 // specifier 导入共享。
 // 同步钩子误返回 Promise 时立即拒绝，后续 Promise 拒绝会记录原始错误，避免未处理或静默丢弃。
+// 本地安装入口经 i_defineLocalCommand 登记，不创建占位文件、不进入持久系统卷；执行层传入
+// cwd/env，裸名按该次 PATH 查安装入口，带斜线的相对路径按 cwd 解析，再保留既有系统命令寻址。
+// 卸载经 i_removeLocalCommand 注销；卷复位、入口链接删除或被替换时旧登记与钩子自动失效。
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
-import liteFs from './lite-fs.mjs';
+import liteFs, { i_memoryToken, i_isMemoryPath } from './lite-fs.mjs';
 
 const f_NAMESPACE = '/mock-cmd'; // 命令系统卷根（lite-fs 内存卷内的持久根）
 const f_USER_BIN = '/mock/bin'; // 用户级命令目录：卷内普通路径（非持久根）——卷复位即清，临时命令的家
@@ -51,6 +54,36 @@ function f_runAsCurrent(entry, args, run) {
 liteFs.markPersistent(f_NAMESPACE); // 导入即登记（幂等）：命令文件跨卷复位存活
 
 const f_registry = new Map(); // 完整路径 → 命令条目（含 impl 与分派面，见 i_defineCommand）
+const f_localCommands = new Map(); // 安装生成的入口仅归当前卷所有，不进入持久系统卷。
+
+// 私有：注销本地安装入口，不删除文件或覆盖后来登记的其他命令。
+function f_removeLocalCommand(commandPath) {
+    const registered = f_localCommands.get(commandPath);
+    if (registered && f_registry.get(commandPath) === registered.entry) f_registry.delete(commandPath);
+    f_localCommands.delete(commandPath);
+}
+
+// 私有：卷复位、链接被删除或被用户替换后，旧实现与故障钩子一同失效。
+function f_pruneLocalCommands() {
+    for (const [commandPath, registered] of f_localCommands) {
+        let valid = registered.world === i_memoryToken();
+        if (valid) {
+            const stat = liteFs.lstatSync(commandPath, { throwIfNoEntry: false });
+            valid = stat?.isSymbolicLink() && liteFs.readlinkSync(commandPath) === registered.link;
+        }
+        if (!valid) f_removeLocalCommand(commandPath);
+    }
+}
+
+// 私有：安装方已创建链接，此处只登记实现和卷归属，不重写链接、不加入持久系统卷。
+function f_defineLocalCommand(commandPath, script, impl) {
+    const p = path.resolve(commandPath);
+    if (!i_isMemoryPath(p) || p.startsWith(`${f_NAMESPACE}/`)) throw new Error('本地命令必须位于持久系统卷之外的内存目录');
+    if (!liteFs.lstatSync(p).isSymbolicLink()) throw new Error(`本地命令入口必须是链接：${p}`);
+    const entry = f_createEntry(p, impl);
+    f_localCommands.set(p, { entry, script, world: i_memoryToken(), link: liteFs.readlinkSync(p) });
+    return entry;
+}
 
 // 故障校验：exit ≥1 整数（不允许成功回包替换）或 wait 为 Promise 闸门，二者必有其一
 // 私有方法：校验命令故障配置；仅在本文件实现中使用，不导出。
@@ -248,38 +281,47 @@ function f_install() {
             f_writeCommandFile(p);
 }
 
-// 名字 → 候选条目序列（按 PATH 序，可能多条）：裸名逐目录收集全部命中——用户级遮蔽条目在
+// 名字 → 候选条目序列（按 PATH 序，可能多条）：安装入口按执行上下文 PATH 收集，既有系统
+// 命令沿用固定路径；配置寻址优先系统入口，避免同名安装包改变虚拟 Node 的解释器锚点。
+// 用户级遮蔽条目在
 // 卷复位后文件已清，只取首条会让陈旧遮蔽挡住后面的系统同名，执行寻址须按文件存在性逐条
 // 挑选；绝对路径原样优先（/mock/bin/* 等卷内直查），未中再按系统卷前缀映射。
 // 配置寻址（command 句柄）取首候选即可
 // 私有方法：查找命令候选条目；仅在本文件实现中使用，不导出。
-function f_candidatesOfName(command) {
+function f_candidatesOfName(command, options) {
+    f_pruneLocalCommands();
     const name = String(command ?? '');
     if (!name)
         return [];
-    if (path.isAbsolute(name)) {
+    if (path.isAbsolute(name) || name.includes('/')) {
+        const absolute = path.resolve(options?.cwd || process.cwd(), name);
         const out = [];
-        if (f_registry.has(name))
-            out.push(f_registry.get(name));
-        const mapped = name.startsWith(`${f_NAMESPACE}/`) ? name : `${f_NAMESPACE}${name}`;
-        if (f_registry.has(mapped) && mapped !== name)
+        if (f_registry.has(absolute))
+            out.push(f_registry.get(absolute));
+        const mapped = absolute.startsWith(`${f_NAMESPACE}/`) ? absolute : `${f_NAMESPACE}${absolute}`;
+        if (f_registry.has(mapped) && mapped !== absolute)
             out.push(f_registry.get(mapped));
         return out;
     }
-    return f_PATH_DIRS.map(dir => f_registry.get(path.join(dir, name))).filter(Boolean);
+    const localDirs = typeof options?.env?.PATH === 'string'
+        ? options.env.PATH.split(path.delimiter).map(dir => path.resolve(options.cwd || process.cwd(), dir || '.'))
+        : ['/usr/local/bin', '/usr/bin', '/bin'];
+    const local = localDirs.map(dir => f_localCommands.get(path.join(dir, name))?.entry).filter(Boolean);
+    const system = f_PATH_DIRS.map(dir => f_registry.get(path.join(dir, name))).filter(entry => entry && !f_localCommands.has(entry.path));
+    return options ? [...local, ...system] : [...system, ...local];
 }
 
 // 执行寻址（spawn/spawnSync 派遣用）：注册表命中且文件已在卷内安装；未命中且卷内尚无系统卷
 // → 惰性安装后重试一次；仍未命中返回 null
 // 私有：执行寻址，由门面的 i_resolve 属性供包内协作。
-function f_resolve(command) {
-    for (const entry of f_candidatesOfName(command))
-        if (liteFs.existsSync(entry.path))
+function f_resolve(command, options) {
+    for (const entry of f_candidatesOfName(command, options))
+        if (liteFs.existsSync(entry.path) && (!f_localCommands.has(entry.path) || liteFs.existsSync(f_localCommands.get(entry.path).script)))
             return entry;
     if (liteFs.isMocked() && !liteFs.existsSync(f_NAMESPACE)) {
         f_install();
-        for (const entry of f_candidatesOfName(command))
-            if (liteFs.existsSync(entry.path))
+        for (const entry of f_candidatesOfName(command, options))
+            if (liteFs.existsSync(entry.path) && (!f_localCommands.has(entry.path) || liteFs.existsSync(f_localCommands.get(entry.path).script)))
                 return entry;
     }
     return null;
@@ -288,6 +330,10 @@ function f_resolve(command) {
 const liteCmdMgr = {
     // 内部方法：仅限同一 package 内模块协作，测试通过公共入口验证。
     i_defineCommand: f_defineCommand,
+    // 内部：npm 等安装命令登记和注销卷内链接入口，不暴露为业务或测试配置接口。
+    i_defineLocalCommand: f_defineLocalCommand,
+    // 内部：仅移除命令登记，文件清理由安装方负责。
+    i_removeLocalCommand: f_removeLocalCommand,
     // 测试专用方法：仅测试代码可引用或调用，生产代码禁止使用。
     t_defineUserCommand: f_defineUserCommand,
     // 内部方法：仅限同一 package 内模块协作，测试通过公共入口验证。
@@ -312,7 +358,7 @@ const liteCmdMgr = {
     command(commandName) { return f_candidatesOfName(commandName)[0] ?? null; },
     // 注册表自省：已定义命令的完整路径清单（有序）
     // 测试专用方法：仅测试代码可引用或调用，生产代码禁止使用。
-    t_defined() { return [...f_registry.keys()].sort(); },
+    t_defined() { f_pruneLocalCommands(); return [...f_registry.keys()].sort(); },
 };
 
 export default liteCmdMgr;

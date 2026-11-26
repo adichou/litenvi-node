@@ -41,6 +41,88 @@ const selfFile = new URL(import.meta.url).pathname;
 const EXCLUDED = selfFile.slice(0, selfFile.lastIndexOf('/'));
 const REAL_ROOT = path.resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 
+/** 场景：已准备依赖的本地目录离线安装后，真实及内存命令均可跨目录执行完整源码，卸载后失效。 */
+test('真实 npm 对照：本地目录安装与卸载', async function test_真实_npm_对照_本地目录安装与卸载() {
+  liteFs.t_unmock();
+  liteChildProcess.t_unmock();
+  const temporary = realFs.mkdtempSync(path.join(os.tmpdir(), 'lite-npm-local-'));
+  const source = path.join(temporary, 'source'), elsewhere = path.join(temporary, 'elsewhere'), prefix = path.join(temporary, 'prefix');
+  const environment = i_nativeReferenceEnv({ npm_config_cache: path.join(temporary, 'cache'), npm_config_audit: 'false', npm_config_fund: 'false', npm_config_update_notifier: 'false', LITENVI_BIN_TEST_OUTPUT: '' });
+  const fixture = {
+    'package.json': JSON.stringify({ name: 'lite-npm-local-demo', version: '1.0.0', type: 'module', bin: { demo: 'cli.mjs' }, dependencies: { 'prepared-dep': '1.0.0', 'subpath-only': '1.0.0' } }),
+    'cli.mjs': `#!/usr/bin/env node
+import { value } from './lib/value.mjs';
+import { suffix } from 'prepared-dep';
+import { marker } from 'subpath-only/value';
+import liteFs from ${JSON.stringify(new URL('../../lite-fs.mjs', import.meta.url).href)};
+console.log(value + process.argv[2] + suffix + marker);
+if (process.env.LITENVI_BIN_TEST_OUTPUT) liteFs.writeFileSync(process.env.LITENVI_BIN_TEST_OUTPUT, JSON.stringify({ cwd: process.cwd(), args: process.argv.slice(2), entry: process.argv[1] }));
+`,
+    'lib/value.mjs': 'export const value = "installed:";\n',
+    'node_modules/prepared-dep/package.json': JSON.stringify({ name: 'prepared-dep', version: '1.0.0', type: 'module', exports: './index.mjs' }),
+    'node_modules/prepared-dep/index.mjs': 'export const suffix = "";\n',
+    'node_modules/subpath-only/package.json': JSON.stringify({ name: 'subpath-only', version: '1.0.0', type: 'module', exports: { './value': './value.mjs' } }),
+    'node_modules/subpath-only/value.mjs': 'export const marker = "";\n',
+  };
+  try {
+    realFs.mkdirSync(elsewhere);
+    for (const [relative, content] of Object.entries(fixture)) {
+      realFs.mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
+      realFs.writeFileSync(path.join(source, relative), content);
+    }
+    const installed = nativeSpawnSync('npm', ['install', '-g', source, '--prefix', prefix, '--ignore-scripts', '--offline'], { cwd: temporary, env: environment, encoding: 'utf8' });
+    assert.equal(installed.status, 0, `真实本地目录安装应成功：${installed.stderr}`);
+    assert.equal(realFs.lstatSync(path.join(prefix, 'lib/node_modules/lite-npm-local-demo')).isSymbolicLink(), true, '真实 npm 默认应链接本地源码目录');
+    const command = nativeSpawnSync(path.join(prefix, 'bin/demo'), ['cross-directory'], { cwd: elsewhere, env: environment, encoding: 'utf8' });
+    assert.equal(command.status, 0, `真实目录安装入口在其他目录应可执行：${command.stderr}`);
+    assert.equal(command.stdout, 'installed:cross-directory\n', '真实 bin 应加载相对模块并接收命令参数');
+    liteFs.t_mock({ exclude: [EXCLUDED, source] });
+    liteChildProcess.t_mock();
+    t_installNodeCommands();
+    try {
+      const linked = liteChildProcess.spawnSync('npm', ['install', '-g', source, '--prefix', '/mock/linked-prefix', '--ignore-scripts'], { encoding: 'utf8' });
+      assert.equal(linked.status, 0, `真实只读源码目录应可作为安装来源：${linked.stderr}`);
+      assert.equal(liteFs.readlinkSync('/mock/linked-prefix/lib/node_modules/lite-npm-local-demo'), source, '内存包链接应指向原源码');
+      assert.equal(liteFs.readlinkSync('/mock/linked-prefix/bin/demo'), '/mock/linked-prefix/lib/node_modules/lite-npm-local-demo/cli.mjs', '命令链接应按包路径建立');
+      liteFs.mkdirSync('/mock/elsewhere', { recursive: true });
+      const env = { ...environment, PATH: '/mock/linked-prefix/bin', LITENVI_BIN_TEST_OUTPUT: '/mock/result.json' };
+      for (const executable of ['demo', '/mock/linked-prefix/bin/demo', '../linked-prefix/bin/demo']) {
+        // 输入：入口寻址也接受 Node 支持的字符串、Buffer 和 URL 工作目录。
+        const cwd = executable.startsWith('/') ? Buffer.from('/mock/elsewhere')
+          : executable.startsWith('.') ? pathToFileURL('/mock/elsewhere') : '/mock/elsewhere';
+        const child = liteChildProcess.spawn(executable, ['cross-directory'], { cwd, env });
+        let stdout = '', stderr = '';
+        child.stdout.on('data', chunk => { stdout += chunk; });
+        child.stderr.on('data', chunk => { stderr += chunk; });
+        const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+        assert.equal(code, 0, `内存登记入口应转调真实源码：${executable} ${stderr}`);
+        assert.equal(stdout, command.stdout, '内存入口应与真实安装入口执行同一完整逻辑');
+        assert.deepEqual(JSON.parse(liteFs.readFileSync('/mock/result.json', 'utf8')), { cwd: '/mock/elsewhere', args: ['cross-directory'], entry: path.join(source, 'cli.mjs') }, '转调应保留工作目录与参数，业务副作用落内存卷');
+      }
+      const wrongPath = liteChildProcess.spawnSync('demo', [], { cwd: '/mock/elsewhere', env: { PATH: '/other-bin' }, encoding: 'utf8' });
+      assert.equal(wrongPath.error?.code, 'ENOENT', '未加入 PATH 的安装目录不可被裸命令寻址');
+      const sync = liteChildProcess.spawnSync('/mock/linked-prefix/bin/demo', [], { encoding: 'utf8' });
+      assert.equal(sync.status, 1, '同步脚本执行应保留既有 Node 限制');
+      assert.match(sync.stderr, /同步执行未实现/, '同步失败应说明执行限制');
+      const removed = liteChildProcess.spawnSync('npm', ['uninstall', '-g', 'lite-npm-local-demo', '--prefix', '/mock/linked-prefix'], { encoding: 'utf8' });
+      assert.equal(removed.status, 0, `跨内存/真实域的源码链接应可卸载：${removed.stderr}`);
+      assert.equal(liteFs.lstatSync('/mock/linked-prefix/bin/demo', { throwIfNoEntry: false }), undefined, '卸载应清理源码包的命令链接');
+      assert.equal(mgr.command('/mock/linked-prefix/bin/demo'), null, '卸载应注销生成的入口');
+      for (const executable of ['demo', '/mock/linked-prefix/bin/demo']) {
+        const missing = liteChildProcess.spawnSync(executable, [], { cwd: '/mock/elsewhere', env, encoding: 'utf8' });
+        assert.equal(missing.error?.code, 'ENOENT', `卸载后入口必须失效：${executable}`);
+      }
+    } finally { liteChildProcess.t_unmock(); liteFs.t_unmock(); }
+    const removed = nativeSpawnSync('npm', ['uninstall', '-g', 'lite-npm-local-demo', '--prefix', prefix, '--ignore-scripts', '--offline'], { cwd: temporary, env: environment, encoding: 'utf8' });
+    assert.equal(removed.status, 0, `真实 npm 卸载应成功：${removed.stderr}`);
+    assert.equal(realFs.existsSync(path.join(prefix, 'bin/demo')), false, '真实卸载应移除命令入口');
+    assert.equal(realFs.readFileSync(path.join(source, 'cli.mjs'), 'utf8'), fixture['cli.mjs'], '安装与卸载不得改写源码');
+  } finally {
+    liteChildProcess.t_unmock(); liteFs.t_unmock();
+    realFs.rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
 // ---------- lite-fs：真实 fs 对照（自 lite-fs.test.mjs 迁入） ----------
 
 const ROOT = '/data/lite-fs-root'; // 内存卷路径（真实磁盘不存在的绝对路径）
@@ -321,6 +403,7 @@ test('真实 FS 对照：mkdir 返回值、rename 覆盖口径、append 建文�
  * （size 为目标内容长、中段目录链接可穿）、lstat 保留链接条目且 size 为目标字符串字节长、
  * utimes 回写 mtimeMs、EXCL 复制 EEXIST。 */
 test('真实 FS 对照：stat 跟随链接、lstat 链接条目、utimes 回写与 EXCL 复制', function test_真实_FS_对照_stat_跟随链接_lstat_链接条目_utimes_回写与_EXCL_复制() {
+  liteFs.t_unmock();
   const temporary = realFs.mkdtempSync(path.join(os.tmpdir(), 'lite-fs-doc-stat-'));
   const scenario = (fileSystem, root) => {
     const observed = [];
@@ -329,7 +412,7 @@ test('真实 FS 对照：stat 跟随链接、lstat 链接条目、utimes 回写�
       catch (error) { observed.push({ name, code: error.code, syscall: error.syscall }); }
     };
     const shape = get => {
-      try { const st = get(); return { isFile: st.isFile(), isDirectory: st.isDirectory(), isSymbolicLink: st.isSymbolicLink(),
+      try { const st = get(); if (st === undefined) return undefined; return { isFile: st.isFile(), isDirectory: st.isDirectory(), isSymbolicLink: st.isSymbolicLink(),
         size: st.size, mtimeIsDate: st.mtime instanceof Date, mtimeMsIsNumber: typeof st.mtimeMs === 'number' }; }
       catch (error) { return { code: error.code, syscall: error.syscall }; }
     };
@@ -357,6 +440,15 @@ test('真实 FS 对照：stat 跟随链接、lstat 链接条目、utimes 回写�
     observed.push({ statDangling: shape(() => fileSystem.statSync(root + '/dangling')), lstatDangling: shape(() => fileSystem.lstatSync(root + '/dangling')) });
     fileSystem.symlinkSync('cycle', root + '/cycle');
     observed.push({ statCycle: shape(() => fileSystem.statSync(root + '/cycle')), lstatCycle: shape(() => fileSystem.lstatSync(root + '/cycle')) });
+    // 输入：缺失选项同时传给 stat/lstat，核对正常条目、缺失、悬空、循环与非目录错误。
+    for (const name of ['statSync', 'lstatSync']) {
+      // 目录 size 依赖真实文件系统布局，不纳入此处的大小对照；目录类型在门面用例中验证。
+      for (const target of ['file', 'link', 'dangling', 'cycle', 'cycle/child', 'file/child', 'missing', 'missing/child']) {
+        for (const options of [undefined, { throwIfNoEntry: true }, { throwIfNoEntry: false }]) {
+          observed.push({ name, target, options, result: shape(() => fileSystem[name](root + '/' + target, options)) });
+        }
+      }
+    }
     // 输入：accessSync 既有文件/目录与缺失路径（W_OK/R_OK 模式参数两侧同传）
     run('accessSync', root + '/file');
     run('accessSync', root + '/dir', fileSystem.constants.W_OK);
@@ -370,11 +462,20 @@ test('真实 FS 对照：stat 跟随链接、lstat 链接条目、utimes 回写�
   };
   try {
     const expected = scenario(realFs, realFs.realpathSync(temporary));
+    for (const name of ['statSync', 'lstatSync']) {
+      assert.equal(liteFs[name](path.join(temporary, 'missing'), { throwIfNoEntry: false }), undefined, `${name} 未 mock 应透传缺失选项`);
+    }
     liteFs.t_mock({ exclude: [EXCLUDED] });
     try {
+      for (const name of ['statSync', 'lstatSync']) {
+        assert.equal(liteFs[name](path.join(EXCLUDED, 'missing-throwIfNoEntry'), { throwIfNoEntry: false }), undefined, `${name} 排除目录应透传缺失选项`);
+      }
       // 预期：stat 类型/size、链接解析、错误 code/syscall 与复制覆盖语义均一致
       assert.deepEqual(scenario(liteFs, '/mock/fs-stat'), expected, 'stat/utimes/access/copyFile 口径应与真实 fs 一致');
     } finally { liteFs.t_unmock(); }
+    for (const name of ['statSync', 'lstatSync']) {
+      assert.equal(liteFs[name](path.join(temporary, 'missing'), { throwIfNoEntry: false }), undefined, `${name} 解除 mock 后应恢复原生缺失语义`);
+    }
   } finally { realFs.rmSync(temporary, { recursive: true, force: true }); }
 });
 

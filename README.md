@@ -29,6 +29,12 @@
 
 ## lite-fs 门面
 
+`statSync` 和 `lstatSync` 支持 `{ throwIfNoEntry: false }`：路径不存在时返回 `undefined`；省略该选项或显式传 `true` 时仍抛 `ENOENT`。此选项不吞掉权限、非目录（`ENOTDIR`）或链接循环（`ELOOP`）错误。`lstatSync` 检查链接本身，因此悬空链接仍返回链接的状态信息；`statSync` 跟随链接，悬空链接按缺失路径处理。
+
+`readlinkSync` 返回链接中保存的目标路径，悬空链接同样可读；普通文件报 `EINVAL`，不存在的条目报 `ENOENT`。编码参数接受字符串或 `{ encoding }`，`buffer` 返回 Buffer。包内安装命令通过内部作用域查询确认产物不会写进真实排除目录；业务测试继续通过既有 `t_isPassthrough` 观测作用域。
+
+`symlinkSync(target, linkPath)` 按链接创建位置 `linkPath` 选择内存或真实文件系统；`target` 只是保存在链接中的字符串。因此可在内存目录里建立指向真实只读源码的链接，不会因源码位于 exclude 而把链接写到真实磁盘。后续跨域链接的内容读取和模块执行仍受既有能力边界限制。
+
 `litenvi-node/lite-fs.mjs` 是 `node:fs` 的可切换门面。`t_mock({ exclude: [...] })` 声明保留真实访问的源码或静态资源目录，排除目录之外的路径全部使用内存卷；未 mock 时透传真实文件系统。内存卷覆盖常用同步文件操作，并支持 `readdirSync(..., { withFileTypes: true })` 的文件、目录和符号链接类型；`statSync` 逐段解析符号链接（跟随链接链，循环 ELOOP；`lstatSync` 保留链接条目且 size 为目标字符串字节长），rename 覆盖既有目标按 rename(2) 口径报 EISDIR/ENOTDIR/ENOTEMPTY，错误码与 syscall 标签（如 `rm` 缺失的 `lstat`、`utimes` 缺失的 `utime`、`copyfile`）对齐原生。`copyFileSync` 从排除目录复制到内存路径时读取真实源、只写入内存目标，可用 `COPYFILE_EXCL` 防止覆盖（卷内复制同样支持 EXCL 与 copyfile 口径错误）；其他多路径操作仍按首个路径选择作用域。`t_inject({ op?, path?, code })` 可向内存操作注入错误，返回移除函数；内存范围内未实现的操作会明确报错。
 
 ## lite-child_process 执行接口
@@ -37,7 +43,31 @@
 
 `lite-cmd-node` 的入口检查通过 lite-fs，真实入口及其代码资源须由调用方在 `exclude` 中明确登记。`node --test <文件…>` 的 Worker 启动逻辑内置于 `lite-cmd-node.mjs` 的私有方法，无独立入口文件；在独立 Worker 中调用原生 `node:test`（`isolation: 'none'`），支持 `--test-name-pattern <表达式>`／`--test-name-pattern=<表达式>`、`--experimental-test-coverage`、覆盖率范围旗标 `--test-coverage-include`／`--test-coverage-exclude`（空格与等号取值均可、可重复，经 `run()` 的 `coverageIncludeGlobs`／`coverageExcludeGlobs` 透传，语义与原生命令一致——显式 include 会覆盖 node_modules 默认排除）及 `--` 后的字面文件路径。输出为真实 TAP 与实际 V8 覆盖率，失败退出 1，每次运行独立模块缓存，不启动 OS 子进程；终止或取消同步回收 Worker。测试 Worker 的 lite 模块单例与父世界独立，测试文件需自行装配自己的数据环境。测试文件只存在于内存卷时不能由原生模块加载器执行；没有显式文件或未知测试选项明确失败，不回放结果、不静默退回普通 import。
 
-模拟 `npm -v`／`npm --version` 固定返回 `10.9.0`，`npm --versions`／`npm --versions --json` 返回 2026-11-09 本机采集并固化的工具链信息（Node `22.12.0`、V8 `12.4.254.21-node.21` 等；仅工具链字段，不包含按当前目录变化的项目版本）。不扫描宿主 PATH、不读取本机 npm 安装信息。`npm run <script> [-- args]` 在内存世界执行：自 cwd 逐级向上读最近 `package.json` 的 `scripts[name]`，经 shell-quote 解析为单命令 argv 后经内存分派执行（操作符／管道／重定向等 shell 语法明确报错），banner（`> name@version script` 与命令行，模拟口径统一记 stdout）、嵌套输出与退出码透传，未登记命令报 127，`--` 之后的参数原样追加；同步面要求嵌套命令提供同步实现，仅异步的命令（如 node 脚本）按其自身限制或 127 明确失败。pre/post 生命周期钩子、`npm test`／`start` 等别名、`node_modules/.bin` PATH 前缀与 `npm_*` 环境变量未实现，调用即明确报错；其他 npm 子命令仍明确未实现。未开启 mock 时继续透传真实命令。
+模拟 `npm -v`／`npm --version` 固定返回 `10.9.0`，`npm --versions`／`npm --versions --json` 返回 2026-11-09 本机采集并固化的工具链信息（Node `22.12.0`、V8 `12.4.254.21-node.21` 等；仅工具链字段，不包含按当前目录变化的项目版本）。不扫描宿主 PATH、不读取本机 npm 安装信息。`npm run <script> [-- args]` 在内存世界执行：自 cwd 逐级向上读最近 `package.json` 的 `scripts[name]`，经 shell-quote 解析为单命令 argv 后经内存分派执行（操作符／管道／重定向等 shell 语法明确报错），banner（`> name@version script` 与命令行，模拟口径统一记 stdout）、嵌套输出与退出码透传，未登记命令报 127，`--` 之后的参数原样追加；同步面要求嵌套命令提供同步实现，仅异步的命令（如 node 脚本）按其自身限制或 127 明确失败。pre/post 生命周期钩子、`npm test`／`start` 等别名、`node_modules/.bin` PATH 前缀与 `npm_*` 环境变量注入未实现，调用即明确报错。另支持下面的本地目录全局安装与卸载子集；其他 npm 子命令仍明确未实现。未开启 mock 时继续透传真实命令。
+
+### 本地 npm 安装与卸载
+
+先装配 lite-fs 与 lite-child_process 的 mock，并显式调用 `lite-cmd-node.t_install()`，即可通过 `spawn`、`spawnSync`、`execFile` 等门面执行以下命令。安装目录和命令链接只写内存域；源码可以读取 `exclude` 中的真实目录。以下路径仅为命令参数示例，需先在测试里建立输入目录和文件。
+
+| 命令 | 当前行为 |
+|---|---|
+| `npm pack`（包括 `--dry-run` / `--json` 等选项） | 非零退出，明确提示模拟环境仅支持本地目录安装与卸载，不实现打包和解包；不生成任何文件。 |
+| `npm install -g [本地源码目录] --prefix /prefix` | 默认来源为 cwd；检查已准备的必需依赖，在 `/prefix/lib/node_modules/<包名>` 建立源码链接，按照 bin 对象或字符串生成并登记 `/prefix/bin/<命令名>`。 |
+| `npm uninstall -g <包名> --prefix /prefix` | 删除包链接和仍归该包所有的命令链接，同时注销入口；保留被用户替换的命令及源码，重复卸载成功。 |
+
+全局模式也接受 `--global`；prefix 支持 `--prefix=/prefix` 和子进程环境的 `npm_config_prefix`，缺省 `/usr/local`（仍在内存卷）。本轮只实现 Unix 目录布局，每次一个包。命令冲突、无效输入、写入错误和未支持能力均非零退出，不回退宿主 npm。
+
+模拟全局安装仅接受本地源码目录。`.tgz`/`.tar.gz` 及其他文件安装直接非零退出，不读取、解包或写入安装树；错误说明“当前 Node 模块加载器只能读取真实磁盘，无法运行解包到纯内存目录的 ESM 应用”，并引导执行 `npm install -g <本地源码目录>`。`--install-links` 复制模式因同样的内存加载限制被拒绝；dry-run 也不能把这些未支持能力报告为成功。`npm pack` 也直接拒绝；目录安装不处理 `files`、`.npmignore` 或 `.gitignore`，源码保持原样。
+
+依赖准备由调用方在源码目录完成；安装不会下载、复制、升级或修改依赖。声明生产或 peer 依赖不再直接失败，而是沿源码目录及其父级 `node_modules` 查找必需包的 package.json，找不到时明确报“依赖未准备”，并在写入安装树前结束。仅提供子路径 exports 的包也能识别；缺失的可选依赖及标为 optional 的 peer 不阻止链接安装。这只检查包是否可定位，不验证版本范围、锁文件或完整依赖图；真实运行时由 Node 按源码位置加载依赖。
+
+尚未支持：联网包名安装、依赖下载与版本解析、工作区、捆绑依赖和生命周期执行。包声明有关生命周期时必须显式 `--ignore-scripts`；全局安装/卸载也接受 `--dry-run` 和简化的 `--json` 计数输出。
+
+生成的 bin 已接入 lite-cmd-mgr。使用 `spawn`、`execFile` 等异步门面，可在其他 cwd 下按 PATH 裸名、绝对路径或带斜线的相对路径执行；PATH 通过子进程 env 或 lite-process 的环境设置。入口转调现有虚拟 Node，完整执行真实源码及其 ESM 导入，保留参数、cwd、环境和数据副作用的既有边界，不启动真实 OS 子进程。仅支持 `#!/usr/bin/env node` 或无附加选项的绝对 Node shebang；其他解释器明确失败。同步脚本执行仍受现有异步 import 限制，请用异步门面。
+
+安装是否正确由独立验收用例 `npm install 后运行 bin，以实际业务结果验收安装` 验证（`scripts/tests/export/lite-cmd-node.test.mjs`）：仅使用模拟 npm 安装，再以生成的裸命令读取输入、执行相对 ESM 模块计算并写出业务结果，断言输出和落盘内容；卸载后命令须失效。它不调用真实 npm，也不以链接存在或安装退出码代替运行效果。
+
+执行时源码及依赖资源须在 lite-fs 的 `exclude` 中，业务数据留在内存域；纯内存源码仍不能由原生 ESM 加载器执行。命令登记归当前内存卷所有，卸载、卷复位、入口链接被删除或替换后失效，不能借同路径文件复活旧实现或钩子。可用 `mgr.command('/prefix/bin/<命令名>')` 获取已安装命令的测试句柄。真实对照用例同时验证真实 npm 和内存安装后的跨目录执行、相对 ESM 导入、准备好的依赖、内存数据副作用以及卸载后的 ENOENT。这些限制仅针对模拟命令；未 mock 时仍透传真实 npm。
 
 `lite-child_process` 提供 `spawn/spawnSync`、`exec/execSync`、`execFile/execFileSync`。默认转发原生 Node；`t_mock()` 后全部经内存命令分派并统一记入 `t_calls()`，`t_reset()` 仅清账本。内存 `spawn` 支持 `options.timeout`：到期以 `killSignal`（缺省 `SIGTERM`）终止，`exit`/`close` 带信号、不发 `error` 事件，提前退出时撤销定时器（对齐原生）。
 

@@ -14,7 +14,7 @@
 | `i-http-transport.mjs` | 包内 HTTP 请求管线：传输层故障与服务路由，两个门面共同依赖 | 由 `lite-http` / `lite-server` 各自管理客户端配置与路由登记 | 无；用例归属 `lite-http.test.mjs` 与 `lite-server.test.mjs`，不单设内部模块测试文件 |
 | `lite-os.mjs` | `node:os` 路径锚点与只读标识 | `t_mock({ homedir?, tmpdir?, platform?, arch?, hostname? })` 按键覆盖 | — |
 | `lite-server.mjs` | `http.createServer` 服务端 | `t_mock()`；可多服务、virtual listen | `t_inject`（响应阶段）、`t_port` / `t_requests` / `t_resetRequests` |
-| `lite-cmd-mgr.mjs` | 命令内核（登记表，无开关；不自动加载命令集；条目通用接口 `execPath`，当前执行 argv 环境 `i_currentArgv`） | — | `mgr.command(...).t_inject / t_onRun / t_impl`、`t_defineUserCommand / t_defined` |
+| `lite-cmd-mgr.mjs` | 命令内核（登记表，无开关；不自动加载命令集；本地安装入口随卷失效并按执行环境 PATH 寻址；条目通用接口 `execPath`，当前执行 argv 环境 `i_currentArgv`） | — | `mgr.command(...).t_inject / t_onRun / t_impl`、`t_defineUserCommand / t_defined` |
 | `lite-cmd-node.mjs` / `lite-cmd-os.mjs` | 系统命令集 | 测试显式 `t_install()`（导入不登记） | `t_install`、`t_commands` |
 | `lite-cmd-git.mjs` | Git 命令集 | 测试显式 `t_install()` | `t_install` |
 | `lite-timer.mjs` | Node 定时器与 `Date`（遮蔽注入） | `t_mock({ now })` | `t_advanceMs` |

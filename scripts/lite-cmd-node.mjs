@@ -20,6 +20,11 @@
 // 码透传，未登记命令报 127；-- 之后的参数原样追加到脚本 argv。同步面要求嵌套命令提供同步
 // 实现，仅异步的命令（如 node 脚本）报 127。不实现 pre/post 生命周期钩子、npm test/start 等
 // 别名、node_modules/.bin PATH 前缀与 npm_* 环境变量——这些面明确报错，防止静默偏差。
+// 本地 npm 命令在本文件实现：npm pack 明确报错；install -g 链接本地源码目录并创建 bin
+// 链接；uninstall -g 清理包和仍归本包所有的链接。仅 Unix 布局，所有写入落内存域；
+// 不联网、不安装依赖、不执行生命周期；已准备的必需依赖检查通过后，将 bin 登记为当前卷的
+// 命令并转调本 Node 实现。执行要求真实源码位于 exclude 且使用标准 Node shebang；同步执行
+// 沿用 import 异步的限制，缺失依赖或不支持的解释器明确失败。
 import path from 'node:path';
 import liteFs from './lite-fs.mjs';
 import { Worker } from 'node:worker_threads';
@@ -35,7 +40,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
-import { i_stageStdin, i_releaseStdin } from './lite-fs.mjs';
+import { i_stageStdin, i_releaseStdin, i_isMemoryPath } from './lite-fs.mjs';
 import liteServer from './lite-server.mjs';
 import liteChildProcess from './lite-child_process.mjs';
 import mgr from './lite-cmd-mgr.mjs';
@@ -548,6 +553,8 @@ export function t_install() {
 
 // 私有：npm 非异步面统一结果——版本探测、别名未实现与未实现参数的明确报错。
 const f_npmSyncResult = (argv, ctx) => {
+    const local = f_npmLocalResult(argv, ctx);
+    if (local) return local;
     if (argv[0] === '-v' || argv[0] === '--version') return { status: 0, stdout: `${f_npmVersion}\n`, stderr: '' };
     if (argv.includes('--versions') && argv.every(arg => ['--versions', '--json'].includes(arg))) {
         const output = argv.includes('--json') ? JSON.stringify(f_npmVersions, null, 2) : inspect(f_npmVersions);
@@ -621,4 +628,192 @@ const f_npmRunPlan = (argv, ctx) => {
 // 私有：npm run 的 banner（模拟口径统一记 stdout；真实 npm 的落点随版本有差异，以头注释声明为准）。
 function f_npmBanner(plan) {
     return `> ${plan.name}@${plan.version} ${plan.script}\n> ${plan.commandLine}\n\n`;
+}
+
+// 私有：只处理显式支持的选项，不把未知参数当作成功操作。
+function f_npmOptions(argv, ctx) {
+    const env = ctx.options?.env ?? ctx.env;
+    const out = { command: argv[0], sources: [], prefix: env.npm_config_prefix || '/usr/local' };
+    for (let i = 1; i < argv.length; i++) {
+        const arg = argv[i];
+        if (arg === '-g' || arg === '--global') out.global = true;
+        else if (arg === '--json') out.json = true;
+        else if (arg === '--dry-run') out.dryRun = true;
+        else if (arg === '--ignore-scripts') out.ignoreScripts = true;
+        else if (arg === '--install-links') out.installLinks = true;
+        else if (arg === '--prefix') {
+            if (!argv[i + 1] || argv[i + 1].startsWith('-')) throw new Error(`${arg} 需要路径`);
+            out.prefix = path.resolve(ctx.cwd(), argv[++i]);
+        } else if (arg.startsWith('--prefix=')) out.prefix = path.resolve(ctx.cwd(), arg.slice(9));
+        else if (arg.startsWith('-')) throw new Error(`选项未实现：${arg}`);
+        else out.sources.push(arg);
+    }
+    out.prefix = path.resolve(ctx.cwd(), out.prefix);
+    if (out.sources.length > 1) throw new Error('本地 npm 命令每次只支持一个包');
+    return out;
+}
+
+// 私有：包名与相对文件路径不得逃逸安装位置。
+function f_npmPackageName(name) {
+    if (typeof name !== 'string' || !/^(?:@[\w.-]+\/)?[\w.-]+$/.test(name) || name.split('/').some(part => part === '.' || part === '..'))
+        throw new Error(`包名无效：${name}`);
+    return name;
+}
+
+// 私有：bin 入口必须是安全的包内相对路径。
+function f_npmBinPath(value) {
+    if (typeof value !== 'string' || !value || value.includes('\\') || value.includes('\0') || path.posix.isAbsolute(value) || value.split('/').includes('..'))
+        throw new Error(`包内路径无效：${value}`);
+    return value.replace(/^(\.\/)+/, '');
+}
+
+// 私有：解析最小包元信息，保持包内原始 package.json 字节不变。
+function f_npmManifest(content) {
+    const pkg = JSON.parse(content);
+    f_npmPackageName(pkg.name);
+    if (typeof pkg.version !== 'string' || !/^[\w.+-]+$/.test(pkg.version)) throw new Error('package.json 需要有效 version');
+    const bins = typeof pkg.bin === 'string' ? { [pkg.name.split('/').pop()]: pkg.bin } : pkg.bin || {};
+    for (const [name, target] of Object.entries(bins)) {
+        if (!/^[\w.-]+$/.test(name) || name === '.' || name === '..') throw new Error(`bin 命令名无效：${name}`);
+        f_npmBinPath(target);
+    }
+    return { pkg, bins };
+}
+
+// 私有：未实现的生命周期、工作区、捆绑及依赖安装不伪装完成。
+function f_npmCheckPrepared(pkg, options, source) {
+    const hooks = ['preinstall', 'install', 'postinstall', 'prepare'];
+    if (!options.ignoreScripts && hooks.some(name => pkg.scripts?.[name])) throw new Error('生命周期脚本未实现；可显式指定 --ignore-scripts');
+    if (pkg.workspaces || pkg.bundleDependencies === true || pkg.bundledDependencies === true || pkg.bundleDependencies?.length || pkg.bundledDependencies?.length)
+        throw new Error('工作区和捆绑依赖未实现');
+    const required = new Set([
+        ...Object.keys(pkg.dependencies || {}).filter(name => !Object.hasOwn(pkg.optionalDependencies || {}, name)),
+        ...Object.keys(pkg.peerDependencies || {}).filter(name => !pkg.peerDependenciesMeta?.[name]?.optional),
+    ]);
+    for (const name of required) {
+        f_npmPackageName(name);
+        let directory = source, found = false;
+        for (;;) {
+            if (liteFs.statSync(path.join(directory, 'node_modules', name, 'package.json'), { throwIfNoEntry: false })?.isFile()) { found = true; break; }
+            const parent = path.dirname(directory);
+            if (parent === directory) break;
+            directory = parent;
+        }
+        if (!found) throw new Error(`依赖未准备：${name}。本地链接安装不联网下载，请先在源码目录准备依赖`);
+    }
+}
+
+// 私有：所有产物必须落内存域；源码可来自显式排除的真实只读目录。
+function f_npmRequireMemory(target) {
+    if (!i_isMemoryPath(target)) throw new Error(`npm 模拟命令只允许写内存域：${target}`);
+}
+
+// 私有：识别本地路径；tgz 留给安装入口给出具体拒绝原因，裸包名不回退联网。
+function f_npmSource(value, cwd) {
+    const source = value || '.';
+    if (!source.startsWith('.') && !source.startsWith('/') && !source.startsWith('file:') && !source.endsWith('.tgz'))
+        throw new Error('仅支持本地目录，包名联网安装未实现');
+    return path.resolve(cwd, source.replace(/^file:/, ''));
+}
+
+// 私有：bin 清理只删除仍指向本包入口的符号链接，避免误删用户替换的命令。
+function f_npmUnlinkBins(destination, prefix) {
+    const directory = path.join(prefix, 'bin');
+    if (!liteFs.existsSync(directory)) return;
+    for (const name of liteFs.readdirSync(directory)) {
+        const link = path.join(directory, name);
+        if (!liteFs.lstatSync(link).isSymbolicLink()) continue;
+        const target = path.resolve(directory, liteFs.readlinkSync(link));
+        if (target.startsWith(destination + path.sep)) { liteFs.unlinkSync(link); mgr.i_removeLocalCommand(link); }
+    }
+}
+
+// 私有：只接受真实源码的标准 Node shebang，不透明加载内存 ESM，也不模拟其他解释器。
+function f_npmBinArgs(script, args) {
+    if (i_isMemoryPath(script)) throw new Error('bin 执行需要真实源码目录，请将源码及依赖加入 lite-fs 的 exclude；纯内存 ESM 加载未实现');
+    const shebang = liteFs.readFileSync(script, 'utf8').split('\n', 1)[0].trim();
+    if (!/^#!\s*(?:\/usr\/bin\/env\s+node|\/(?:[^\s/]+\/)*node)\s*$/.test(shebang)) throw new Error('bin 仅支持标准 Node shebang，其他解释器或解释器选项未实现');
+    return ['--', script, ...args];
+}
+
+// 私有：复用现有 Node 运行时，保留参数、cwd、环境、信号及资源清理，不启动宿主进程。
+function f_npmRegisterBin(link, script) {
+    mgr.i_defineLocalCommand(link, script, {
+        // 内部：由子进程分派层调用，直接转调真实源码的现有 Node 实现。
+        i_run(args, ctx, child) {
+            let argv;
+            try { argv = f_npmBinArgs(script, args); }
+            catch (error) {
+                child.stderr.write(`lite-cmd-node：${error.message}\n`);
+                child.emit('exit', 1, null); child.emit('close', 1, null);
+                return;
+            }
+            f_nodeImpl.i_run(argv, ctx, child);
+        },
+        // 内部：沿用 Node 同步面限制，不把异步 import 包装成虚假同步成功。
+        i_runSync(args, ctx) {
+            try { return f_nodeImpl.i_runSync(f_npmBinArgs(script, args), ctx); }
+            catch (error) { return { status: 1, stdout: '', stderr: `lite-cmd-node：${error.message}\n` }; }
+        },
+    });
+}
+
+// 私有：安装只处理单个本地包；先验证输入和命令冲突，再写安装树。
+function f_npmInstall(options, ctx) {
+    const source = f_npmSource(options.sources[0], ctx.cwd());
+    const reason = '当前 Node 模块加载器只能读取真实磁盘，无法运行解包或复制到纯内存目录的 ESM 应用。请使用 npm install -g <本地源码目录>，保持链接到源码';
+    if (/\.(?:tgz|tar\.gz)$/i.test(source)) throw new Error(`不支持 .tgz/安装包解包：${reason}`);
+    if (options.installLinks) throw new Error(`不支持 --install-links 复制到纯内存目录：${reason}`);
+    if (!liteFs.statSync(source).isDirectory()) throw new Error(`仅支持本地目录安装，不支持文件安装：${reason}`);
+    const manifest = f_npmManifest(liteFs.readFileSync(path.join(source, 'package.json'), 'utf8'));
+    f_npmCheckPrepared(manifest.pkg, options, source);
+    const destination = path.join(options.prefix, 'lib/node_modules', manifest.pkg.name);
+    f_npmRequireMemory(destination); f_npmRequireMemory(path.join(options.prefix, 'bin'));
+    if (source === destination || source.startsWith(destination + '/')) throw new Error('安装来源不能位于目标包目录内');
+    for (const [name, target] of Object.entries(manifest.bins)) {
+        const link = path.join(options.prefix, 'bin', name), existing = liteFs.lstatSync(link, { throwIfNoEntry: false });
+        if (existing && !(existing.isSymbolicLink() && liteFs.readlinkSync(link) === path.join(destination, f_npmBinPath(target)))) throw new Error(`EEXIST：命令已存在：${link}`);
+    }
+    if (options.dryRun) return '安装检查通过\n';
+    f_npmUnlinkBins(destination, options.prefix);
+    liteFs.rmSync(destination, { recursive: true, force: true });
+    liteFs.mkdirSync(path.dirname(destination), { recursive: true });
+    liteFs.symlinkSync(source, destination);
+    liteFs.mkdirSync(path.join(options.prefix, 'bin'), { recursive: true });
+    for (const [name, target] of Object.entries(manifest.bins)) {
+        const entry = path.join(destination, f_npmBinPath(target));
+        // npm 对不存在的 bin 文件不建立链接，缺 shebang 不替用户造 Node 入口。
+        if (!liteFs.existsSync(path.join(source, f_npmBinPath(target)))) continue;
+        const link = path.join(options.prefix, 'bin', name);
+        liteFs.symlinkSync(entry, link);
+        const script = path.join(source, f_npmBinPath(target));
+        f_npmRegisterBin(link, script);
+    }
+    return 'added 1 package\n';
+}
+
+// 私有：卸载不修改源目录、安装包与无关命令，重复卸载成功。
+function f_npmUninstall(options) {
+    const name = f_npmPackageName(options.sources[0]);
+    const destination = path.join(options.prefix, 'lib/node_modules', name);
+    f_npmRequireMemory(destination); f_npmRequireMemory(path.join(options.prefix, 'bin'));
+    if (options.dryRun || !liteFs.existsSync(destination)) return 'up to date\n';
+    f_npmUnlinkBins(destination, options.prefix);
+    liteFs.rmSync(destination, { recursive: true, force: true });
+    return 'removed 1 package\n';
+}
+
+// 私有：npm 本地命令统一处理，未匹配返回 undefined，失败转换为非零命令结果。
+function f_npmLocalResult(argv, ctx) {
+    if (!['pack', 'install', 'uninstall'].includes(argv[0])) return undefined;
+    try {
+        if (argv[0] === 'pack') throw new Error('不支持 npm pack：当前模拟环境仅支持本地目录安装与卸载，不实现打包和解包。请使用 npm install -g <本地源码目录>');
+        const options = f_npmOptions(argv, ctx);
+        if (!options.global) throw new Error('本轮仅支持 install -g / uninstall -g');
+        let stdout = options.command === 'install' ? f_npmInstall(options, ctx) : f_npmUninstall(options);
+        if (options.json) stdout = JSON.stringify({ added: options.command === 'install' ? 1 : 0, removed: options.command === 'uninstall' ? 1 : 0 }) + '\n';
+        return { status: 0, stdout, stderr: '' };
+    } catch (error) {
+        return { status: 1, stdout: '', stderr: `lite-cmd-node：npm ${error.code || ''} ${error.message}\n` };
+    }
 }
