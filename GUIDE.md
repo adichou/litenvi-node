@@ -1,7 +1,7 @@
 # litenvi-node 使用指南
 
 > 面向两类读者：在业务项目里用 litenvi-node 装配测试环境的工程师，以及辅助写测试的 AI Agent。
-> 行为规格的唯一真源是 [README.md](README.md) 与各模块头注释；本文只讲「怎么用」。除标注「需真实浏览器」的例外，**每个演示代码块都可整块复制到文件里用 `node <文件>` 直接执行**（仓库自身有 `exports` 自引用，业务项目里经 npm 安装后同样可执行）。
+> 行为规格的唯一真源是 [FEATURE.md](FEATURE.md) 与各模块头注释；本文只讲「怎么用」。除标注「需真实浏览器」的例外，**每个演示代码块都可整块复制到文件里用 `node <文件>` 直接执行**（仓库自身有 `exports` 自引用，业务项目里经 npm 安装后同样可执行）。
 
 ## 1. 一句话模型
 
@@ -26,7 +26,7 @@
 2. **每个用例 `try/finally` 归位所有 mock 过的门面**。门面状态是进程级单例，漏归位会泄漏到后续用例；用例起手先 `t_unmock()` 复位再 `t_mock()`，防上一轮遗留。
 3. **单例经同一 specifier 导入才共享**。`'litenvi-node/lite-fs.mjs'` 与 `'../lite-fs.mjs'` 是两个实例；动态 `import()` 的 specifier 也必须一致。
 
-方法前缀速记：无前缀 = 公共接口（生产与测试都可用）；`t_` = 仅测试；`i_` = 仅包内协作；`f_` = 文件私有。公开 API 签名速查见 [user-api.md](user-api.md)。
+方法前缀速记：无前缀 = 公共接口（生产与测试都可用）；`t_` = 仅测试；`i_` = 仅包内协作；`f_` = 文件私有。逐模块的接口、示例与行为边界见 [FEATURE.md](FEATURE.md)。
 
 ## 3. 快速上手：内存文件系统
 
@@ -450,11 +450,11 @@ try {
 
 为业务项目写测试的 Agent，按以下顺序建立口径，不要凭直觉猜 API：
 
-1. **读规格**：目标模块头注释（行为规格）→ [README.md](README.md) 对应章节 → [user-api.md](user-api.md) 签名速查 → `scripts/tests/` 既有用例（写法范本）。
+1. **读规格**：目标模块头注释（行为规格）→ [FEATURE.md](FEATURE.md) 对应章节 → `scripts/tests/` 既有用例（写法范本）。
 2. **黑盒口径**：只走公共接口与 `t_` 接口。配置行为用 `mgr.command(...).t_onRun/t_inject`，执行轨迹用 `t_calls()`，不要绕到 `i_` 内部协作面。
 3. **范围纪律**：能维护的代码显式用 lite 组件；不能控制的第三方依赖经消费项目自己的代理调用，不要把业务专用代理或假响应搬进 litenvi-node。
 4. **示例块纪律**：js 示例块按可真实执行的标准写——块内只用 `'litenvi-node/…'` 包自引用 specifier、自带归位（try/finally + `t_unmock`）；需真实浏览器/外部服务的示例明确标注例外。
-5. **修改本仓库本身**（lite-* 源码、命令集、scripts/tests/ 用例、README 规格）时，改用 **`litenvi-node-dev`** skill；业务项目里装配测试环境见 **`litenvi-node-use`** skill。
+5. **修改本仓库本身**（lite-* 源码、命令集、scripts/tests/ 用例、FEATURE.md 规格）时，改用 **`litenvi-node-dev`** skill；业务项目里装配测试环境见 **`litenvi-node-use`** skill。
 
 ## 14. 常见坑速查
 
@@ -471,7 +471,7 @@ try {
 
 ## 15. 延伸阅读
 
-- [README.md](README.md)：各门面行为规格（含未覆盖面的如实声明）。
-- [user-api.md](user-api.md)：公开与测试专用接口签名速查（生成自源码扫描）。
+- [README.md](README.md)：概览与模块地图。
+- [FEATURE.md](FEATURE.md)：各门面的接口、使用说明、可执行示例与行为边界（含未覆盖面的如实声明）。
 - [AGENTS.md](AGENTS.md)：本仓库的模块地图、方法隔离契约与开发流程。
 - `skills/litenvi-node-use/` 与 `skills/litenvi-node-dev/`：使用侧 / 开发侧 Agent 指南。

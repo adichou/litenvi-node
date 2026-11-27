@@ -1295,3 +1295,74 @@ test('diff --no-index：内存形态、quiet 与目录报错', function test_dif
     cleanup();
   }
 });
+
+/** 场景：从主工作树和独立工作树读取 NUL 分隔列表，移除后列表同步变化。 */
+test('worktree list --porcelain -z 列出当前登记的工作树', function test_worktree_porcelain_nul() {
+  const done = f_setup();
+  try {
+    const root = '/mock/board repo';
+    const linked = '/mock/topic repo';
+    const run = f_volumeGit(root);
+    const listArgs = ['--no-optional-locks', 'worktree', 'list', '--porcelain', '-z'];
+    run(['init', '-b', 'main']);
+    const mainRecord = `worktree ${root}\0HEAD ${'0'.repeat(40)}\0branch refs/heads/main\0\0`;
+    const unborn = run(listArgs);
+    assert.equal(unborn.status, 0, '没有首笔提交的仓库也应能列出主工作树');
+    assert.equal(unborn.stdout, mainRecord, '尚无首笔提交时应输出全零 HEAD 和当前分支');
+
+    f_write(root, 'a.txt', 'a\n');
+    run(['add', 'a.txt']);
+    run(['commit', '-m', 'baseline']);
+    const sha = run(['rev-parse', 'HEAD']).stdout.trim();
+    run(['branch', 'topic']);
+    assert.equal(run(['worktree', 'add', linked, 'topic']).status, 0, '应成功创建带空格路径的独立工作树');
+    const main = `worktree ${root}\0HEAD ${sha}\0branch refs/heads/main\0\0`;
+    const topic = `worktree ${linked}\0HEAD ${sha}\0branch refs/heads/topic\0\0`;
+
+    const result = run(listArgs);
+    assert.deepEqual([result.status, result.stderr, result.stdout], [0, '', main + topic], '应先输出主工作树，每个字段和记录以 NUL 分隔');
+    const fromLinked = liteChildProcess.spawnSync('git', listArgs, { cwd: linked, encoding: 'utf8' });
+    assert.equal(fromLinked.stdout, main + topic, '从独立工作树查询也应列出同一个仓库的工作树');
+
+    const detach = liteChildProcess.spawnSync('git', ['checkout', sha], { cwd: linked, encoding: 'utf8' });
+    assert.equal(detach.status, 0, '应能按提交检出为 detached HEAD');
+    assert.equal(run(listArgs).stdout, main + `worktree ${linked}\0HEAD ${sha}\0detached\0\0`, 'detached 工作树应输出 detached 字段');
+
+    assert.equal(run(['worktree', 'remove', linked]).status, 0, '应成功移除干净的独立工作树');
+    assert.equal(run(listArgs).stdout, main, '列表应立即移除已删除的工作树');
+  } finally {
+    done();
+  }
+});
+
+/** 场景：仅在当前值等于预期提交时删除已经解除检出的分支引用。 */
+test('update-ref -d 校验分支引用的旧值', function test_update_ref_delete_expected() {
+  const done = f_setup();
+  try {
+    const root = '/mock/update-ref';
+    const run = f_volumeGit(root);
+    run(['init', '-b', 'main']);
+    f_write(root, 'a.txt', 'a\n');
+    run(['add', 'a.txt']);
+    run(['commit', '-m', 'baseline']);
+    const original = run(['rev-parse', 'HEAD']).stdout.trim();
+    run(['branch', 'atb/topic']);
+    f_write(root, 'a.txt', 'b\n');
+    run(['add', 'a.txt']);
+    run(['commit', '-m', 'another']);
+    const later = run(['rev-parse', 'HEAD']).stdout.trim();
+    const ref = 'refs/heads/atb/topic';
+
+    const denied = run(['update-ref', '-d', ref, later]);
+    assert.equal(denied.status, 1, '旧值不匹配应拒绝删除分支引用');
+    assert.match(denied.stderr, /cannot lock ref/, '失败应说明引用旧值无法核对');
+    assert.equal(run(['rev-parse', ref]).stdout.trim(), original, '拒绝删除后分支应仍指向原来的提交');
+
+    assert.equal(run(['update-ref', '-d', ref, original]).status, 0, '旧值匹配时应删除分支引用');
+    assert.equal(run(['rev-parse', '--verify', '--quiet', ref]).status, 1, '删除后不应再解析到分支引用');
+    assert.equal(run(['rev-parse', 'HEAD']).stdout.trim(), later, '删除其他分支不应改变当前 HEAD');
+    assert.equal(run(['update-ref', '-d', ref, original]).status, 1, '要求旧值时，引用已不存在应报错');
+  } finally {
+    done();
+  }
+});

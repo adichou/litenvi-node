@@ -23,8 +23,8 @@
 // 本地 npm 命令在本文件实现：npm pack 明确报错；install -g 链接本地源码目录并创建 bin
 // 链接；uninstall -g 清理包和仍归本包所有的链接。仅 Unix 布局，所有写入落内存域；
 // 不联网、不安装依赖、不执行生命周期；已准备的必需依赖检查通过后，将 bin 登记为当前卷的
-// 命令并转调本 Node 实现。执行要求真实源码位于 exclude 且使用标准 Node shebang；同步执行
-// 沿用 import 异步的限制，缺失依赖或不支持的解释器明确失败。
+// 命令。标准 Node shebang 转调虚拟 Node，真实源码须在 exclude；#!/bin/sh 转调虚拟 Shell，
+// 支持带路径处理的启动脚本子集。Node 的同步限制照旧，不支持的解释器明确失败。
 import path from 'node:path';
 import liteFs from './lite-fs.mjs';
 import { Worker } from 'node:worker_threads';
@@ -728,32 +728,50 @@ function f_npmUnlinkBins(destination, prefix) {
     }
 }
 
-// 私有：只接受真实源码的标准 Node shebang，不透明加载内存 ESM，也不模拟其他解释器。
-function f_npmBinArgs(script, args) {
-    if (i_isMemoryPath(script)) throw new Error('bin 执行需要真实源码目录，请将源码及依赖加入 lite-fs 的 exclude；纯内存 ESM 加载未实现');
+// 私有：按入口的解释器选择已登记的内存命令。
+function f_npmBinCommand(script, args, link) {
     const shebang = liteFs.readFileSync(script, 'utf8').split('\n', 1)[0].trim();
-    if (!/^#!\s*(?:\/usr\/bin\/env\s+node|\/(?:[^\s/]+\/)*node)\s*$/.test(shebang)) throw new Error('bin 仅支持标准 Node shebang，其他解释器或解释器选项未实现');
-    return ['--', script, ...args];
+    if (shebang === '#!/bin/sh') return ['/bin/sh', link, ...args];
+    if (!/^#!\s*(?:\/usr\/bin\/env\s+node|\/(?:[^\s/]+\/)*node)\s*$/.test(shebang))
+        throw new Error('bin 仅支持标准 Node shebang 或 #!/bin/sh');
+    if (i_isMemoryPath(script)) throw new Error('bin 执行需要真实源码目录，请将源码及依赖加入 lite-fs 的 exclude；纯内存 ESM 加载未实现');
+    return [f_NODE_COMMAND_PATH, '--', script, ...args];
 }
 
-// 私有：复用现有 Node 运行时，保留参数、cwd、环境、信号及资源清理，不启动宿主进程。
+// 私有：安装命令沿用 npm run 的虚拟子进程转发协议。
 function f_npmRegisterBin(link, script) {
     mgr.i_defineLocalCommand(link, script, {
-        // 内部：由子进程分派层调用，直接转调真实源码的现有 Node 实现。
         i_run(args, ctx, child) {
-            let argv;
-            try { argv = f_npmBinArgs(script, args); }
+            let command;
+            try { command = f_npmBinCommand(script, args, link); }
             catch (error) {
                 child.stderr.write(`lite-cmd-node：${error.message}\n`);
                 child.emit('exit', 1, null); child.emit('close', 1, null);
                 return;
             }
-            f_nodeImpl.i_run(argv, ctx, child);
+            if (command[0] === f_NODE_COMMAND_PATH) {
+                f_nodeImpl.i_run(command.slice(1), ctx, child);
+                return;
+            }
+            const nested = liteChildProcess.spawn(command[0], command.slice(1), { cwd: ctx.cwd(), env: ctx.options.env ?? ctx.env });
+            child.stdin.pipe(nested.stdin);
+            nested.stdout.on('data', chunk => child.stdout.write(chunk));
+            nested.stderr.on('data', chunk => child.stderr.write(chunk));
+            nested.on('error', error => child.stderr.write(`${error.message}\n`));
+            child.once('exit', () => nested.kill());
+            ctx.onDispose?.(() => nested.kill());
+            nested.once('close', (code, signal) => {
+                child.stdin.unpipe(nested.stdin);
+                child.emit('exit', code ?? (signal ? null : 1), signal);
+                child.emit('close', code ?? (signal ? null : 1), signal);
+            });
         },
-        // 内部：沿用 Node 同步面限制，不把异步 import 包装成虚假同步成功。
         i_runSync(args, ctx) {
-            try { return f_nodeImpl.i_runSync(f_npmBinArgs(script, args), ctx); }
-            catch (error) { return { status: 1, stdout: '', stderr: `lite-cmd-node：${error.message}\n` }; }
+            try {
+                const [program, ...argv] = f_npmBinCommand(script, args, link);
+                if (program === f_NODE_COMMAND_PATH) return f_nodeImpl.i_runSync(argv, ctx);
+                return liteChildProcess.spawnSync(program, argv, { cwd: ctx.cwd(), env: ctx.options.env ?? ctx.env, input: ctx.input });
+            } catch (error) { return { status: 1, stdout: '', stderr: `lite-cmd-node：${error.message}\n` }; }
         },
     });
 }

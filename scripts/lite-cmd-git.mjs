@@ -7,7 +7,10 @@
 // 「\ No newline at end of file」注记、行等价模型（无尾换行末行 ≠ 同文本完整行）。
 // 本模块在 lite-fs 当前作用域维护仓库、提交 DAG、暂存区、引用与工作树，执行命令时不调用
 // 系统 Git。分支切换会更新工作树并检查覆盖冲突；标签、reset、revert、cherry-pick、merge、
-// stash 与 worktree 更新对应状态。无远端 fetch --all 成功，不可访问远端的传输命令失败。
+// stash 与 worktree 更新对应状态。worktree list --porcelain -z 按登记状态输出主工作树和
+// 独立工作树，每个字段及记录之间用 NUL 分隔。其他 worktree list 输出格式暂未支持。
+// update-ref -d 支持按完整旧 SHA 校验后删除 refs/heads/ 分支引用。
+// 无远端 fetch --all 成功，不可访问远端的传输命令失败。
 // 面向用户的输出文案对齐真实 Git：switch/checkout 非 quiet 的 Switched 行（stderr）、merge
 // 冲突的 Auto-merging/CONFLICT (content)/Automatic merge failed 行、ls-files --error-unmatch
 // 未命中的 "did not match any file(s)" + "Did you forget to 'git add'?" 提示。
@@ -139,6 +142,23 @@ const f_compareRefNames = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b
 function f_readRef(repo, branch) {
     const text = repo.f_readText(`refs/heads/${branch}`);
     return text != null ? text.trim() : null;
+}
+
+// 私有方法：比较现有分支引用，在同一次同步命令中完成删除。
+function f_cmdUpdateRef(repo, args) {
+    const [action, ref, expected] = args;
+    if (args.length !== 3 || action !== '-d' || !ref.startsWith('refs/heads/')
+        || !f_validRefName(ref.slice('refs/heads/'.length)) || !/^[0-9a-f]{40}$/i.test(expected)) {
+        return { status: 129, stdout: '', stderr: 'usage: git update-ref -d <branch-ref> <old-sha>\n' };
+    }
+    const current = repo.f_readText(ref)?.trim();
+    const old = expected.toLowerCase();
+    if (old !== '0'.repeat(40) && current !== old) {
+        const reason = current ? `is at ${current} but expected ${old}` : `unable to resolve reference '${ref}'`;
+        return { status: 1, stdout: '', stderr: `error: cannot lock ref '${ref}': ${reason}\n` };
+    }
+    if (current) fs.unlinkSync(path.join(repo.gitDir, ref));
+    return f_ok();
 }
 
 // 私有方法：仅在本文件实现中使用，不导出。
@@ -1506,8 +1526,36 @@ const f_cmdStash = (repo, args) => {
     f_checkoutTree(repo, f_headTree(repo), true);
     return f_ok(`Saved working directory and index state WIP on ${f_headState(repo).branch}: ${sha.slice(0, 7)} ${commit.message.split('\n')[0]}\n`);
 };
+// 私有方法：按 Git 的 NUL 分隔格式输出工作树路径、提交与检出状态。
+function f_worktreeRecord(repo) {
+    const { branch, detached } = f_headState(repo);
+    const sha = branch ? f_readRef(repo, branch) : detached;
+    const checkout = branch ? `branch refs/heads/${branch}` : 'detached';
+    return [`worktree ${repo.root}`, `HEAD ${sha || '0'.repeat(40)}`, checkout, '', ''].join('\0');
+}
+
+// 私有方法：从共享 Git 目录读取主工作树和登记的独立工作树。
+function f_cmdWorktreeList(repo, options) {
+    if (!options.includes('--porcelain') || !options.includes('-z')
+        || options.some(option => option !== '--porcelain' && option !== '-z')) {
+        return { status: 129, stdout: '', stderr: 'usage: git worktree list --porcelain -z\n' };
+    }
+    const worktrees = path.join(repo.gitDir, 'worktrees');
+    const records = [f_worktreeRecord(f_openRepo(path.dirname(repo.gitDir)))];
+    if (fs.existsSync(worktrees)) {
+        for (const id of fs.readdirSync(worktrees).sort(f_compareRefNames)) {
+            const admin = path.join(worktrees, id);
+            const marker = fs.readFileSync(path.join(admin, 'gitdir'), 'utf8').trimEnd();
+            const root = path.dirname(path.resolve(admin, marker));
+            records.push(f_worktreeRecord(f_openRepo(root, admin)));
+        }
+    }
+    return f_ok(records.join(''));
+}
+
 // 私有方法：仅在本文件实现中使用，不导出。
 const f_cmdWorktree = (repo, args) => {
+    if (args[0] === 'list') return f_cmdWorktreeList(repo, args.slice(1));
     // 私有方法：仅在本文件实现中使用，不导出。
     const action = args[0], operands = args.slice(1).filter(a => !a.startsWith('-'));
     const target = path.resolve(repo.root, operands[0] || '.');
@@ -1638,6 +1686,7 @@ const f_runGit = (argv, options, ctx) => {
             case 'revert': return f_cmdReplay(repo, args, config, true);
             case 'stash': return f_cmdStash(repo, args);
             case 'worktree': return f_cmdWorktree(repo, args);
+            case 'update-ref': return f_cmdUpdateRef(repo, args);
             case 'fetch': case 'push': case 'pull': return f_cmdTransport(repo, cmd, args);
             default:
                 return {

@@ -9,7 +9,8 @@
   "files": [
     "scripts/*.mjs",
     "scripts/*.cjs",
-    "scripts/lib/*.mjs"
+    "scripts/lib/*.mjs",
+    "FEATURE.md"
   ],
   "scripts": {
     "test": "node --test \"scripts/tests/**/*.test.mjs\"",

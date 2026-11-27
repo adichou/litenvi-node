@@ -5,7 +5,7 @@ description: 在业务项目中使用 litenvi-node 编写测试或装配测试�
 
 # litenvi-node 使用指南
 
-litenvi-node 是可切换门面库：业务代码统一 import `litenvi-node/lite-*.mjs`（代替 `node:fs`、`node:child_process`、`node:http`、`process` 等），默认原样透传原生实现，生产行为不变；测试里 `t_mock()` 打开内存世界、`t_unmock()` 关闭。各门面行为规格以仓库 README 与模块头注释为准；带可执行演示的入门教程见仓库 GUIDE.md。
+litenvi-node 是可切换门面库：业务代码统一 import `litenvi-node/lite-*.mjs`（代替 `node:fs`、`node:child_process`、`node:http`、`process` 等），默认原样透传原生实现，生产行为不变；测试里 `t_mock()` 打开内存世界、`t_unmock()` 关闭。各门面的接口、使用说明、可执行示例与行为规格见仓库 FEATURE.md 与模块头注释；按任务组织的入门教程见仓库 GUIDE.md。
 
 ## 自研代码、第三方代理与测试范围
 

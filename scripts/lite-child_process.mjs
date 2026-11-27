@@ -13,6 +13,7 @@
 // 命令实现通过 lite-process 的 i_commandContext 获取进程能力；不在命令模块维护子进程账本。
 // 退出意图类型直接引用 lite-process-exit-error，与命令实现共用同一类型。
 // 寻址时将该次 cwd 和显式 env（未提供则继承 lite-process 环境）传给命令管理器；安装生成的
+// 内存 Shell 支持 -c，以及包含路径赋值、符号链接循环和 exec 的启动脚本子集。
 // bin 支持 PATH 裸名、绝对路径和带斜线相对路径，未登记或卸载后的入口仍按 ENOENT 失败。
 import {
     spawn as realSpawn, spawnSync as realSpawnSync, exec as realExec, execSync as realExecSync,
@@ -23,6 +24,8 @@ import timers from 'node:timers';
 import { PassThrough } from 'node:stream';
 import { constants } from 'node:os';
 import { inspect, promisify } from 'node:util';
+import { i_isMemoryPath } from './lite-fs.mjs';
+import { i_shellLauncher, i_shellPhysical } from './lib/shell-launcher.mjs';
 import shellQuote from 'shell-quote';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -381,12 +384,22 @@ function f_shellParse(source, env) {
 }
 // 私有方法：仅在本文件实现中使用，不导出。
 const f_shellBytes = value => Buffer.isBuffer(value) ? value : Buffer.from(value || '');
+// 私有：脚本模式先解析启动逻辑，再由同一个执行器启动最后的命令。
+function f_shellScript([script, ...args], cwd, env) {
+    if (!script || script.startsWith('-')) throw new Error('内存 shell 需要 -c command 或脚本路径');
+    const fileSystem = { fs: liteFs, isMemoryPath: i_isMemoryPath };
+    const source = liteFs.readFileSync(i_shellPhysical(path.resolve(cwd, script), fileSystem), 'utf8');
+    return i_shellLauncher(source, { ...fileSystem, script, args, cwd, env,
+        resolve: name => mgr.i_resolve(name, { cwd, env }) });
+}
 // 私有方法：仅在本文件实现中使用，不导出。
 const f_shellState = (argv, ctx) => {
-    if (argv[0] !== '-c') throw new Error('内存 shell 仅支持 -c command');
     const env = { ...(ctx.options.env ?? ctx.env) };
     const cwd = ctx.cwd();
-    return { groups: f_shellParse(argv[1] || '', env), cwd, initialCwd: cwd, explicitCwd: ctx.options.cwd != null, env, stopped: false };
+    const groups = argv[0] === '-c'
+        ? f_shellParse(argv[1] || '', env)
+        : f_shellScript(argv, cwd, env);
+    return { groups, cwd, initialCwd: cwd, explicitCwd: ctx.options.cwd != null, env, stopped: false };
 };
 // 私有方法：仅在本文件实现中使用，不导出。
 function f_shellInputFor(program, state, input) {

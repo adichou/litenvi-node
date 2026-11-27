@@ -70,6 +70,66 @@ test('npm install 后运行 bin，以实际业务结果验收安装', async func
   } finally { liteChildProcess.t_unmock(); liteFs.t_unmock(); }
 });
 
+/** 场景：从另一目录执行模拟 npm 安装的 Shell 启动器，原样转交参数、输出和退出码。 */
+test('npm 安装的 Shell 入口转交参数和退出码', async function testNpmShellBin() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  liteChildProcess.t_mock();
+  t_install();
+  t_installOsCommands();
+  try {
+    const source = '/mock/command package';
+    const prefix = '/mock/shell-prefix';
+    const options = { cwd: '/mock', env: { PATH: prefix + '/bin:/mock-cmd/bin' }, encoding: 'utf8' };
+    liteFs.mkdirSync(source, { recursive: true });
+    liteFs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({
+      name: 'shell-bin-fixture', version: '1.0.0', bin: { 'shell-demo': 'launcher' },
+    }));
+    const launcher = path.join(source, 'launcher');
+    const script = [
+      '#!/bin/sh',
+      'script=$0',
+      'case $script in',
+      '  /*) ;;',
+      '  *) script=$(pwd)/$script ;;',
+      'esac',
+      'while [ -L "$script" ]; do',
+      '  link=$(readlink "$script") || break',
+      '  case $link in',
+      '    /*) script=$link ;;',
+      '    *) script=$(dirname "$script")/$link ;;',
+      '  esac',
+      'done',
+      'root=$(CDPATH= cd "$(dirname "$script")/.." && pwd -P) || {',
+      '  echo "无法定位入口" >&2',
+      '  exit 1',
+      '}',
+      'if command -v echo >/dev/null 2>&1; then',
+      '  exec echo "$root" "$@"',
+      'fi',
+      'exit 1',
+    ].join('\n');
+    liteFs.mkdirSync(path.join(source, 'bin'));
+    liteFs.writeFileSync(path.join(source, 'bin', 'launch.sh'), script, { mode: 0o755 });
+    liteFs.symlinkSync('bin/launch.sh', launcher);
+    assert.equal(liteChildProcess.spawnSync('shell-demo', [], options).error?.code, 'ENOENT', '安装前不能找到 Shell 命令');
+    const install = liteChildProcess.spawnSync('npm', ['install', '-g', source, '--prefix', prefix], options);
+    assert.equal(install.status, 0, `应安装 Shell 命令：${install.stderr}`);
+
+    const child = liteChildProcess.spawn('shell-demo', ['has spaces', '$(literal)', ''], options);
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+    assert.equal(code, 0, `Shell 命令应执行：${stderr}`);
+    assert.equal(stdout, '/mock/command package has spaces $(literal) \n', '应解析多层链接、保留根目录空格并转交位置参数');
+
+    liteFs.writeFileSync(launcher, '#!/bin/sh\nexec test -e missing-file\n');
+    assert.equal(liteChildProcess.spawnSync(prefix + '/bin/shell-demo', [], options).status, 1, '同步调用应返回脚本内命令的退出码');
+  } finally { liteChildProcess.t_unmock(); liteFs.t_unmock(); }
+});
+
 /** 场景：已准备的生产及 peer 依赖允许离线目录安装，只有子路径导出的包也能被识别。 */
 test('npm 本地安装接受已准备的依赖并登记 bin', function test_npm_本地安装接受已准备的依赖并登记_bin() {
   liteChildProcess.t_unmock();

@@ -1,11 +1,11 @@
 ---
 name: litenvi-node-dev
-description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源码、新增内存命令或故障注入能力、编写或调整 scripts/tests/ 黑盒用例、演进模块头注释与 README 规格、排查本仓库测试失败时触发。仅在业务项目里 import 'litenvi-node/…' 写测试时用 litenvi-node-use，不用本 skill。
+description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源码、新增内存命令或故障注入能力、编写或调整 scripts/tests/ 黑盒用例、演进模块头注释与 FEATURE.md 规格文档、排查本仓库测试失败时触发。仅在业务项目里 import 'litenvi-node/…' 写测试时用 litenvi-node-use，不用本 skill。
 ---
 
 # litenvi-node 开发指南
 
-本仓库是可切换的 Node 与浏览器测试环境门面库。开发前先读目标模块的**头注释**（它就是该模块的行为规格，含未覆盖面声明）和 README 对应章节，再动代码；不要凭直觉猜 API。仓库根 `AGENTS.md` 有模块地图与契约摘要，本 skill 是开发侧的完整操作指南。
+本仓库是可切换的 Node 与浏览器测试环境门面库。开发前先读目标模块的**头注释**（它就是该模块的行为规格，含未覆盖面声明）和 FEATURE.md 对应章节，再动代码；不要凭直觉猜 API。仓库根 `AGENTS.md` 有模块地图与契约摘要，本 skill 是开发侧的完整操作指南。
 
 ## 测试所有权与显式边界
 
@@ -37,23 +37,23 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 5. 状态为模块级单例：同进程内经同一 specifier 导入共享同一实例。
 6. 内存实现触到未实现的操作面明确报错，不静默落真实磁盘、不静默触网。
 7. 故障注入：`exit` 须为 ≥1 整数（不允许成功回包替换）或 `wait` Promise 闸门；`checkpoint` 与故障配置互斥；`subcommand` 匹配仅支持 git。
-8. 头注释即规格：行为变更必须同步头注释与 README，未覆盖面如实声明，不夸大。
+8. 头注释即规格：行为变更必须同步头注释与 FEATURE.md，未覆盖面如实声明，不夸大。
 
 ## 常见任务
 
 ### 改动流程
 
-1. 读目标模块头注释 + README 章节 + 对应 `scripts/tests/<模块>.test.mjs`。
+1. 读目标模块头注释 + FEATURE.md 章节 + 对应 `scripts/tests/<模块>.test.mjs`。
 2. 先补黑盒用例（或与实现同步），不写白盒（不 import 私有实现）。
 3. 实现，保持透传与 mock 两侧行为。
 4. `npm test` 全绿；关注覆盖时 `npm run test:coverage`。
-5. 同步头注释与 README。
+5. 同步头注释与 FEATURE.md。
 
 ### 新增门面 checklist
 
 - 源文件：第一行方法隔离横幅 + 头部规格注释（世界开闭方式、注入面、单例语义、未覆盖面）。
 - 接口命名：公共无前缀；测试专用 `t_`；同包协作 `i_`；文件私有 `f_`。
-- `scripts/tests/<模块>.test.mjs` 黑盒用例；README 按既有章节体例补一节。
+- `scripts/tests/<模块>.test.mjs` 黑盒用例；AGENTS.md 与 README 的模块地图各补一行，FEATURE.md 按既有章节体例补一节。
 - 与既有门面的分工要在头注释里写明（如 lite-timer 与 lite-browser-timer 的 Node/页面分工）。
 
 ### 新增 / 修改内存命令
@@ -75,8 +75,9 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 
 ### 文档即代码
 
-- 文档（AGENTS.md / README / skills）与实现的对齐由 AI 按语义校验，不由测试守护：行为变更必须同步头注释与 README，模块地图遗漏、接口面不符、示例失效都在校验环节暴露。
-- 文档 js 示例块约定为可真实执行的完整示例：块内只用包自引用 specifier（`'litenvi-node/…'`）、自带归位（try/finally + t_unmock）；需真实浏览器/外部服务的示例（lite-browser/playwright）除外。
+- 文档（AGENTS.md / README / FEATURE.md / skills）与实现的对齐由 AI 按语义校验，不由测试守护：行为变更必须同步头注释与 FEATURE.md，模块地图遗漏、接口面不符、示例失效都在校验环节暴露。
+- README 只保留概述与模块地图（每行链接到 FEATURE.md 对应小节）；门面的接口、使用说明、示例与行为边界写在 FEATURE.md，不写回 README。
+- 文档 js 示例块约定为可真实执行的完整示例：块内只用包自引用 specifier（`'litenvi-node/…'`）、自带归位（try/finally + t_unmock）；读写真实磁盘经 lite-fs 透传（未 mock 时），不直接加载 `node:fs` 等黑名单模块；需真实浏览器/外部服务的示例（lite-browser/playwright）除外。
 - AGENTS.md 模块地图是唯一真源：新增模块先补表格行；公开门面补 `scripts/tests/<门面名>.test.mjs`（含包自引用单例检查体例），包内实现模块通过所属门面的公开入口验证，用例归入门面测试文件，不单设同名测试文件。
 
 ### 测试写法
@@ -93,13 +94,13 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 - **单例泄漏**：整库测试顺序敏感，任何 mock 都要确保 finally 归位；`t_reset` / `t_resetRequests` 只清账本，不移除世界。
 - **lite-fs 是黑名单制**：exclude 外全部落内存卷。新增"真实文件访问"需求时在调用方声明 exclude，不要回退白名单思路（曾因此让未声明路径静默走真实 fs，已废弃）。
 - **注入分层**：传输层故障（请求未达 handler）归 `lite-http.t_inject`；响应阶段（handler 已执行）归 `liteServer.t_inject`；close 收尾挂起也是 lite-server 的规则。改匹配条件（url/method/path/query 规范化）时两侧同步。
-- **URL 规则匹配是精确序**：查询串按完整顺序精确比较；`url` 与 `path` 的取舍、fragment 忽略等口径见 README，勿自行放宽。
-- **exec shell 支持面有限**：普通引号、初始环境变量展开、`;`/`&&`/`||`、缓冲管道、`<`/`>`/`>>`、`1>&2`/`2>&1`、局部 `cd`。命令替换、通配符、循环未实现——补语法须同步 README 能力清单与用例。
+- **URL 规则匹配是精确序**：查询串按完整顺序精确比较；`url` 与 `path` 的取舍、fragment 忽略等口径见 FEATURE.md，勿自行放宽。
+- **exec shell 支持面有限**：普通引号、初始环境变量展开、`;`/`&&`/`||`、缓冲管道、`<`/`>`/`>>`、`1>&2`/`2>&1`、局部 `cd`。命令替换、通配符、循环未实现——补语法须同步 FEATURE.md 能力清单与用例。
 - **fd 0 暂存**：命令输入经 `i_stageStdin` 暂存，虚拟命令显式用 `liteFs.readFileSync(0)` 同步读取，写侧 EBADF；释放时机与 `i_releaseStdin` 配对。
 - **Git 锁语义**：add/rm/commit 独占索引锁；status 简化可选锁模型（默认尝试持锁、被占继续读）。扩展其他写命令的锁语义时在头注释声明口径。
 - **ESLint 测试边界**：自研规则使用官方 RuleTester，完整配置使用真实工厂与 Linter.verify / ESLint.lintText，真实配置加载及 CLI 行为使用集成测试。规则的项目数据通过 lite-fs 显式装配，不复刻 ESLint CLI 或为其接管原生模块加载。
 - **缩进不统一**（2/4 空格混存）：跟随所在文件，不顺手全局统一。
-- **文档先于记忆**：README 与头注释与实现三处一致才算完成；"先改代码后补文档"在本仓库算未完成。
+- **文档先于记忆**：FEATURE.md 与头注释与实现三处一致才算完成；"先改代码后补文档"在本仓库算未完成。
 
 ## 提交
 
