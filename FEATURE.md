@@ -1082,7 +1082,9 @@ console.log('Git 索引锁与检查点示例通过');
 - `mgr.command('git').t_onRun` 只负责配置脚本钩子；异步执行由子进程门面复用同步命令实现。
 - 分支切换会更新工作树并检查覆盖冲突；标签、reset、revert、cherry-pick、merge、stash 与 worktree 更新对应状态。面向用户的输出文案对齐真实 Git（如 switch/checkout 的 `Switched` 行、merge 冲突提示）。
 - `git worktree list --porcelain -z` 可从仓库的任一工作树查询，先输出主工作树，再输出登记的独立工作树。每条记录包含路径、HEAD 和分支或 `detached`，字段以 NUL 分隔，记录以额外的 NUL 结束。尚无首笔提交时，HEAD 为 40 个零。暂不提供其他 `worktree list` 格式及锁定、待清理标记。
-- `git update-ref -d refs/heads/<分支> <旧 SHA>` 按完整旧 SHA 删除分支引用。旧值不符时保留引用并返回错误；全零 SHA 表示不比较旧值。暂不提供普通引用更新和批量模式。
+- `git update-ref -d refs/heads/<分支> <旧 SHA>` 按完整旧 SHA 删除分支引用及引用历史。旧值不符时保留引用并返回错误；全零 SHA 表示不比较旧值。暂不提供普通引用更新和批量模式。
+- `git reflog show --date=unix --format=%H|%gD refs/heads/dev` 以最新记录在前返回本地分支的历史。每行包含新分支头的完整 SHA 和形如 `refs/heads/dev@{1764201600}` 的引用更新时间，单位为 Unix 秒。`%gd` 使用短分支名。省略 `--date=unix` 时选择器使用从 0 开始的序号。可用 `-n N`、`-N` 或 `--max-count=N` 限制条数。
+- 模拟引用更新和提交使用同一个 `lite-timer` 时钟。先在功能分支提交，再推进时钟并快进合入，目标分支的 `%gD` 会显示合入时刻，`%ct` 仍显示原提交时刻。没推进分支头的操作不会新增记录。链接工作树共享本地分支历史。本模块支持本地分支查询，`HEAD` 切换历史、远端引用和 reflog 写入或过期子命令暂无模拟。
 - 无远端时 `fetch --all` 成功，不可访问远端的传输命令失败。
 - `diff --no-index` 免仓库门禁，输出与真实 git 逐字节对照锚定（`diff --git` 头、index 7 位 blob 缩写、`@@` 折叠、`\ No newline at end of file` 注记等）。
 - **内部存储是测试环境的私有格式，不是原生 Git 磁盘格式**：`.git/HEAD`、`refs/heads/*`、`refs/tags/*` 为文本引用；`.git/objects/<sha1>` 为类型行加 blob 原文或 tree/commit JSON；`.git/index.json` 为 path → blobSha 的暂存映射；`.git/worktrees/*` 共享对象与引用，各工作树独立维护 HEAD 和暂存区。不要让业务代码依赖这些路径的内部形态。
