@@ -760,7 +760,13 @@ try {
   assert.match(npm(['run', 'not-declared']).stderr, /Missing script/, '未声明的脚本应明确报错');
   // 未实现的面明确报错，不静默偏差
   assert.match(npm(['test']).stderr, /别名未实现/, 'npm test 别名应明确报错');
-  assert.match(npm(['pack']).stderr, /不支持 npm pack/, 'npm pack 应明确拒绝');
+  const packed = npm(['pack', '--json']);
+  assert.equal(packed.status, 0, 'npm pack 应返回模拟打包结果');
+  const [report] = JSON.parse(packed.stdout);
+  assert.equal(report.filename, 'demo-1.0.0.tgz', '返回模拟产物文件名');
+  const snapshot = JSON.parse(liteFs.readFileSync('/proj/' + report.filename, 'utf8'));
+  const manifest = Buffer.from(snapshot.files['package.json'], 'base64').toString('utf8');
+  assert.equal(JSON.parse(manifest).version, '1.0.0', '可以检查入包清单内容');
 } finally {
   liteChildProcess.t_unmock();
   liteFs.t_unmock();
@@ -775,16 +781,32 @@ console.log('node / npm 命令集示例通过');
 - **`npm run` 的未实现面**：pre/post 生命周期钩子、`npm test`／`start` 等别名、`node_modules/.bin` PATH 前缀与 `npm_*` 环境变量注入未实现，调用即明确报错。脚本含操作符／管道／重定向等 shell 语法时明确报错，不回退真实 shell；未登记命令报 127，仅异步的命令（如 node 脚本）按其自身限制或 127 明确失败。
 - 未开启 mock 时继续透传真实命令。
 
-### 本地 npm 安装与卸载
+### 模拟 npm 仓库
+
+在已装配的内存卷中，可用命令门面发布包快照并查询指定版本。每个内存卷从空仓库开始，测试可以先发布一个样例包来准备仓库状态。不同仓库地址各自维护版本记录，不发送网络请求。
+
+| 命令 | 行为 |
+| --- | --- |
+| `npm publish <包快照.tgz> [--registry URL] [--json]` | 读取模拟打包得到的产物，以快照内的 `package.json` 确定包名和版本。成功时记录版本并输出包名和版本。同仓库重复提交同一版本报 `EPUBLISHCONFLICT`，私有包报 `EPRIVATE`。 |
+| `npm view <包名>@<精确版本> version [--registry URL] [--json]` | 返回指定仓库中已发布的版本。普通输出是一行版本号，JSON 输出是版本字符串。不存在时报 `E404`。 |
+
+- 地址优先使用显式 `--registry`。发布随后读取快照清单中的 `publishConfig.registry`。两条命令都可使用 `npm_config_registry` 或 `NPM_CONFIG_REGISTRY`，默认采用 npm 公共仓库地址作为模拟标识。
+- 发布只接受内存卷中的模拟包快照，查询只支持精确版本。凭据、标签、版本范围、生命周期脚本和下载包不在模拟范围内。未开启 mock 时命令继续透传原生 npm。
+- 用命令句柄的 `t_inject` 模拟权限或提交前传输失败。也可在 `t_onRun` 中先调用 `runBuiltin()`，再返回超时错误来模拟提交成功但调用方没收到回执。随后查询版本即可区分这两种情况。
+
+### 本地 npm 打包、安装与卸载
 
 先装配 lite-fs 与 lite-child_process 的 mock，并显式调用 `t_install()`，即可通过 `spawn`、`spawnSync`、`execFile` 等门面执行以下命令。安装目录和命令链接只写内存域，源码可以读取 `exclude` 中的真实目录。
 
 | 命令 | 当前行为 |
 |---|---|
-| `npm pack`（包括 `--dry-run` / `--json` 等选项） | 非零退出，明确提示模拟环境仅支持本地目录安装与卸载，不实现打包和解包；不生成任何文件 |
+| `npm pack [本地目录] [--pack-destination 目录] [--json] [--dry-run]` | 默认打包当前目录，输出到当前目录或指定的已存在内存目录。文本输出为文件名，JSON 输出包含包名、版本、文件名和文件清单。`--dry-run` 只预览，兼容同步和异步命令入口。 |
 | `npm install -g [本地源码目录] --prefix /prefix` | 默认来源为 cwd；检查已准备的必需依赖，在 `/prefix/lib/node_modules/<包名>` 建立源码链接，按照 bin 对象或字符串生成并登记 `/prefix/bin/<命令名>` |
 | `npm uninstall -g <包名> --prefix /prefix` | 删除包链接和仍归该包所有的命令链接，同时注销入口；保留被用户替换的命令及源码，重复卸载成功 |
 
+- **包快照**：模拟产物沿用 `.tgz` 文件名，文件内容是 JSON，含 `format: "lite-npm-pack-v1"`、`name`、`version` 和 `files`。其中 `files` 的键是包内相对路径，值是打包时的 Base64 字节。命令的 JSON 输出是数组，条目中的 `files` 包含每个文件的 `path` 和 `size`。真实压缩归档由原生 npm 处理。
+- **打包选文件**：支持根清单的 `files` 路径与 glob，目录包含子文件。没有 `files` 时按根目录的 `.npmignore` 或 `.gitignore` 过滤，前者优先。逐级读取子目录的忽略文件。根清单、README、LICENSE、COPYING 和清单声明的入口会自动收录。跳过 Git 元数据、`node_modules`、npm 配置、根锁文件以及符号链接。
+- **打包边界**：支持单个本地包。捆绑依赖、工作区选项和联网打包会明确报错。声明了打包相关生命周期脚本时，须传 `--ignore-scripts`。模拟产物只允许写入内存卷，文件读取或参数验证失败时没有新产物。
 - **选项**：全局模式也接受 `--global`；prefix 支持 `--prefix=/prefix` 和子进程环境的 `npm_config_prefix`，缺省 `/usr/local`（仍在内存卷）。仅实现 Unix 目录布局，每次一个包。全局安装/卸载也接受 `--dry-run` 和简化的 `--json` 计数输出。
 - **仅接受本地源码目录**：`.tgz`/`.tar.gz` 及其他文件安装直接非零退出，不读取、解包或写入安装树——当前 Node 模块加载器只能读取真实磁盘，无法运行解包到纯内存目录的 ESM 应用。`--install-links` 复制模式因同样的内存加载限制被拒绝；dry-run 也不能把这些未支持能力报告为成功。目录安装不处理 `files`、`.npmignore` 或 `.gitignore`，源码保持原样。
 - **依赖须由调用方准备**：安装不会下载、复制、升级或修改依赖。声明生产或 peer 依赖时沿源码目录及其父级 `node_modules` 查找必需包的 `package.json`，找不到时明确报「依赖未准备」，并在写入安装树前结束。仅提供子路径 exports 的包也能识别；缺失的可选依赖及标为 optional 的 peer 不阻止链接安装。这只检查包是否可定位，不验证版本范围、锁文件或完整依赖图；真实运行时由 Node 按源码位置加载依赖。

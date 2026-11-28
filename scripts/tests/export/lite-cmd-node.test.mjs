@@ -303,31 +303,162 @@ test('npm 全局安装拒绝档案和复制模式并说明原因', function test
   } finally { cleanup(); }
 });
 
-/** 场景：npm pack 同步和异步调用均明确报错，任何选项都不能生成打包产物。 */
-test('npm pack 明确拒绝且无文件副作用', async function test_npm_pack_明确拒绝且无文件副作用() {
+/** 场景：npm pack 按清单归集文件，快照保留打包时的原始字节。 */
+test('npm pack 返回文件清单并保存包快照', function test_npm_pack_返回文件清单并保存包快照() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    for (const dir of ['/pkg/bin', '/pkg/lib', '/pkg/node_modules/dep', '/out']) {
+      liteFs.mkdirSync(dir, { recursive: true });
+    }
+    const manifest = JSON.stringify({ name: '@demo/atb', version: '1.2.3', files: ['lib/*.mjs', 'lib/image.png', 'node_modules'], bin: { atb: 'bin/atb' } });
+    liteFs.writeFileSync('/pkg/package.json', manifest);
+    liteFs.writeFileSync('/pkg/.npmignore', 'lib/main.mjs');
+    liteFs.writeFileSync('/pkg/lib/.npmignore', 'secret.mjs');
+    liteFs.writeFileSync('/pkg/lib/main.mjs', 'export default 1;');
+    liteFs.writeFileSync('/pkg/lib/secret.mjs', '忽略文件');
+    liteFs.writeFileSync('/pkg/lib/other.txt', '不匹配收录模式');
+    liteFs.writeFileSync('/pkg/lib/image.png', Buffer.from([0, 255, 128]));
+    liteFs.writeFileSync('/pkg/node_modules/dep/index.js', '依赖不进包');
+    liteFs.writeFileSync('/pkg/bin/atb', '#!/usr/bin/env node');
+    liteFs.writeFileSync('/pkg/README.md', '用户文档');
+    liteFs.writeFileSync('/pkg/development.md', '开发文件');
+    liteFs.symlinkSync('/pkg/lib/main.mjs', '/pkg/lib/link.mjs');
+    const result = liteChildProcess.spawnSync('npm', ['pack', '--pack-destination', '/out', '--json'], { cwd: '/pkg', encoding: 'utf8' });
+    assert.equal(result.status, 0, '模拟打包应成功，诊断：' + result.stderr);
+    const [report] = JSON.parse(result.stdout);
+    assert.equal(report.filename, 'demo-atb-1.2.3.tgz', '作用域包名应转换为归档文件名');
+    assert.deepEqual(report.files.map(file => file.path), ['README.md', 'bin/atb', 'lib/image.png', 'lib/main.mjs', 'package.json'], '应按收录、忽略和自动收录规则列出文件');
+    liteFs.writeFileSync('/pkg/package.json', '{}');
+    const snapshot = JSON.parse(liteFs.readFileSync('/out/' + report.filename, 'utf8'));
+    assert.equal(snapshot.format, 'lite-npm-pack-v1', '包快照应可识别');
+    assert.equal(Buffer.from(snapshot.files['package.json'], 'base64').toString('utf8'), manifest, '快照应保留打包时的清单内容');
+    assert.deepEqual(Buffer.from(snapshot.files['lib/image.png'], 'base64'), Buffer.from([0, 255, 128]), '图片等二进制内容应逐字节保留');
+  } finally { cleanup(); }
+});
+
+/** 场景：异步预览遵守忽略规则，失败输入不会留下输出。 */
+test('npm pack 异步预览与无副作用失败', async function test_npm_pack_异步预览与无副作用失败() {
   liteChildProcess.t_unmock();
   liteFs.t_unmock();
   const cleanup = f_setup();
   try {
     liteFs.mkdirSync('/pkg');
-    liteFs.writeFileSync('/pkg/package.json', '无效内容，不应尝试解析');
-    for (const args of [['pack'], ['pack', '--dry-run', '--json'], ['pack', '/missing', '--pack-destination', '/output']]) {
-      const result = liteChildProcess.spawnSync('npm', args, { cwd: '/pkg', encoding: 'utf8' });
-      assert.equal(result.status, 1, `打包应非零退出：${args.join(' ')}`);
-      assert.equal(result.stdout, '', '拒绝打包不应输出成功结果');
-      assert.match(result.stderr, /不支持 npm pack/, '错误应明确指出不支持打包命令');
-      assert.match(result.stderr, /仅支持本地目录安装与卸载/, '错误应说明支持的范围');
-      assert.deepEqual(liteFs.readdirSync('/pkg'), ['package.json'], '拒绝打包不得生成安装包或修改源码');
-      assert.equal(liteFs.existsSync('/output'), false, '拒绝打包不得创建输出目录');
-    }
-    const child = liteChildProcess.spawn('npm', ['pack'], { cwd: '/pkg' });
-    let stderr = '';
-    child.stderr.on('data', chunk => { stderr += chunk; });
+    liteFs.mkdirSync('/out');
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0' }));
+    liteFs.writeFileSync('/pkg/.gitignore', '*.txt');
+    liteFs.writeFileSync('/pkg/a.txt', '忽略内容');
+    liteFs.writeFileSync('/pkg/main.js', 'export default 1;');
+    const child = liteChildProcess.spawn('npm', ['pack', '/pkg', '--dry-run', '--pack-destination=/out', '--json'], { cwd: '/out' });
+    let stdout = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
     const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
-    assert.equal(code, 1, '异步打包也应非零退出');
-    assert.match(stderr, /不支持 npm pack/, '异步打包应给出相同的能力提示');
+    assert.equal(code, 0, '异步预览应成功');
+    assert.deepEqual(JSON.parse(stdout)[0].files.map(file => file.path), ['main.js', 'package.json'], '未配置 .npmignore 时应使用 .gitignore');
+    liteFs.writeFileSync('/pkg/package.json', '{');
+    const result = liteChildProcess.spawnSync('npm', ['pack', '--pack-destination=/out'], { cwd: '/pkg', encoding: 'utf8' });
+    assert.equal(result.status, 1, '无效清单应导致失败');
+    assert.match(result.stderr, /package\.json/, '失败应指向无效清单');
+    assert.deepEqual(liteFs.readdirSync('/out'), [], '预览和失败均不应生成文件');
   } finally { cleanup(); }
 });
+// 通过打包命令创建产物，供模拟仓库用例发布。
+function f_registryFixture(pkg = {}) {
+  liteFs.mkdirSync('/registry-fixture');
+  liteFs.writeFileSync('/registry-fixture/package.json', JSON.stringify({ name: '@demo/pkg', version: '1.2.3', ...pkg }));
+  const result = f_registryNpm(['pack', '--json']);
+  assert.equal(result.status, 0, '仓库测试夹具应生成包快照：' + result.stderr);
+  return './' + JSON.parse(result.stdout)[0].filename;
+}
+
+function f_registryNpm(args, env) {
+  return liteChildProcess.spawnSync('npm', args, { cwd: '/registry-fixture', encoding: 'utf8', ...(env && { env }) });
+}
+
+/** 场景：发布打包快照后仅目标仓库可查询该版本，重复提交失败。 */
+test('npm 从包快照发布并查询指定仓库的版本', async function test_npm_从包快照发布并查询指定仓库的版本() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    const registry = 'https://registry.example.test/packages';
+    const snapshot = f_registryFixture({ publishConfig: { registry } });
+    const query = ['view', '@demo/pkg@1.2.3', 'version', '--json'];
+    const before = f_registryNpm([...query, '--registry', registry]);
+    assert.equal(before.status, 1, '发布前版本不存在');
+    assert.match(before.stderr, /E404/, '缺失版本应能与权限及传输错误区分');
+    liteFs.writeFileSync('/registry-fixture/package.json', '{}');
+    const child = liteChildProcess.spawn('npm', ['publish', snapshot, '--json'], { cwd: '/registry-fixture' });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+    assert.equal(code, 0, '应发布快照里的版本而非当前源码：' + stderr);
+    assert.equal(JSON.parse(stdout).id, '@demo/pkg@1.2.3', '发布结果应返回包名与版本');
+    const found = f_registryNpm([...query, '--registry=' + registry + '/']);
+    assert.equal(found.status, 0, '目标仓库应能查询到已发布版本');
+    assert.equal(JSON.parse(found.stdout), '1.2.3', 'JSON 查询应返回准确版本');
+    assert.equal(f_registryNpm(query, { npm_config_registry: registry }).stdout, found.stdout, '环境变量应能指定查询仓库');
+    assert.match(f_registryNpm(query).stderr, /E404/, '默认仓库应与自定义仓库隔离');
+    const duplicate = f_registryNpm(['publish', snapshot, '--registry', registry]);
+    assert.equal(duplicate.status, 1, '重复版本应被拒绝');
+    assert.match(duplicate.stderr, /EPUBLISHCONFLICT/, '应区分重复版本和其他失败');
+  } finally { cleanup(); }
+});
+
+/** 场景：用命令故障注入区分提交前失败和提交后回执丢失，查询按实际发布状态返回。 */
+test('npm 发布失败可通过查询核对仓库状态', function test_npm_发布失败可通过查询核对仓库状态() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  const npm = mgr.command('/mock-cmd/usr/local/bin/npm');
+  try {
+    const registry = 'https://registry.example.test/';
+    const snapshot = f_registryFixture({ publishConfig: { registry: 'https://other.example.test/' } });
+    const publish = ['publish', snapshot, '--registry', registry];
+    const query = ['view', '@demo/pkg@1.2.3', 'version', '--registry', registry];
+    npm.t_inject({ exit: 1, stderr: 'npm error code E403', once: true });
+    assert.match(f_registryNpm(publish).stderr, /E403/, '权限错误应从命令边界透传');
+    assert.match(f_registryNpm(query).stderr, /E404/, '拒绝提交不得写入版本');
+    npm.t_onRun((_call, runBuiltin) => {
+      const result = runBuiltin();
+      assert.equal(result.status, 0, '模拟仓库应已经提交版本');
+      return { status: 1, stdout: '', stderr: 'npm error code ETIMEDOUT' };
+    });
+    assert.match(f_registryNpm(publish).stderr, /ETIMEDOUT/, '发布端应收到结果不明的错误');
+    npm.t_onRun(null);
+    assert.equal(f_registryNpm(query).stdout, '1.2.3\n', '回执丢失后应查询到已经提交的版本');
+    assert.match(f_registryNpm([...query.slice(0, -1), 'https://other.example.test/']).stderr, /E404/, '显式仓库应覆盖清单配置');
+  } finally {
+    npm.t_onRun(null);
+    cleanup();
+  }
+});
+
+/** 场景：无效快照及 private 包无法发布，重建内存卷后无法查询旧世界的包。 */
+test('npm 模拟仓库拒绝无效产物且随内存卷复位', function test_npm_模拟仓库拒绝无效产物且随内存卷复位() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    const snapshot = f_registryFixture({ private: true });
+    assert.match(f_registryNpm(['publish', snapshot]).stderr, /EPRIVATE/, 'private 包应明确拒绝');
+    liteFs.writeFileSync('/registry-fixture/invalid.tgz', '无效归档');
+    assert.match(f_registryNpm(['publish', './invalid.tgz']).stderr, /包快照/, '普通文件应作为无效快照拒绝');
+    const query = ['view', '@demo/pkg@1.2.3', 'version'];
+    assert.match(f_registryNpm(query).stderr, /E404/, '拒绝后仓库不应出现版本');
+    liteFs.writeFileSync('/registry-fixture/package.json', JSON.stringify({ name: '@demo/pkg', version: '1.2.3' }));
+    assert.equal(f_registryNpm(['pack']).status, 0, '应能重新打包可发布版本');
+    assert.equal(f_registryNpm(['publish', snapshot]).status, 0, '应能提交有效产物');
+    liteFs.t_unmock();
+    liteFs.t_mock({ exclude: [EXCLUDED] });
+    liteFs.mkdirSync('/registry-fixture');
+    assert.match(f_registryNpm(query).stderr, /E404/, '新内存卷应拥有空仓库');
+  } finally { cleanup(); }
+});
+
 // 逐用例装配：命令集安装（幂等）+ 内存卷（命令执行寻址依赖）+ spawn 边界
 function f_setup() {
   t_install();
