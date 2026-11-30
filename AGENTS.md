@@ -20,6 +20,7 @@
 | `lite-timer.mjs` | Node 定时器与 `Date`（遮蔽注入） | `t_mock({ now })` | `t_advanceMs` |
 | `lite-browser.mjs` | Playwright 共享单例 | 无 mock（`open` / `close`） | — |
 | `lite-browser-timer.mjs` | 页面超时信号与周期定时 gate | `t_mock()` | `t_fireSingalTimeout` / `t_tickIntervals` |
+| `lite-ai-agent.mjs` | AI Agent 宿主的钩子管线（读钩子配置、按工具名匹配、启动钩子、汇总结果；首批 ZCode 与 Codex 协议） | 无开关（经 lite-fs 读配置、lite-child_process 启动钩子，随两者开闭） | —（无 `t_` 接口；协议适配器经公共接口 `registerAdapter` / `getAdapter` 扩展） |
 
 ## 不可破坏的契约
 

@@ -37,6 +37,7 @@ npm install litenvi-node
 | `lite-timer.mjs` | 定时器与 `Date` | 冻结时钟，只在 `t_advanceMs` 推进时派发 | [lite-timer](FEATURE.md#lite-timer) |
 | `lite-browser.mjs` | Playwright 浏览器 | 共享单例页面承载 | [lite-browser](FEATURE.md#lite-browser) |
 | `lite-browser-timer.mjs` | 页面 `AbortSignal.timeout` / `setInterval` | 页面超时信号与周期定时的 gate | [lite-browser-timer](FEATURE.md#lite-browser-timer) |
+| `lite-ai-agent.mjs` | —（AI Agent 宿主钩子） | 模拟宿主的工具调用钩子管线：读配置、按工具名匹配、启动钩子、汇总结果；首批 ZCode 与 Codex 协议 | [lite-ai-agent](FEATURE.md#lite-ai-agent) |
 
 包内 `i-http-transport.mjs` 是 `lite-http` 与 `lite-server` 共用的内部管线，不对外导出。
 

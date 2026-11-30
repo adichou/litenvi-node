@@ -1,6 +1,6 @@
 ---
 name: litenvi-node-use
-description: 在业务项目中使用 litenvi-node 编写测试或装配测试环境时使用。涉及 import 'litenvi-node/…' 门面、t_mock/t_unmock/t_inject、内存文件系统、内存命令与内存 Git、故障注入、虚拟时钟（lite-timer / lite-browser-timer）、lite-browser Playwright 页面承载时触发。修改 litenvi-node 仓库本身时用 litenvi-node-dev。
+description: 在业务项目中使用 litenvi-node 编写测试或装配测试环境时使用。涉及 import 'litenvi-node/…' 门面、t_mock/t_unmock/t_inject、内存文件系统、内存命令与内存 Git、故障注入、虚拟时钟（lite-timer / lite-browser-timer）、lite-browser Playwright 页面承载、模拟 AI Agent 宿主钩子（lite-ai-agent）时触发。修改 litenvi-node 仓库本身时用 litenvi-node-dev。
 ---
 
 # litenvi-node 使用指南
@@ -99,6 +99,15 @@ try {
 - 页面通过正常 ESM URL / import map 加载同一模块；**测试控制也必须在页面内导入同一 URL**，Node 端状态不跨进程传入页面。
 - `timer.t_mock()` 同时启用信号与周期 Mock；挂起后 `t_fireSingalTimeout()` 以原生 `TimeoutError` 触发当前批次超时信号；`await t_tickIntervals()` 手动推进周期定时一轮；`t_unmock()` 以 `AbortError` 清理挂起信号并恢复原生。
 - 页面导航会得到新模块实例，测试须在新页面重新启用 gate。
+
+### lite-ai-agent：模拟 AI Agent 宿主钩子
+
+- 用途：测试里模拟宿主的工具调用钩子管线——读钩子配置、按工具名匹配、启动钩子（真实脚本，经 `lite-child_process` 执行）、汇总结果。自身没有 mock 开关，随 `lite-fs` 与 `lite-child_process` 的开闭走。
+- `createHost({ protocol, config, pluginRoot, cwd, env })` 建宿主；`host.dispatchToolCall(tool, input)` 跑 PreToolUse，返回 `{ decision: 'allow'|'deny', reason, matched, runs, deniedBy }`；`host.invokeTool(tool, input, effect)` 放行后才施加效果。
+- 适配器首批 `zcode`（`process` 型：`command` + `args`、`${ZCODE_PLUGIN_ROOT}`、matcher 整词匹配）与 `codex`（`command` 型：整条命令串、`$PLUGIN_ROOT`、matcher 直接作正则、`timeout` 以秒计）；其他宿主用 `registerAdapter(name, { validateHandler, planHook, matchTool })` 扩展。
+- 判定口径：退出码 2 拦截并短路（stderr 是原因），0 放行，其他退出码 / 被信号终止 / 超时属非阻断错误（记 `failed`，不拦截）；协议、变量、handler 形态、命令未登记等装配问题直接抛错。
+- 装配：钩子脚本必须在真实磁盘（虚拟 node 只能加载真实文件），所在目录放进 `exclude`；`t_install()` 安装 `lite-cmd-node`；钩子的工作目录须先在内存卷里建出来。
+- 超时：注入 `liteTimer` 时钟后手动推进；演示或验证超时用 `-e` 内联钩子或真实超时值——文件形态的钩子若在脚本加载完成前被判超时，模块加载不会被取消，脚本仍会开始执行。
 
 ## 典型片段
 

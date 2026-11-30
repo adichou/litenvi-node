@@ -35,6 +35,7 @@ import { t_install as t_installGit } from '../../lite-cmd-git.mjs';
 import liteHttp from '../../lite-http.mjs';
 import liteServer from '../../lite-server.mjs';
 import liteTimer, { setTimeout as liteSetTimeout, clearTimeout as liteClearTimeout, setInterval as liteSetInterval, clearInterval as liteClearInterval } from '../../lite-timer.mjs';
+import liteAiAgent from '../../lite-ai-agent.mjs';
 
 // 共享常量：系统本体文件与排除目录（真实磁盘）——各来源文件的 EXCLUDED 口径同值同名
 const selfFile = new URL(import.meta.url).pathname;
@@ -2968,4 +2969,23 @@ test('异步 handler 失败：拒绝转为 500，后续请求仍成功', async f
     assert.equal(healthy.status, 200, '后续请求应正常响应');
     assert.equal(healthy.body, 'healthy', '后续回包应来自 handler');
   });
+});
+
+/** 场景：lite-ai-agent 门面未 mock 时钩子是真实子进程——载荷经 stdin 管道送达真实脚本，退出码 2 拦截、0 放行。 */
+test('真实 lite-ai-agent 对照：未 mock 时钩子为真实子进程并按退出码判定', async function test_真实_lite_ai_agent_对照_未_mock_时钩子为真实子进程并按退出码判定() {
+  liteFs.t_unmock();
+  liteChildProcess.t_unmock();
+  // 输入：zcode 配置指向真实磁盘上的钩子样本（不给 trace 文件，不落任何数据），pluginRoot 为其所在目录，cwd 为仓库根
+  const handler = { type: 'process', command: 'node', args: ['${ZCODE_PLUGIN_ROOT}/guard.mjs', 'real-guard'], timeoutMs: 10000 };
+  const host = liteAiAgent.createHost({
+    config: { hooks: { PreToolUse: [{ matcher: 'Write', hooks: [handler] }] } },
+    pluginRoot: new URL('../fixtures/ai-agent/', import.meta.url).pathname,
+    cwd: REAL_ROOT,
+  });
+  const denied = await host.dispatchToolCall('Write', { file_path: '/nowhere/a.js', deny: 'real-guard' });
+  // 预期 1：真实钩子以 2 退出，stderr 原文作为拦截原因
+  assert.deepEqual([denied.decision, denied.reason, denied.runs[0].code, denied.runs[0].signal], ['deny', 'blocked by real-guard\n', 2, null], '真实钩子以 2 退出应拦截并带回 stderr');
+  const allowed = await host.dispatchToolCall('Write', { file_path: '/nowhere/a.js' });
+  // 预期 2：正常退出放行，超时未触发
+  assert.deepEqual([allowed.decision, allowed.runs[0].code, allowed.runs[0].failed, allowed.runs[0].timedOut], ['allow', 0, false, false], '真实钩子正常退出应放行');
 });

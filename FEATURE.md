@@ -21,6 +21,7 @@
 - [lite-timer](#lite-timer) — 虚拟时钟
 - [lite-browser](#lite-browser) — 浏览器承载
 - [lite-browser-timer](#lite-browser-timer) — 页面超时信号与周期定时
+- [lite-ai-agent](#lite-ai-agent) — AI Agent 宿主钩子管线
 - [完整用例模板](#完整用例模板)
 - [方法隔离与接口清单](#方法隔离与接口清单)
 
@@ -1533,6 +1534,210 @@ console.log('lite-browser-timer 页面示例通过');
 - 不依赖 addInitScript，不改写 `AbortSignal` 全局。
 - 旧的浏览器信号控制入口已移除。
 
+## lite-ai-agent
+
+`litenvi-node/lite-ai-agent.mjs` 模拟 AI Agent 宿主的钩子管线：读宿主钩子配置、按工具名匹配条目、启动钩子、汇总执行结果。钩子是真实脚本（守卫等被测逻辑原样执行）。它自身没有 mock 开关，环境边界全部经 `lite-fs`（读配置）与 `lite-child_process`（启动钩子）——两门面未 mock 时读真实文件、起真实子进程，mock 后读内存卷、经内存命令分派在进程内执行钩子。
+
+### 接口
+
+| 接口 | 说明 |
+|---|---|
+| `loadHookConfig(source)` | 读钩子配置：传对象则原样校验后返回，传字符串则按路径经 `lite-fs` 读取 JSON。结构不合法明确报错 |
+| `createHost({ protocol?, config, pluginRoot?, cwd?, env? })` | 创建模拟宿主，返回 `{ protocol, runHooks, dispatchToolCall, invokeTool }`。`protocol` 缺省 `zcode` |
+| `host.runHooks(event, toolName, toolInput, { cwd }?)` | 分发任意事件，返回结果对象 |
+| `host.dispatchToolCall(toolName, toolInput, { cwd }?)` | `runHooks('PreToolUse', …)` 的快捷方式 |
+| `host.invokeTool(toolName, toolInput, effect?)` | 先过 PreToolUse：拦截返回 `{ blocked: true, reason }`，不施加效果；放行后执行 `effect(toolInput)` 并在 `value` 带回其返回值 |
+| `dispatchToolCall(toolName, toolInput, options)` | 一次性分发：等价于按 `options` 建宿主后调用 `dispatchToolCall` |
+| `registerAdapter(name, adapter)` | 登记宿主协议适配器，返回登记后的适配器。`adapter` 须齐备 `validateHandler(handler, where)`、`planHook(handler, vars, where)`（返回 `{ command, args, timeoutMs? }`）、`matchTool(matcher, toolName, where)` 三个方法；同名协议重复登记报错 |
+| `getAdapter(name)` | 取已登记的适配器；未登记时在报错里列出可用名单 |
+
+### 使用说明
+
+- **宿主协议适配器**（首批两种，其余宿主经 `registerAdapter` 按同一形状扩展）：
+  - `zcode`：`process` 型 handler（`command` + `args` 数组）。`command` 与 `args` 里的 `${ZCODE_PLUGIN_ROOT}` 占位符以 `pluginRoot` 字面替换；`matcher` 对工具名整词匹配（自动加 `^(?:…)$` 锚点）；超时取 `timeoutMs`。
+  - `codex`：`command` 型 handler（整条命令串）。命令串经 `shell-quote` 拆成命令与参数，双引号内与裸写的 `$VAR` / `${VAR}` 以变量表展开（单引号内不展开），引用未提供的变量明确报错而不静默置空；管道、重定向、通配、注释、命令替换等 shell 语法不支持（明确报错）。`matcher` 作为正则直接匹配工具名（锚点由配置自带）；超时取 `timeout`（秒）。
+- **变量表**：`pluginRoot` 同时提供 `ZCODE_PLUGIN_ROOT` 与 `PLUGIN_ROOT`，再叠加 `env`（值须为字符串）。变量表同时作为钩子进程的环境增量（叠加在继承环境之上），两协议同口径。
+- **载荷与工作目录**：钩子的 stdin 是 JSON 的 `{ hook_event_name, tool_name, cwd, tool_input }`，`tool_input` 原样透传（不做宿主间字段归一）。钩子工作目录取 `createHost` 的 `cwd`（缺省宿主当前目录），单次调用可用 `{ cwd }` 覆盖，载荷里的 `cwd` 与之同值。钩子脚本在两种世界下都用 `liteFs.readFileSync(0, 'utf8')` 读到同一载荷。
+- **钩子判定**：按配置顺序执行 `matcher` 命中的全部条目、条目内按序执行全部 handler（命中条目的全部 handler 先校验形态再执行）。退出码 `2` 为拦截——stderr 原文作为 `reason`，后续钩子不再执行；`0` 放行并继续；其他退出码、被信号终止或超时属非阻断错误——不拦截，记入 `runs[].failed`（超时另记 `timedOut`），由调用方决定是否断言。
+- **装配错误直接抛出**：协议未登记、handler 形态不符、变量缺失、不支持的 shell 语法、非法 `matcher`、非法超时，以及钩子进程无法启动（命令未登记、工作目录不存在等）都带定位报错，不会悄悄变成放行。
+- **结果对象**：`{ event, tool, decision: 'allow' | 'deny', reason, matched, runs, deniedBy }`。`matched` 表示配置里是否有条目命中该工具名；`runs` 每项含 `protocol`、`matcher`、`command`、`args`、`timeoutMs`、`code`、`signal`、`stdout`、`stderr`、`timedOut`、`failed`；`deniedBy` 指向拦截的那次运行。配置里没有该事件时直接放行（`matched` 为 `false`）。
+- **内存世界装配**：钩子经虚拟 `node` 执行，须显式 `t_install()` `lite-cmd-node` 命令集；虚拟 node 只能加载真实磁盘上的脚本，钩子脚本所在目录要登记在 `lite-fs` 的 `exclude` 里；钩子的工作目录须在世界里存在（先 `mkdirSync`）。
+- **超时**：按缺省 `killSignal`（`SIGTERM`）收场即记为 `timedOut`。到期的时钟取决于 `lite-child_process` 的超时钟，可用 `t_mock({ timers: liteTimer })` 注入后手动推进。
+
+### 示例
+
+模拟 ZCode 宿主：在内存世界里对工具调用跑完整守卫，拦截时不施加效果：
+
+```js
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import liteFs from 'litenvi-node/lite-fs.mjs';
+import liteChildProcess from 'litenvi-node/lite-child_process.mjs';
+import { t_install as t_installNode } from 'litenvi-node/lite-cmd-node.mjs';
+import { createHost } from 'litenvi-node/lite-ai-agent.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+// 守卫是真实脚本，放真实磁盘（本目录）；未 mock 时写入落在真实磁盘
+const guard = path.join(here, 'guard.demo.mjs');
+liteFs.t_unmock();
+liteChildProcess.t_unmock();
+liteFs.writeFileSync(guard, `
+  import liteFs from 'litenvi-node/lite-fs.mjs';
+  const { tool_input } = JSON.parse(liteFs.readFileSync(0, 'utf8'));
+  if (tool_input.file_path?.startsWith('/mock/project/runtime/')) {
+    process.stderr.write('状态目录禁止直写\\n');
+    process.exit(2);
+  }
+`);
+
+// 钩子配置：ZCode 的 process 型 handler，${ZCODE_PLUGIN_ROOT} 指向守卫所在目录
+const config = {
+  hooks: {
+    PreToolUse: [{ matcher: 'Edit|Write', hooks: [{ type: 'process', command: 'node', args: ['${ZCODE_PLUGIN_ROOT}/guard.demo.mjs'] }] }],
+  },
+};
+liteFs.t_mock({ exclude: [here] }); // 守卫留在真实磁盘，项目数据落内存卷
+liteChildProcess.t_mock();
+t_installNode();
+liteFs.mkdirSync('/mock/project', { recursive: true }); // 钩子的工作目录须在世界里存在
+try {
+  const host = createHost({ protocol: 'zcode', config, pluginRoot: here, cwd: '/mock/project' });
+
+  // 未命中 matcher 的工具直接放行，不调起任何钩子
+  const read = await host.invokeTool('Read', { file_path: '/mock/project/a.js' });
+  assert.equal(read.blocked, false, 'Read 未命中钩子应放行');
+
+  // 命中钩子且守卫以 2 退出：拦截，不施加效果
+  const denied = await host.invokeTool('Write', { file_path: '/mock/project/runtime/status/x.json', content: '{}' }, input => {
+    liteFs.writeFileSync(input.file_path, input.content);
+    return 'written';
+  });
+  assert.equal(denied.blocked, true, '状态目录直写应被守卫拦截');
+  assert.equal(denied.reason, '状态目录禁止直写\n', '拦截原因应是守卫的 stderr');
+  assert.equal(liteFs.existsSync('/mock/project/runtime/status/x.json'), false, '被拦截的写入不应落盘');
+
+  // 守卫放行：施加效果
+  const allowed = await host.invokeTool('Write', { file_path: '/mock/project/a.js', content: 'export default 1;\n' }, input => {
+    liteFs.writeFileSync(input.file_path, input.content);
+    return 'written';
+  });
+  assert.deepEqual([allowed.blocked, allowed.value, allowed.result.runs[0].code], [false, 'written', 0], '放行后应施加效果并带回运行记录');
+  assert.equal(liteFs.readFileSync('/mock/project/a.js', 'utf8'), 'export default 1;\n', '放行的写入应落内存卷');
+} finally {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock(); // 归位后门面恢复透传，下面的删除作用于真实磁盘
+  liteFs.rmSync(guard, { force: true });
+}
+console.log('lite-ai-agent 基础示例通过');
+```
+
+Codex 的 command 型钩子：整条命令串被拆成命令与参数，`$PLUGIN_ROOT` 以变量表展开，`timeout` 由秒换算为毫秒：
+
+```js
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import liteFs from 'litenvi-node/lite-fs.mjs';
+import liteChildProcess from 'litenvi-node/lite-child_process.mjs';
+import { t_install as t_installNode } from 'litenvi-node/lite-cmd-node.mjs';
+import { createHost } from 'litenvi-node/lite-ai-agent.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+// 守卫是真实脚本，放真实磁盘（本目录）；未 mock 时写入落在真实磁盘
+const guard = path.join(here, 'guard.demo.mjs');
+liteFs.t_unmock();
+liteChildProcess.t_unmock();
+liteFs.writeFileSync(guard, `
+  import liteFs from 'litenvi-node/lite-fs.mjs';
+  const { tool_input } = JSON.parse(liteFs.readFileSync(0, 'utf8'));
+  if (/\\batb status\\b/.test(tool_input.command ?? '')) {
+    process.stderr.write('atb status 只能由人工执行\\n');
+    process.exit(2);
+  }
+`);
+
+// Codex 配置：command 型（整条命令串），$PLUGIN_ROOT 以变量表展开，timeout 以秒计；matcher 自带锚点
+const config = {
+  hooks: {
+    PreToolUse: [{ matcher: '^Bash$|^(?:functions\\.)?exec_command$', hooks: [{ type: 'command', command: 'node "$PLUGIN_ROOT/guard.demo.mjs"', timeout: 10 }] }],
+  },
+};
+liteFs.t_mock({ exclude: [here] }); // 守卫留在真实磁盘，项目数据落内存卷
+liteChildProcess.t_mock();
+t_installNode();
+liteFs.mkdirSync('/mock/project', { recursive: true }); // 钩子的工作目录须在世界里存在
+try {
+  const host = createHost({ protocol: 'codex', config, pluginRoot: here, cwd: '/mock/project' });
+
+  const allowed = await host.dispatchToolCall('functions.exec_command', { command: 'atb list' });
+  assert.deepEqual([allowed.decision, allowed.runs[0].command, allowed.runs[0].args, allowed.runs[0].timeoutMs], ['allow', 'node', [path.join(here, 'guard.demo.mjs')], 10000], '命令串应拆成命令与参数，$PLUGIN_ROOT 展开为 pluginRoot，timeout 由秒换算为毫秒');
+
+  const denied = await host.dispatchToolCall('Bash', { command: 'atb status BUG-20261128-008 done' });
+  assert.deepEqual([denied.decision, denied.reason], ['deny', 'atb status 只能由人工执行\n'], '守卫以 2 退出应拦截并带回 stderr');
+
+  assert.equal((await host.dispatchToolCall('Write', { file_path: '/x' })).matched, false, '未命中 matcher 的工具不调起钩子');
+} finally {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock(); // 归位后门面恢复透传，下面的删除作用于真实磁盘
+  liteFs.rmSync(guard, { force: true });
+}
+console.log('Codex command 型钩子示例通过');
+```
+
+用独立时钟验证钩子超时，不用真实毫秒数等待：
+
+```js
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import liteFs from 'litenvi-node/lite-fs.mjs';
+import liteChildProcess from 'litenvi-node/lite-child_process.mjs';
+import liteTimer from 'litenvi-node/lite-timer.mjs';
+import { t_install as t_installNode } from 'litenvi-node/lite-cmd-node.mjs';
+import { createHost } from 'litenvi-node/lite-ai-agent.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+// 一个一直不退出的钩子：用 -e 内联脚本。注入虚拟时钟演示超时时不建议用文件形态的钩子，见「行为规格与边界」
+const config = {
+  hooks: {
+    PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'process', command: 'node', args: ['-e', 'setInterval(() => {}, 1000)'], timeoutMs: 20 }] }],
+  },
+};
+liteFs.t_unmock();
+liteChildProcess.t_unmock();
+liteTimer.t_unmock();
+liteFs.t_mock({ exclude: [here] });
+liteTimer.t_mock({ now: 0 });
+liteChildProcess.t_mock({ timers: liteTimer }); // 超时边界走虚拟时钟，不用真实毫秒数等待
+t_installNode();
+liteFs.mkdirSync('/mock/project', { recursive: true }); // 钩子的工作目录须在世界里存在
+try {
+  const result = createHost({ config, cwd: '/mock/project' }).dispatchToolCall('Bash', { command: 'sleep 100' });
+  await liteTimer.t_advanceMs(19);
+  await liteTimer.t_advanceMs(1);
+  const settled = await result;
+  assert.equal(settled.decision, 'allow', '超时属非阻断错误，不拦截');
+  assert.deepEqual([settled.runs[0].timedOut, settled.runs[0].signal, settled.runs[0].failed, settled.runs[0].timeoutMs], [true, 'SIGTERM', true, 20], '到期应按 SIGTERM 收场并记为超时');
+} finally {
+  liteChildProcess.t_unmock();
+  liteTimer.t_unmock();
+  liteFs.t_unmock();
+}
+console.log('lite-ai-agent 超时示例通过');
+```
+
+### 行为规格与边界
+
+- **只做钩子管线，不做工具效果**：写文件、执行命令等由调用方在放行后自行施加（`invokeTool` 的 `effect` 回调承接）。不归一化宿主工具名（如 Codex 的 `functions.*` 前缀由配置 `matcher` 负责），不解析钩子 stdout 的结构化决定（如 JSON 输出）。
+- **只在 PreToolUse 上验证过**：其他事件名按同一载荷 `{ hook_event_name, tool_name, cwd, tool_input }` 分发，钩子是否读这些字段由钩子自己决定。
+- **注入虚拟时钟时的超时竞态**：若在钩子脚本加载完成前就推进到超时，文件形态脚本的模块加载不会被取消，脚本仍会在命令「终止」后开始执行（可能留下真实定时器，使测试进程无法退出）。演示或验证超时请用 `-e` 内联钩子，或使用真实超时值。
+- **适配器登记表为模块级单例**：经同一 specifier 导入（含动态 `import()`）共享；重复登记同名协议报错，不提供注销。
+- **依赖方向**：依赖 `lite-fs`、`lite-child_process`、`lite-process` 与 `shell-quote`；不被其他 `lite-*` 依赖。
+
 ## 完整用例模板
 
 把上面的装配纪律放进 `node:test`：场景注释、中文断言、起手复位、`try/finally` 收尾。被测入口 `report.mjs` 是真实业务源码。这份模板可直接通过本仓库的 ESLint 测试纪律规则。
@@ -1628,4 +1833,4 @@ test('报告器：读取内存任务并输出汇总', async function testReportR
 
 **内部接口**（调用方不应触碰）：`mgr.i_defineCommand/i_resolve`、命令条目的 `i_takeFault/i_runSync`、`liteProcess` 模块的 `i_commandContext`、`liteChildProcess.i_signal`、`lite-fs` 的 `i_stageStdin/i_releaseStdin/i_isMemoryPath/i_memoryToken`，以及 `i-http-transport.mjs` 的所有 `i_` 接口。HTTP 服务路由由服务端向 transport 登记，客户端和 socket 前端通过同一管线分派。`lite-cmd-node/-os` 只导出测试专用的 `t_install()` 与 `t_commands()`，命令表与 Node 路径常量不对外导出；`lite-cmd-git` 只导出测试专用的 `t_install()`，仅显式调用后安装命令，不导出原始命令条目。`f_installArgv`、`f_liveRequests` 与 exec/shell 辅助方法保持文件内私有；`lite-cmd-mgr` 的 `f_install()` 仅在本文件内使用，不挂到默认导出对象。
 
-**公共接口的边界**：`t_mock()` 返回公共门面，私有运行态不作为返回值暴露。`isMocked()` 是公开的状态查询；`liteFs.markPersistent()` 是公开的持久目录配置，均允许测试使用。命令实现（含 `t_defineUserCommand` 的实现对象）统一声明 `i_run/i_runSync`，仅供包内执行层分派，不保留 `run/runSync` 别名。外部调用方使用 `child_process` 的 `spawn/spawnSync`、`exec/execSync` 或 `execFile/execFileSync` 执行命令；`mgr.command(...)` 同时供包内执行层查询命令；测试通过该句柄配置 `t_inject/t_onRun`。
+**公共接口的边界**：`t_mock()` 返回公共门面，私有运行态不作为返回值暴露。`isMocked()` 是公开的状态查询；`liteFs.markPersistent()` 是公开的持久目录配置，均允许测试使用。命令实现（含 `t_defineUserCommand` 的实现对象）统一声明 `i_run/i_runSync`，仅供包内执行层分派，不保留 `run/runSync` 别名。外部调用方使用 `child_process` 的 `spawn/spawnSync`、`exec/execSync` 或 `execFile/execFileSync` 执行命令；`mgr.command(...)` 同时供包内执行层查询命令；测试通过该句柄配置 `t_inject/t_onRun`。`lite-ai-agent` 只导出公共接口（没有 `t_` 与 `i_` 接口）：宿主对象、结果对象与适配器都是普通数据，不继承接口访问级别，适配器登记表经 `registerAdapter` / `getAdapter` 维护。
