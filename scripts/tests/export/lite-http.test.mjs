@@ -121,21 +121,7 @@ test('移除函数：撤规则后回到拒连、重复调用幂等', async funct
   }
 });
 
-/** 场景：幂等与恢复——重复 mock 复用既有规则，unmock 回真实 node:http。 */
-test('幂等与恢复：重复 mock 保留规则、unmock 回真实实现', async function test_幂等与恢复_重复_mock_保留规则_unmock_回真实实现() {
-  // 输入：注入规则后重复 mock（幂等）、再 unmock 探活
-  liteHttp.t_mock();
-  const removeFault = liteHttp.t_inject({ path: '/api/health', status: 500 });
-  liteHttp.t_mock(); // 幂等：复用当前内存实现，不丢规则
-  // 预期 1：重复 mock 不丢弃已注入规则
-  assert.equal((await f_probe(8888)).status, 500, '重复 mock 不应丢弃已注入规则');
-  // 输入：unmock 后探活无人监听端口
-  removeFault();
-  liteHttp.t_unmock();
-  const refused = await f_probe(1);
-  // 预期 2：回到真实 node:http connect 语义
-  assert.equal(refused.code, 'ECONNREFUSED', 'unmock 后应回到真实 node:http connect 语义');
-});
+
 
 /** 场景：URL 定向传输故障，来源、端口、完整查询串与方法分别隔离，未命中不消耗 once。 */
 test('URL 注入：绝对地址、路径、查询顺序、方法与 once 隔离', async function test_URL_注入_绝对地址_路径_查询顺序_方法与_once_隔离() {

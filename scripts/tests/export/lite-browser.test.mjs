@@ -9,7 +9,9 @@ import liteServer from '../../lite-server.mjs';
 import liteBrowser from '../../lite-browser.mjs';
 
 /** 场景：共享单例页——open 幂等复用、页面经真实 socket 取回包、观测账本入账、close 清空单例。 */
-test('共享单例页：open 幂等、真实 socket 回包、账本入账、close 清空', async function test_共享单例页_open_幂等_真实_socket_回包_账本入账_close_清空() {
+test('共享单例页：open 幂等、真实 socket 回包、账本入账、close 清空', async function test_共享单例页_open_幂等_真实_socket_回包_账本入账_close_清空(t) {
+  // 清理在本例结束时执行，断言失败也会归位环境。
+  t.after(async () => { await liteBrowser.close(); liteServer.t_unmock(); liteHttp.t_unmock(); });
   // 输入：mock 两门面并登记页面壳 handler（/ 回 HTML、其余 404）
   liteHttp.t_mock();
   liteServer.t_mock();

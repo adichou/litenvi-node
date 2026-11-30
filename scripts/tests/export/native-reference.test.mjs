@@ -2984,3 +2984,105 @@ test('真实 lite-ai-agent 对照：未 mock 时钩子为真实子进程并按�
   const allowed = await liteAiAgent.initAdapter(base).Bash({ command: 'printf allowed' });
   assert.deepEqual([allowed.stdout, allowed.exitCode, allowed.interrupted], ['allowed', 0, false], '真实钩子放行后执行真实工具');
 });
+
+
+/** 场景：未 mock 时五个绑定原样转发——真实计时、原生 Date 面，advanceMs 明确拒绝。 */
+test('默认透传：真实定时器、原生 Date、advanceMs 拒绝', async function test_默认透传_真实定时器_原生_Date_advanceMs_拒绝() {
+  const NativeDate = globalThis.Date;
+  const Date = liteTimer.Date;
+  const setTimeout = liteSetTimeout, clearTimeout = liteClearTimeout;
+  try {
+  // 输入：未 mock 时注册真实定时器并调用 advanceMs。
+  liteTimer.t_unmock();
+  const before = NativeDate.now();
+  assert.ok(Math.abs(liteTimer.now() - before) < 1_000, '未 mock 的 now() 应为真实当前时刻');
+  assert.ok(Math.abs(Date.now() - before) < 1_000, '遮蔽 Date.now 未 mock 应转发原生');
+  const fired = await new Promise(resolve => setTimeout(() => resolve('ran'), 5));
+  assert.equal(fired, 'ran', '未 mock 的 setTimeout 应按真实时间触发');
+  assert.equal(new Date(0).toISOString(), '1970-01-01T00:00:00.000Z', '带参构造应透传原生');
+  assert.equal(Date.parse('2026-01-02T03:04:05.000Z'), NativeDate.parse('2026-01-02T03:04:05.000Z'), 'parse 应透传原生');
+  await assert.rejects(() => liteTimer.t_advanceMs(1), /需要 t_mock/, '未 mock 时推进应明确拒绝');
+  assert.equal(typeof clearTimeout(NativeDate.now()), 'undefined', 'clearTimeout 未 mock 应转发原生');
+
+  } finally { liteTimer.t_unmock(); }
+});
+
+
+/** 场景：unmock 丢弃未触发定时器并恢复原生——此后真实计时与真实 Date 生效。 */
+test('unmock：在途定时器丢弃、原生计时恢复', async function test_unmock_在途定时器丢弃_原生计时恢复() {
+  const NativeDate = globalThis.Date;
+  const Date = liteTimer.Date;
+  const setTimeout = liteSetTimeout;
+  try {
+  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
+  liteTimer.t_unmock();
+  liteTimer.t_mock({ now: 0 });
+  const ghost = [];
+  const leaked = Promise.withResolvers();
+  setTimeout(() => { ghost.push('fired'); leaked.resolve(); }, 100);
+  liteTimer.t_unmock();
+  liteTimer.t_unmock();
+  await assert.rejects(() => liteTimer.t_advanceMs(1), /需要 t_mock/, '卸载后推进应明确拒绝');
+  const realFired = await new Promise(resolve => setTimeout(() => resolve('ran'), 5));
+  assert.equal(realFired, 'ran', '卸载后 setTimeout 应恢复真实计时');
+  const at = NativeDate.now();
+  assert.ok(Math.abs(Date.now() - at) < 1_000, '卸载后 Date.now 应恢复原生');
+  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
+  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
+  assert.deepEqual(ghost, [], '被丢弃的虚拟定时器不得再触发');
+
+  } finally { liteTimer.t_unmock(); }
+});
+
+
+/** 场景：前置约束——未 mock 时 calls() 拒绝，内部信号原语不作为公共入口。 */
+test('前置约束：未 mock 即 calls() 拒绝，信号原语不作为公共入口', async function test_前置约束_未_mock_即_calls_拒绝_信号原语不作为公共入口() {
+  try {
+  // 输入：未 mock 状态下查询调用账本
+  // 预期 1：拒绝并提示先 mock
+  assert.throws(() => liteChildProcess.t_calls(), /先 t_mock/, '未设置内存实现时查询调用应拒绝');
+  // 输入：未 mock 状态下按 pid 投递信号
+  // 预期 2：拒绝并提示先 mock
+  assert.equal(liteChildProcess.signal, undefined, '信号投递原语不应作为公共方法暴露');
+
+  } finally { liteChildProcess.t_unmock(); }
+});
+
+
+/** 场景：幂等与恢复——重复 mock 复用既有卷，unmock 后回真实 fs 语义。 */
+test('幂等与恢复：重复 mock 保留卷、unmock 后卷内路径按真实 fs 语义', function test_幂等与恢复_重复_mock_保留卷_unmock_后卷内路径按真实_fs_语义() {
+  try {
+  // 输入：mock 后写入文件，再次 mock（幂等）
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  liteFs.mkdirSync(ROOT, { recursive: true });
+  liteFs.writeFileSync(`${ROOT}/keep`, 'x');
+  liteFs.t_mock({ exclude: [EXCLUDED] }); // 幂等：复用当前内存实现，不丢卷
+  // 预期 1：重复 mock 不丢弃内存卷内容
+  assert.equal(liteFs.readFileSync(`${ROOT}/keep`, 'utf8'), 'x', '重复 mock 不应丢弃内存卷');
+  // 输入：unmock 后检查同一路径
+  liteFs.t_unmock();
+  // 预期 2：回到真实 fs（该路径真实磁盘不存在）
+  assert.equal(liteFs.existsSync(`${ROOT}/keep`), false, 'unmock 后应回到真实 fs（该路径真实磁盘不存在）');
+
+  } finally { liteFs.t_unmock(); }
+});
+
+
+/** 场景：幂等与恢复——重复 mock 复用既有规则，unmock 回真实 node:http。 */
+test('幂等与恢复：重复 mock 保留规则、unmock 回真实实现', async function test_幂等与恢复_重复_mock_保留规则_unmock_回真实实现() {
+  try {
+  // 输入：注入规则后重复 mock（幂等）、再 unmock 探活
+  liteHttp.t_mock();
+  const removeFault = liteHttp.t_inject({ path: '/api/health', status: 500 });
+  liteHttp.t_mock(); // 幂等：复用当前内存实现，不丢规则
+  // 预期 1：重复 mock 不丢弃已注入规则
+  assert.equal((await f_probe(8888)).status, 500, '重复 mock 不应丢弃已注入规则');
+  // 输入：unmock 后探活无人监听端口
+  removeFault();
+  liteHttp.t_unmock();
+  const refused = await f_probe(1);
+  // 预期 2：回到真实 node:http connect 语义
+  assert.equal(refused.code, 'ECONNREFUSED', 'unmock 后应回到真实 node:http connect 语义');
+
+  } finally { liteHttp.t_unmock(); }
+});

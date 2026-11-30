@@ -27,7 +27,7 @@ const EXCLUDED = selfFile.slice(0, selfFile.lastIndexOf('/'));
 t_installGit();
 
 /** 场景：异步 Node 命令可由钩子直接提供结果，无须存在可执行的测试源码。 */
-test('异步钩子：Node 测试命令替换、受控等待与退出结果', async function test_异步钩子_Node_测试命令替换_受控等待与退出结果() {
+test('异步钩子：Node 测试命令替换、受控等待与退出结果', async function test_异步钩子_Node_测试命令替换_受控等待与退出结果(t) {
     liteFs.t_mock({ exclude: [EXCLUDED] });
     liteChildProcess.t_mock();
     let release;
@@ -38,6 +38,7 @@ test('异步钩子：Node 测试命令替换、受控等待与退出结果', asy
     try {
         // 输入：不存在的源码路径；钩子仅提供外部命令的原始输出。
         let observed;
+        t.after(() => entry.t_onRun(null));
         entry.t_onRun(async call => {
             observed = call;
             entered();
@@ -77,7 +78,7 @@ test('异步钩子：Node 测试命令替换、受控等待与退出结果', asy
 });
 
 /** 场景：异步钩子回落内置实现、等待并包装结果时只执行一次，异常不会悬挂子进程。 */
-test('异步钩子：内置回落、惰性包装和错误结算', async function test_异步钩子_内置回落_惰性包装和错误结算() {
+test('异步钩子：内置回落、惰性包装和错误结算', async function test_异步钩子_内置回落_惰性包装和错误结算(t) {
     liteFs.t_mock({ exclude: [EXCLUDED] });
     liteChildProcess.t_mock();
     try {
@@ -93,6 +94,7 @@ test('异步钩子：内置回落、惰性包装和错误结算', async function
             },
         });
         // 输入：未匹配时返回 undefined；匹配时等待 runBuiltin 后改写输出。
+        t.after(() => entry.t_onRun(null));
         entry.t_onRun(() => undefined);
         const fallback = await new Promise(resolve => liteChildProcess.execFile('hook-async', (error, stdout) => resolve({ error, stdout })));
         assert.equal(fallback.error, null, '未匹配应执行内置实现');
@@ -110,6 +112,7 @@ test('异步钩子：内置回落、惰性包装和错误结算', async function
         const syncEntry = mgr.t_defineUserCommand('hook-sync-wrapper', {
             i_runSync: () => ({ status: 5, stdout: 'sync\n' }),
         });
+        t.after(() => syncEntry.t_onRun(null));
         syncEntry.t_onRun((_call, runBuiltin) => ({ ...runBuiltin(), stderr: '同步包装\n' }));
         const syncWrapped = await new Promise(resolve => liteChildProcess.execFile('hook-sync-wrapper', (error, stdout, stderr) => resolve({ error, stdout, stderr })));
         assert.equal(syncWrapped.error?.code, 5, '异步执行同步命令时应保留既有同步包装的退出码');
@@ -117,6 +120,7 @@ test('异步钩子：内置回落、惰性包装和错误结算', async function
         assert.equal(syncWrapped.stderr, '同步包装\n', '同步包装应保留新增标准错误');
         // 预期：拒绝 Promise 和同步抛错均以失败码与标准错误结算。
         for (const handler of [() => { throw new Error('hook-thrown'); }, () => Promise.reject(new Error('hook-rejected'))]) {
+            t.after(() => entry.t_onRun(null));
             entry.t_onRun(handler);
             const result = await new Promise(resolve => liteChildProcess.execFile('hook-async', (error, stdout, stderr) => resolve({ error, stdout, stderr })));
             assert.equal(result.error?.code, 1, '钩子错误应结算为非零退出');
@@ -130,7 +134,7 @@ test('异步钩子：内置回落、惰性包装和错误结算', async function
 });
 
 /** 场景：故障优先于异步钩子，命令取消或世界卸载后不投递迟到结果。 */
-test('异步钩子：故障优先与生命周期隔离', async function test_异步钩子_故障优先与生命周期隔离() {
+test('异步钩子：故障优先与生命周期隔离', async function test_异步钩子_故障优先与生命周期隔离(t) {
     liteFs.t_mock({ exclude: [EXCLUDED] });
     liteChildProcess.t_mock();
     const releases = [];
@@ -139,6 +143,7 @@ test('异步钩子：故障优先与生命周期隔离', async function test_异
         const entry = mgr.t_defineUserCommand('hook-lifecycle', {
             i_runSync: () => { builtinRuns += 1; return { status: 0 }; },
         });
+        t.after(() => entry.t_onRun(null));
         entry.t_onRun(() => { hookRuns += 1; return { stdout: 'hook\n' }; });
         entry.t_inject({ exit: 9, once: true });
         assert.deepEqual(await liteChildProcess.waitForClose(liteChildProcess.spawn('hook-lifecycle')), { code: 9, signal: null }, '故障应先返回');
@@ -150,6 +155,7 @@ test('异步钩子：故障优先与生命周期隔离', async function test_异
                 const ready = new Promise(resolve => { entered = resolve; });
                 let release;
                 const gate = new Promise(resolve => { release = resolve; releases.push(resolve); });
+                t.after(() => entry.t_onRun(null));
                 entry.t_onRun(async (_call, runBuiltin) => {
                     entered();
                     await gate;
@@ -183,7 +189,7 @@ test('异步钩子：故障优先与生命周期隔离', async function test_异
 });
 
 /** 场景：钩子等待内置异步执行时，取消或卸载仍通知内置资源清理且不投递聚合输出。 */
-test('异步钩子：包装内置命令期间的资源清理', async function test_异步钩子_包装内置命令期间的资源清理() {
+test('异步钩子：包装内置命令期间的资源清理', async function test_异步钩子_包装内置命令期间的资源清理(t) {
     liteFs.t_mock({ exclude: [EXCLUDED] });
     try {
         for (const mode of ['kill', 'unmock']) {
@@ -201,6 +207,7 @@ test('异步钩子：包装内置命令期间的资源清理', async function te
                     entered();
                 },
             });
+            t.after(() => entry.t_onRun(null));
             entry.t_onRun((_call, runBuiltin) => runBuiltin());
             const child = liteChildProcess.spawn('hook-running-builtin');
             const output = [];
@@ -224,11 +231,12 @@ test('异步钩子：包装内置命令期间的资源清理', async function te
 });
 
 /** 场景：同步调用明确拒绝异步钩子，不能把 Promise 当作空成功结果。 */
-test('同步钩子：拒绝 Promise 结果', function test_同步钩子_拒绝_Promise_结果() {
+test('同步钩子：拒绝 Promise 结果', function test_同步钩子_拒绝_Promise_结果(t) {
     liteFs.t_mock({ exclude: [EXCLUDED] });
     liteChildProcess.t_mock();
     try {
         const entry = mgr.t_defineUserCommand('hook-sync-promise', { i_runSync: () => ({ status: 0 }) });
+        t.after(() => entry.t_onRun(null));
         entry.t_onRun(async () => ({ stdout: 'invalid\n' }));
         const result = liteChildProcess.spawnSync('hook-sync-promise');
         assert.equal(result.status, 1, '同步入口不能将 Promise 当作成功回包');
@@ -293,7 +301,7 @@ test('异步故障统一调度：Git/npm/node/OS 与用户命令等待同一 wai
 });
 
 /** 场景：同步命令转异步时 once 只消费一次，等待期间终止后不再投递迟到回包。 */
-test('同步回落：once 消费、钩子保留、kill 与卸载后丢弃迟到故障', async function test_同步回落_once_消费_钩子保留_kill_与卸载后丢弃迟到故障() {
+test('同步回落：once 消费、钩子保留、kill 与卸载后丢弃迟到故障', async function test_同步回落_once_消费_钩子保留_kill_与卸载后丢弃迟到故障(t) {
   liteFs.t_mock({ exclude: [EXCLUDED] });
   liteChildProcess.t_mock();
   let release;
@@ -305,6 +313,7 @@ test('同步回落：once 消费、钩子保留、kill 与卸载后丢弃迟到�
     const entry = mgr.t_defineUserCommand('sync-fallback', {
       i_runSync: () => { builtinRuns += 1; return { status: 0, stdout: 'builtin\n' }; },
     });
+    t.after(() => entry.t_onRun(null));
     entry.t_onRun((_call, runBuiltin) => { hookRuns += 1; return { ...runBuiltin(), stdout: 'hooked\n' }; });
     const gate = new Promise(resolve => { release = resolve; });
     entry.t_inject({ wait: gate, exit: 5, once: true });
@@ -433,7 +442,9 @@ test('spawn stdio ignore 与迟到回调：不暴露管道、不重复退出', a
 });
 
 /** 场景：内存实现记录调用——mock 后 spawn 不起真实进程，调用入账。 */
-test('内存实现：调用入账、替身子进程带 pid/unref、不起真实进程', async function test_内存实现_调用入账_替身子进程带_pid_unref_不起真实进程() {
+test('内存实现：调用入账、替身子进程带 pid/unref、不起真实进程', async function test_内存实现_调用入账_替身子进程带_pid_unref_不起真实进程(t) {
+  // 清理在本例结束时执行，断言失败也会归位环境。
+  t.after(() => { liteChildProcess.t_unmock(); liteFs.t_unmock(); });
   // 输入：mock 后以守护进程形状参数 spawn
   liteFs.t_mock({ exclude: [EXCLUDED] });
   liteFs.mkdirSync('/app', { recursive: true });
@@ -568,7 +579,9 @@ test('spawnSync 分派：echo 回包经 onRun 前后加标记、node -v 探测�
 });
 
 /** 场景：命令集桥接 lite-fs——ls 命令读当前作用域目录，回命令行形态 stdout。 */
-test('ls 桥接 lite-fs：内存卷目录回命令行形态名单、缺失目录按 ls 失败', async function test_ls_桥接_lite_fs_内存卷目录回命令行形态名单_缺失目录按_ls_失败() {
+test('ls 桥接 lite-fs：内存卷目录回命令行形态名单、缺失目录按 ls 失败', async function test_ls_桥接_lite_fs_内存卷目录回命令行形态名单_缺失目录按_ls_失败(t) {
+  // 清理在本例结束时执行，断言失败也会归位环境。
+  t.after(() => { liteChildProcess.t_unmock(); liteFs.t_unmock(); });
   // 输入：mock lite-child_process 与 lite-fs 建卷写入两个文件后 spawnSync('ls')
   liteFs.t_mock({ exclude: [EXCLUDED] });
   liteFs.mkdirSync('/app', { recursive: true });
@@ -595,18 +608,12 @@ test('ls 桥接 lite-fs：内存卷目录回命令行形态名单、缺失目录
   }
 });
 
-/** 场景：前置约束——未 mock 时 calls() 拒绝，内部信号原语不作为公共入口。 */
-test('前置约束：未 mock 即 calls() 拒绝，信号原语不作为公共入口', async function test_前置约束_未_mock_即_calls_拒绝_信号原语不作为公共入口() {
-  // 输入：未 mock 状态下查询调用账本
-  // 预期 1：拒绝并提示先 mock
-  assert.throws(() => liteChildProcess.t_calls(), /先 t_mock/, '未设置内存实现时查询调用应拒绝');
-  // 输入：未 mock 状态下按 pid 投递信号
-  // 预期 2：拒绝并提示先 mock
-  assert.equal(liteChildProcess.signal, undefined, '信号投递原语不应作为公共方法暴露');
-});
+
 
 /** 场景：mock 幂等与 unmock 丢弃——重复 mock 复用既有账本，unmock 后丢弃。 */
-test('mock 幂等：重复 mock 保留账本，unmock 后丢弃回真实语义', async function test_mock_幂等_重复_mock_保留账本_unmock_后丢弃回真实语义() {
+test('mock 幂等：重复 mock 保留账本，unmock 后丢弃回真实语义', async function test_mock_幂等_重复_mock_保留账本_unmock_后丢弃回真实语义(t) {
+  // 清理在本例结束时执行，断言失败也会归位环境。
+  t.after(() => { liteChildProcess.t_unmock(); liteFs.t_unmock(); });
   // 输入：mock（含 lite-fs 卷，node 可解析）后 spawn 一次，重复 mock（幂等），再 spawn 一次
   liteFs.t_mock({ exclude: [EXCLUDED] });
   liteFs.mkdirSync('/app', { recursive: true });
@@ -627,7 +634,7 @@ test('mock 幂等：重复 mock 保留账本，unmock 后丢弃回真实语义',
 });
 
 /** 场景：所有命令共用调用账本，清账保留命令配置和在运行的子进程。 */
-test('reset：统一清空 git/node/os/用户命令与失败调用，保留钩子、故障和子进程', async function test_reset_统一清空_git_node_os_用户命令与失败调用_保留钩子_故障和子进程() {
+test('reset：统一清空 git/node/os/用户命令与失败调用，保留钩子、故障和子进程', async function test_reset_统一清空_git_node_os_用户命令与失败调用_保留钩子_故障和子进程(t) {
   // 输入：未 mock 状态下清空调用账本
   // 预期 1：拒绝清账并提示先 mock
   assert.throws(() => liteChildProcess.t_reset(), /先 t_mock/, '未 mock 时清账应拒绝');
@@ -642,6 +649,7 @@ test('reset：统一清空 git/node/os/用户命令与失败调用，保留钩�
     // 输入：注册用户命令与 Git 钩子，启动子进程并依次执行 Git、echo 和未注册命令
     mgr.t_defineUserCommand('ledger-worker', {});
     mgr.command('git').t_onRun(() => ({ stdout: 'git-script\n' }));
+    t.after(() => echo.t_onRun(null));
     echo.t_onRun((call, runBuiltin) => {
       const result = runBuiltin();
       return { ...result, stdout: `[hook]${result.stdout}` };

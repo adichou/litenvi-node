@@ -314,20 +314,7 @@ test('卷内未实现面与前置约束：truncateSync 明确报错、未 mock �
   assert.throws(() => liteFs.t_inject({ code: 'EACCES' }), /先 t_mock/, '未设置内存实现时注入应拒绝');
 });
 
-/** 场景：幂等与恢复——重复 mock 复用既有卷，unmock 后回真实 fs 语义。 */
-test('幂等与恢复：重复 mock 保留卷、unmock 后卷内路径按真实 fs 语义', function test_幂等与恢复_重复_mock_保留卷_unmock_后卷内路径按真实_fs_语义() {
-  // 输入：mock 后写入文件，再次 mock（幂等）
-  liteFs.t_mock({ exclude: [EXCLUDED] });
-  liteFs.mkdirSync(ROOT, { recursive: true });
-  liteFs.writeFileSync(`${ROOT}/keep`, 'x');
-  liteFs.t_mock({ exclude: [EXCLUDED] }); // 幂等：复用当前内存实现，不丢卷
-  // 预期 1：重复 mock 不丢弃内存卷内容
-  assert.equal(liteFs.readFileSync(`${ROOT}/keep`, 'utf8'), 'x', '重复 mock 不应丢弃内存卷');
-  // 输入：unmock 后检查同一路径
-  liteFs.t_unmock();
-  // 预期 2：回到真实 fs（该路径真实磁盘不存在）
-  assert.equal(liteFs.existsSync(`${ROOT}/keep`), false, 'unmock 后应回到真实 fs（该路径真实磁盘不存在）');
-});
+
 
 
 /** 场景：嵌套持久目录在复位后恢复父链，非持久目录不会保留。 */

@@ -6,20 +6,7 @@ import liteTimer, { setTimeout, clearTimeout, setInterval, clearInterval, Date }
 
 const NativeDate = globalThis.Date;
 
-/** 场景：未 mock 时五个绑定原样转发——真实计时、原生 Date 面，advanceMs 明确拒绝。 */
-test('默认透传：真实定时器、原生 Date、advanceMs 拒绝', async function test_默认透传_真实定时器_原生_Date_advanceMs_拒绝() {
-  // 输入：未 mock 时注册真实定时器并调用 advanceMs。
-  liteTimer.t_unmock();
-  const before = NativeDate.now();
-  assert.ok(Math.abs(liteTimer.now() - before) < 1_000, '未 mock 的 now() 应为真实当前时刻');
-  assert.ok(Math.abs(Date.now() - before) < 1_000, '遮蔽 Date.now 未 mock 应转发原生');
-  const fired = await new Promise(resolve => setTimeout(() => resolve('ran'), 5));
-  assert.equal(fired, 'ran', '未 mock 的 setTimeout 应按真实时间触发');
-  assert.equal(new Date(0).toISOString(), '1970-01-01T00:00:00.000Z', '带参构造应透传原生');
-  assert.equal(Date.parse('2026-01-02T03:04:05.000Z'), NativeDate.parse('2026-01-02T03:04:05.000Z'), 'parse 应透传原生');
-  await assert.rejects(() => liteTimer.t_advanceMs(1), /需要 t_mock/, '未 mock 时推进应明确拒绝');
-  assert.equal(typeof clearTimeout(NativeDate.now()), 'undefined', 'clearTimeout 未 mock 应转发原生');
-});
+
 
 /** 场景：mock 后世界冻结在纪元——Date 三形态取虚拟时刻，定时器只随 advanceMs 到期，先后按到期序。 */
   // 输入：未 mock 时注册真实定时器并调用 advanceMs。
@@ -97,28 +84,12 @@ test('周期定时器与取消：interval 逐次到期、clear 系生效', async
   // 输入：虚拟时钟下注册 interval 并逐拍推进、清除。
 });
 
-/** 场景：unmock 丢弃未触发定时器并恢复原生——此后真实计时与真实 Date 生效。 */
-test('unmock：在途定时器丢弃、原生计时恢复', async function test_unmock_在途定时器丢弃_原生计时恢复() {
-  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
-  liteTimer.t_unmock();
-  liteTimer.t_mock({ now: 0 });
-  const ghost = [];
-  const leaked = Promise.withResolvers();
-  setTimeout(() => { ghost.push('fired'); leaked.resolve(); }, 100);
-  liteTimer.t_unmock();
-  liteTimer.t_unmock();
-  await assert.rejects(() => liteTimer.t_advanceMs(1), /需要 t_mock/, '卸载后推进应明确拒绝');
-  const realFired = await new Promise(resolve => setTimeout(() => resolve('ran'), 5));
-  assert.equal(realFired, 'ran', '卸载后 setTimeout 应恢复真实计时');
-  const at = NativeDate.now();
-  assert.ok(Math.abs(Date.now() - at) < 1_000, '卸载后 Date.now 应恢复原生');
-  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
-  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
-  assert.deepEqual(ghost, [], '被丢弃的虚拟定时器不得再触发');
-});
+
 
 /** 场景：非法入参按类型拒绝——mock 形状与纪元、推进量、未 mock 推进。 */
-test('入参校验：mock 形状/纪元、advanceMs 数值与状态', async function test_入参校验_mock_形状_纪元_advanceMs_数值与状态() {
+test('入参校验：mock 形状/纪元、advanceMs 数值与状态', async function test_入参校验_mock_形状_纪元_advanceMs_数值与状态(t) {
+  // 清理在本例结束时执行，断言失败也会归位环境。
+  t.after(() => liteTimer.t_unmock());
   // 输入：向 t_mock/t_advanceMs 传入非法形态参数。
   liteTimer.t_unmock();
   for (const bad of [null, false, [], 'mock']) {
