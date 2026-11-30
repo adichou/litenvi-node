@@ -25,7 +25,7 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 - **命令体系**：`lite-cmd-mgr` 维护「完整路径 → impl」注册表，在 lite-fs 内存卷内维护 `/mock-cmd` 系统卷（导入即 `markPersistent`，跨卷复位存活）；mgr 不自动加载命令集——`lite-cmd-node` / `lite-cmd-os` / `lite-cmd-git` 一律须测试显式 `t_install()`（导入不登记）。ESLint 规则与配置通过官方 API 测试，真实 ESLint 仅作为开发依赖用于仓库静态扫描与集成验证。
 - **执行面**：`lite-child_process` 是 spawn/exec/execFile 门面，mock 后经 mgr 解析分派内存命令；分派前经 `mgr.i_runAsCurrent` 进入当前执行环境（`i_currentArgv` 供 `lite-process.argv` 读取，带参数文法的命令如 node 解析后经 `i_setCurrentArgv` 细化视图）；进程能力（cwd/env/argv/recordExit/setCwd）由 `lite-process.i_commandContext` 构建并经 ctx 传入（假世界 execPath 经 mgr 寻址 node 命令条目的通用 `execPath` 接口），命令集不依赖 lite-process。
 - **虚拟 Node 脚本**（lite-cmd-node）：脚本普通 import 在宿主内执行，AsyncLocalStorage 提供虚拟命令上下文；spawn 输入经 lite-fs `i_stageStdin` 暂存为 fd 0，脚本显式用 `liteFs.readFileSync(0)` 读取。不再包装原生 fs 方法或同步改写其 ESM 具名导出；入口的业务文件访问须显式使用 lite-fs，命令参数、输入输出、退出和信号等契约继续保留。
-- **AI 宿主钩子管线**（lite-ai-agent）：无世界状态、无 `t_` 接口，依赖 lite-fs（读配置）、lite-child_process（启动钩子）、lite-process（缺省 cwd 与继承环境）与 shell-quote（拆 command 型命令串）；宿主协议差异收在适配器里（首批 zcode / codex，`registerAdapter` 扩展），不被其他 lite-* 依赖。
+- **AI 宿主工具适配器**（lite-ai-agent）：无 `t_` 接口，经 `initAdapter` 创建独立 zcode / codex 实例；依赖 lite-fs（配置与文件）、lite-child_process（钩子与命令）、lite-process（缺省 cwd 与继承环境）、lite-timer（会话输出收集窗口）、shell-quote（钩子命令拆分）与 diff（结构化差异）。工具执行与补丁辅助模块通过所属门面验证，不被其他 lite-* 依赖。
 
 新增依赖前先确认：不破坏上述分层、不引入环、叶子模块保持叶子。
 

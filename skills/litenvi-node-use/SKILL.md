@@ -100,14 +100,15 @@ try {
 - `timer.t_mock()` 同时启用信号与周期 Mock；挂起后 `t_fireSingalTimeout()` 以原生 `TimeoutError` 触发当前批次超时信号；`await t_tickIntervals()` 手动推进周期定时一轮；`t_unmock()` 以 `AbortError` 清理挂起信号并恢复原生。
 - 页面导航会得到新模块实例，测试须在新页面重新启用 gate。
 
-### lite-ai-agent：模拟 AI Agent 宿主钩子
+### lite-ai-agent：模拟 AI Agent 宿主工具
 
-- 用途：测试里模拟宿主的工具调用钩子管线——读钩子配置、按工具名匹配、启动钩子（真实脚本，经 `lite-child_process` 执行）、汇总结果。自身没有 mock 开关，随 `lite-fs` 与 `lite-child_process` 的开闭走。
-- `createHost({ protocol, config, pluginRoot, cwd, env })` 建宿主；`host.dispatchToolCall(tool, input)` 跑 PreToolUse，返回 `{ decision: 'allow'|'deny', reason, matched, runs, deniedBy }`；`host.invokeTool(tool, input, effect)` 放行后才施加效果。
-- 适配器首批 `zcode`（`process` 型：`command` + `args`、`${ZCODE_PLUGIN_ROOT}`、matcher 整词匹配）与 `codex`（`command` 型：整条命令串、`$PLUGIN_ROOT`、matcher 直接作正则、`timeout` 以秒计）；其他宿主用 `registerAdapter(name, { validateHandler, planHook, matchTool })` 扩展。
-- 判定口径：退出码 2 拦截并短路（stderr 是原因），0 放行，其他退出码 / 被信号终止 / 超时属非阻断错误（记 `failed`，不拦截）；协议、变量、handler 形态、命令未登记等装配问题直接抛错。
-- 装配：钩子脚本必须在真实磁盘（虚拟 node 只能加载真实文件），所在目录放进 `exclude`；`t_install()` 安装 `lite-cmd-node`；钩子的工作目录须先在内存卷里建出来。
-- 超时：注入 `liteTimer` 时钟后手动推进；演示或验证超时用 `-e` 内联钩子或真实超时值——文件形态的钩子若在脚本加载完成前被判超时，模块加载不会被取消，脚本仍会开始执行。
+- `initAdapter({ protocol, hooks?, pluginRoot?, cwd?, env? })` 初始化独立实例；hooks 可省略或传完整配置对象/JSON 路径，内部快照。协议首批 codex 与 zcode；不再公开 createHost、runHooks、dispatchToolCall、invokeTool 或登记表。
+- codex 调用 `exec_command({ cmd, workdir?, yield_time_ms? })`、`write_stdin({ session_id, chars?, yield_time_ms? })`、`apply_patch(patchText)`；zcode 调用 `Bash({ command, timeout? })`、`Read/Write/Edit` 和 `apply_patch({ patch_text })`。工具自己执行效果并触发前后 hooks，结果保留宿主字段，不包装统一 value。
+- Codex 终端在 hooks 中规范名为 Bash，输入为 command；补丁规范名为 apply_patch，输入 command，可匹配 Edit/Write 别名。Shell 写文件仍只触发终端 hooks。
+- 钩子退出 2 或结构化 deny/block 时，调用抛出 code 为 HOOK_BLOCKED 的错误；执行前拒绝没有工具效果，执行后拒绝无法撤销效果。其他非零退出/超时不阻断；钩子无法启动直接抛错。
+- 文件工具覆盖或编辑现有文件前须在同实例 Read；旧内容被外部修改后须重读。补丁按完整上下文精确匹配，不做模糊替换。
+- 自身没有 mock 开关。环境经 lite-fs、lite-child_process 开闭；命令集须显式安装。钩子脚本在真实磁盘，其目录放进 exclude；cwd 须先在内存卷创建。超时钟通过 liteChildProcess.t_mock({ timers: liteTimer }) 注入。
+- 当前不支持 PTY、指定 Shell/login、token 截断、ZCode 后台命令、图片/PDF、权限交互、后台钩子和远程工具；相关选项明确报错。完整支持面与本机版本基线见 FEATURE.md。
 
 ## 典型片段
 

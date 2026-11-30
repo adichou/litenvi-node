@@ -2977,15 +2977,10 @@ test('真实 lite-ai-agent 对照：未 mock 时钩子为真实子进程并按�
   liteChildProcess.t_unmock();
   // 输入：zcode 配置指向真实磁盘上的钩子样本（不给 trace 文件，不落任何数据），pluginRoot 为其所在目录，cwd 为仓库根
   const handler = { type: 'process', command: 'node', args: ['${ZCODE_PLUGIN_ROOT}/guard.mjs', 'real-guard'], timeoutMs: 10000 };
-  const host = liteAiAgent.createHost({
-    config: { hooks: { PreToolUse: [{ matcher: 'Write', hooks: [handler] }] } },
-    pluginRoot: new URL('../fixtures/ai-agent/', import.meta.url).pathname,
-    cwd: REAL_ROOT,
-  });
-  const denied = await host.dispatchToolCall('Write', { file_path: '/nowhere/a.js', deny: 'real-guard' });
-  // 预期 1：真实钩子以 2 退出，stderr 原文作为拦截原因
-  assert.deepEqual([denied.decision, denied.reason, denied.runs[0].code, denied.runs[0].signal], ['deny', 'blocked by real-guard\n', 2, null], '真实钩子以 2 退出应拦截并带回 stderr');
-  const allowed = await host.dispatchToolCall('Write', { file_path: '/nowhere/a.js' });
-  // 预期 2：正常退出放行，超时未触发
-  assert.deepEqual([allowed.decision, allowed.runs[0].code, allowed.runs[0].failed, allowed.runs[0].timedOut], ['allow', 0, false, false], '真实钩子正常退出应放行');
+  const hooks = { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [handler] }] } };
+  const base = { protocol: 'zcode', hooks, pluginRoot: new URL('../fixtures/ai-agent/', import.meta.url).pathname, cwd: REAL_ROOT };
+  const denied = liteAiAgent.initAdapter({ ...base, env: { HOOK_DENY: 'real-guard' } });
+  await assert.rejects(() => denied.Bash({ command: 'echo denied' }), { code: 'HOOK_BLOCKED', message: 'blocked by real-guard\n' }, '真实钩子以 2 退出应拦截并带回 stderr');
+  const allowed = await liteAiAgent.initAdapter(base).Bash({ command: 'printf allowed' });
+  assert.deepEqual([allowed.stdout, allowed.exitCode, allowed.interrupted], ['allowed', 0, false], '真实钩子放行后执行真实工具');
 });

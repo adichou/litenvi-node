@@ -927,3 +927,27 @@ test('包自引用 specifier 与相对导入共享同一单例', async function 
   const selfRef = await import('litenvi-node/lite-child_process.mjs');
   assert.equal(selfRef.default, liteChildProcess, '同一模块经不同 specifier 应共享同一实例');
 });
+
+/** 场景：内存 Shell 的独立命令在退出前转发输出，exec 回调仍在进程结束后聚合完整结果。 */
+test('exec 独立命令输出实时转发', async function test_exec_独立命令输出实时转发() {
+    liteChildProcess.t_unmock();
+    liteFs.t_unmock();
+    liteFs.t_mock({ exclude: [EXCLUDED] });
+    liteChildProcess.t_mock();
+    t_installOsCommands();
+    try {
+        const child = liteChildProcess.exec('cat');
+        const closed = liteChildProcess.waitForClose(child);
+        let finished = false;
+        child.once('close', () => { finished = true; });
+        const output = new Promise(resolve => child.stdout.once('data', resolve));
+        child.stdin.write('流式输出\n');
+        assert.equal((await output).toString(), '流式输出\n', '未结束时即可读到回显');
+        assert.equal(finished, false, '数据先于 close 到达');
+        child.stdin.end();
+        assert.deepEqual(await closed, { code: 0, signal: null }, 'EOF 后正常收场');
+    } finally {
+        liteChildProcess.t_unmock();
+        liteFs.t_unmock();
+    }
+});

@@ -1,327 +1,371 @@
-// lite-ai-agent 门面的黑盒用例：模拟宿主经内存世界驱动真实钩子脚本（fixtures/ai-agent——虚拟 node
-// 只能加载真实文件），断言配置读取、匹配、占位符与变量展开、退出码判定、超时、装配错误与适配器扩展。
-// 真实子进程对照收口在 native-reference.test.mjs；本文件保持 mock 世界语义。
+// 宿主适配器黑盒验证：执行完整工具和真实钩子脚本，文件与命令均在 lite 内存世界中运行。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import liteFs from '../../lite-fs.mjs';
-import liteOs from '../../lite-os.mjs';
 import liteChildProcess from '../../lite-child_process.mjs';
-import { t_install as t_installNode } from '../../lite-cmd-node.mjs';
-import { liteProcess } from '../../lite-process.mjs';
 import liteTimer from '../../lite-timer.mjs';
-import liteAiAgent, { createHost, dispatchToolCall, getAdapter, loadHookConfig, registerAdapter } from '../../lite-ai-agent.mjs';
+import { t_install as t_installNode } from '../../lite-cmd-node.mjs';
+import { t_install as t_installOs } from '../../lite-cmd-os.mjs';
+import mgr from '../../lite-cmd-mgr.mjs';
+import liteAiAgent, { initAdapter } from '../../lite-ai-agent.mjs';
 
-const FIXTURE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'ai-agent');
-const PROJECT_ROOT = '/mock/project'; // 被测项目的假根：内存卷
-const TRACE = '/mock/hook-trace/log.jsonl'; // 钩子样本的执行痕迹：内存卷
+const FIXTURE = fileURLToPath(new URL('../fixtures/ai-agent/', import.meta.url));
+const ROOT = '/mock/project';
+const TRACE = '/mock/trace.jsonl';
 
-// 私有：zcode 形态的条目——每个 name 对应一个 process 型 handler，都指向钩子样本并记录到 trace。
-function f_zcodeEntry(matcher, ...names) {
-  return {
-    matcher,
-    hooks: names.map((name) => ({
-      type: 'process', command: 'node', args: ['${ZCODE_PLUGIN_ROOT}/guard.mjs', name, TRACE], timeoutMs: 10000, statusMessage: '看板守卫',
-    })),
-  };
-}
-
-// 私有：装配内存世界——钩子样本所在目录留在真实磁盘（exclude），项目数据落内存卷；timers 为真时
-// 注入独立超时钟。钩子的工作目录须在世界里存在。
-function f_world({ timers = false, exclude = [] } = {}) {
-  liteTimer.t_unmock();
+// 私有：每次用例隔离环境，超时时钟通过 lite-timer 注入。
+function f_world(virtual = false) {
   liteChildProcess.t_unmock();
+  liteTimer.t_unmock();
   liteFs.t_unmock();
-  liteFs.t_mock({ exclude: [FIXTURE_DIR, ...exclude] });
-  if (timers) liteTimer.t_mock({ now: 0 });
-  liteChildProcess.t_mock(timers ? { timers: liteTimer } : {});
+  liteFs.t_mock({ exclude: [FIXTURE] });
+  if (virtual) liteTimer.t_mock({ now: 0 });
+  liteChildProcess.t_mock(virtual ? { timers: liteTimer } : {});
   t_installNode();
-  liteFs.mkdirSync(PROJECT_ROOT, { recursive: true });
+  t_installOs();
+  liteFs.mkdirSync(ROOT, { recursive: true });
 }
 
-// 私有：归位所有 mock 过的门面。
+// 私有：先卸载子进程，再归位时钟和文件系统。
 function f_restore() {
   liteChildProcess.t_unmock();
   liteTimer.t_unmock();
   liteFs.t_unmock();
 }
 
-// 私有：读钩子样本的执行痕迹（每行一条 JSON）。
-function f_trace() {
-  if (!liteFs.existsSync(TRACE)) return [];
-  return liteFs.readFileSync(TRACE, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+// 私有：宿主配置样本，保持两种原生 handler 形态。
+function f_entry(protocol, matcher, ...names) {
+  return { matcher, hooks: names.map((name) => protocol === 'zcode'
+    ? { type: 'process', command: 'node', args: ['${ZCODE_PLUGIN_ROOT}/guard.mjs', name, TRACE], timeoutMs: 10000 }
+    : { type: 'command', command: `node "$PLUGIN_ROOT/guard.mjs" ${name} ${TRACE}`, timeout: 10 }) };
 }
 
-/** 场景：包自引用 specifier 与相对导入共享同一单例——适配器登记表是模块级单例，经 litenvi-node/lite-ai-agent.mjs 导入的宿主与库内部相对导入必须是同一实例（exports 变动先红）。 */
-test('包自引用 specifier 与相对导入共享同一单例', async function test_包自引用_specifier_与相对导入共享同一单例() {
-  // 输入：经包 specifier 动态导入本模块并与相对导入实例对比。
-  const selfRef = await import('litenvi-node/lite-ai-agent.mjs');
-  assert.equal(selfRef.default, liteAiAgent, '同一模块经不同 specifier 应共享同一实例');
-  assert.equal(selfRef.createHost, createHost, '具名导出同样来自同一实例');
+// 私有：装配指定宿主，hooks 可由用例覆盖。
+function f_agent(protocol = 'zcode', options = {}) {
+  return initAdapter({ protocol, cwd: ROOT, pluginRoot: FIXTURE, ...options });
+}
+
+// 私有：经公共文件门面读取钩子留痕。
+function f_trace() {
+  return liteFs.existsSync(TRACE) ? liteFs.readFileSync(TRACE, 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
+}
+
+/** 场景：包自引用保持单例，只公开初始化入口，每个实例的工具面由宿主决定。 */
+test('公共入口与宿主工具面', async function test_公共入口与宿主工具面() {
+  const self = await import('litenvi-node/lite-ai-agent.mjs');
+  assert.equal(self.default, liteAiAgent, '包自引用保持同一模块');
+  assert.equal(self.initAdapter, initAdapter, '具名入口同一实例');
+  assert.deepEqual(Object.keys(liteAiAgent), ['initAdapter'], '配置加载、事件分发与登记表均不公开');
+  assert.deepEqual(Object.keys(f_agent('codex')), ['protocol', 'exec_command', 'write_stdin', 'apply_patch'], 'Codex 保留自己的工具名称');
+  assert.deepEqual(Object.keys(f_agent()), ['protocol', 'Bash', 'Read', 'Write', 'Edit', 'apply_patch'], 'ZCode 保留自己的工具名称');
+  assert.notEqual(f_agent(), f_agent(), '同协议可初始化多个独立实例');
 });
 
-/** 场景：配置读取——对象原样校验返回、路径经 lite-fs 读取；结构不合法与 JSON 损坏带定位报错。 */
-test('配置读取：对象原样返回、路径经 lite-fs 读取、结构不合法明确报错', function test_配置读取_对象原样返回_路径经_lite_fs_读取_结构不合法明确报错() {
-  const object = { hooks: { PreToolUse: [f_zcodeEntry('Write', 'a')] } };
-  assert.equal(loadHookConfig(object), object, '对象配置应原样返回');
+/** 场景：无 hooks 仍执行工具，返回宿主字段，不添加统一 value 包装。 */
+test('可选 hooks 与真实命令效果', async function test_可选_hooks_与真实命令效果() {
   f_world();
   try {
-    liteFs.writeFileSync('/mock/hooks.json', JSON.stringify(object));
-    assert.deepEqual(loadHookConfig('/mock/hooks.json'), object, '路径配置应经 lite-fs 从内存卷读取');
-    liteFs.writeFileSync('/mock/broken.json', '{ not json');
-    assert.throws(() => loadHookConfig('/mock/broken.json'), /\/mock\/broken\.json 不是合法 JSON/, 'JSON 损坏应带路径报错');
-    assert.throws(() => loadHookConfig('/mock/missing.json'), /\/mock\/missing\.json 读取失败/, '文件不存在应带路径报错');
-  } finally { f_restore(); }
-  assert.throws(() => loadHookConfig(undefined), /钩子配置对象须为对象/, '未给配置应报错');
-  assert.throws(() => loadHookConfig({ hooks: [] }), /钩子配置对象的 hooks 须为对象/, 'hooks 须为对象');
-  assert.throws(() => loadHookConfig({ hooks: { PreToolUse: { matcher: 'Write' } } }), /hooks\.PreToolUse 须为数组/, '事件须为数组');
-  assert.throws(() => loadHookConfig({ hooks: { PreToolUse: [{ matcher: 'Write' }] } }), /hooks\.PreToolUse\[0\]的 hooks 须为数组/, '条目须含 hooks 数组');
-  assert.throws(() => loadHookConfig({ hooks: { PreToolUse: [{ matcher: '', hooks: [] }] } }), /\[0\]的 matcher 须为非空字符串/, '条目须含非空 matcher');
-});
-
-/** 场景：zcode 协议——matcher 整词匹配；${ZCODE_PLUGIN_ROOT} 以 pluginRoot 字面展开；命中条目按配置顺序执行，载荷、工作目录与变量表如实传给钩子。 */
-test('zcode：整词匹配、占位符展开、按配置顺序执行并回传载荷', async function test_zcode_整词匹配_占位符展开_按配置顺序执行并回传载荷() {
-  f_world();
-  try {
-    const host = createHost({
-      config: { hooks: { PreToolUse: [f_zcodeEntry('Edit|Write', 'file-a', 'file-b'), f_zcodeEntry('Bash|exec_command', 'bash-a')] } },
-      pluginRoot: FIXTURE_DIR,
-      cwd: PROJECT_ROOT,
-      env: { HOOK_MARK: 'm1' },
-    });
-    const result = await host.dispatchToolCall('Write', { file_path: '/mock/project/a.js', content: 'x' });
-    // 预期 1：放行；两个条目只有第一个命中，条目内两个 handler 按配置顺序各执行一次
-    assert.deepEqual([result.decision, result.matched, result.reason, result.event, result.tool], ['allow', true, null, 'PreToolUse', 'Write'], '命中并放行');
-    assert.deepEqual(result.runs.map((run) => run.args[1]), ['file-a', 'file-b'], '命中条目内的 handler 应按配置顺序执行');
-    // 预期 2：占位符按 pluginRoot 字面展开，运行记录如实
-    assert.deepEqual([result.runs[0].protocol, result.runs[0].command, result.runs[0].args[0], result.runs[0].matcher], ['zcode', 'node', path.join(FIXTURE_DIR, 'guard.mjs'), 'Edit|Write'], '占位符应展开为 pluginRoot');
-    assert.deepEqual([result.runs[0].code, result.runs[0].signal, result.runs[0].failed, result.runs[0].timedOut, result.runs[0].timeoutMs, result.deniedBy], [0, null, false, false, 10000, null], '正常放行的运行记录');
-    // 预期 3：载荷、工作目录与变量表（含环境增量）如实到达钩子
-    const first = f_trace()[0];
-    assert.deepEqual([first.event, first.tool, first.payloadCwd, first.processCwd], ['PreToolUse', 'Write', PROJECT_ROOT, PROJECT_ROOT], '载荷与工作目录应原样送达');
-    assert.deepEqual(first.input, { file_path: '/mock/project/a.js', content: 'x' }, 'tool_input 应原样透传');
-    assert.deepEqual([first.pluginRoot, first.zcodeRoot, first.mark], [FIXTURE_DIR, FIXTURE_DIR, 'm1'], 'pluginRoot 与 env 应作为钩子环境增量');
-    // 预期 4：另一个工具名命中另一条目
-    const second = await host.dispatchToolCall('exec_command', { command: 'atb status' });
-    assert.deepEqual(second.runs.map((run) => run.args[1]), ['bash-a'], 'exec_command 应命中第二个条目');
+    const zcode = await f_agent().Bash({ command: 'echo 你好' });
+    assert.equal(zcode.stdout, '你好\n', 'Bash 返回命令输出');
+    assert.equal(zcode.exitCode, 0, 'Bash 保留 exitCode');
+    assert.equal(zcode.interrupted, false, '前台命令未被中断');
+    const codex = await f_agent('codex').exec_command({ cmd: 'echo codex', workdir: ROOT });
+    assert.equal(codex.output, 'codex\n', 'Codex 保留 output');
+    assert.equal(codex.exit_code, 0, 'Codex 保留 exit_code');
+    assert.equal('value' in codex, false, '不包装统一工具结果');
+    assert.equal(f_trace().length, 0, '没有 hooks 不启动钩子');
   } finally { f_restore(); }
 });
 
-/** 场景：未命中与无配置事件——matcher 只做整词匹配（Rewrite 不算 Write、小写不算），未命中不调起任何进程；配置里没有的事件直接放行。 */
-test('zcode：未命中工具不调起任何进程，事件不存在直接放行', async function test_zcode_未命中工具不调起任何进程_事件不存在直接放行() {
+/** 场景：初始化读取对象或路径配置，快照隔离；坏 JSON、缺文件和配置形态错误均明确报错。 */
+test('初始化配置读取与校验', async function test_初始化配置读取与校验() {
   f_world();
   try {
-    const host = createHost({ config: { hooks: { PreToolUse: [f_zcodeEntry('Edit|Write', 'a')] } }, pluginRoot: FIXTURE_DIR, cwd: PROJECT_ROOT });
-    const before = liteChildProcess.t_calls().length;
-    const result = await host.dispatchToolCall('Rewrite', { file_path: '/x' });
-    assert.deepEqual([result.decision, result.matched, result.runs.length, result.reason, result.deniedBy], ['allow', false, 0, null, null], '整词不匹配应直接放行');
-    assert.equal((await host.dispatchToolCall('write', {})).matched, false, '匹配区分大小写');
-    assert.equal(liteChildProcess.t_calls().length, before, '未命中不应调起任何进程');
-    const missing = await host.runHooks('PostToolUse', 'Write', {});
-    assert.deepEqual([missing.decision, missing.matched, missing.runs.length, missing.event], ['allow', false, 0, 'PostToolUse'], '配置里没有的事件应直接放行');
-    assert.equal(liteChildProcess.t_calls().length, before, '无配置事件不应调起任何进程');
+    const config = { hooks: { PreToolUse: [f_entry('zcode', 'Bash', 'before')] } };
+    liteFs.writeFileSync('/mock/hooks.json', JSON.stringify(config));
+    await f_agent('zcode', { hooks: '/mock/hooks.json' }).Bash({ command: 'echo path' });
+    const agent = f_agent('zcode', { hooks: config });
+    config.hooks.PreToolUse.length = 0;
+    await agent.Bash({ command: 'echo snapshot' });
+    assert.deepEqual(f_trace().map((item) => item.name), ['before', 'before'], '路径读取和对象快照均生效');
+    liteFs.writeFileSync('/mock/broken.json', '{ bad');
+    assert.throws(() => f_agent('zcode', { hooks: '/mock/broken.json' }), /不是合法 JSON/, '坏 JSON 不接受');
+    assert.throws(() => f_agent('zcode', { hooks: '/mock/missing.json' }), /读取失败/, '缺文件不接受');
+    for (const hooks of [null, { hooks: [] }, { hooks: { PreToolUse: {} } }, { hooks: { PreToolUse: [{ matcher: '' }] } }, { hooks: { PreToolUse: [{ matcher: 'Bash' }] } }]) {
+      assert.throws(() => f_agent('zcode', { hooks }), TypeError, '坏配置明确报错');
+    }
+    assert.throws(() => f_agent('unknown'), /未支持宿主协议/, '未知协议拒绝初始化');
+    assert.throws(() => f_agent('zcode', { pluginRoot: '' }), /pluginRoot/, '插件根校验');
+    assert.throws(() => f_agent('zcode', { env: { A: 1 } }), /env 的值/, '环境值须为字符串');
   } finally { f_restore(); }
 });
 
-/** 场景：拦截——钩子以 2 退出即拦截，stderr 原文作为原因；同条目后续 handler 与后续条目都不再执行。 */
-test('zcode：退出码 2 拦截并短路，stderr 作为原因', async function test_zcode_退出码_2_拦截并短路_stderr_作为原因() {
+/** 场景：ZCode 自动发出前后事件，工具结果完整传入 PostToolUse；按配置顺序执行，环境与 cwd 原样送达。 */
+test('ZCode 前后 hooks 与载荷', async function test_ZCode_前后_hooks_与载荷() {
   f_world();
   try {
-    const host = createHost({
-      config: { hooks: { PreToolUse: [f_zcodeEntry('Write', 'deny-a', 'after-a'), f_zcodeEntry('Write', 'after-b')] } },
-      pluginRoot: FIXTURE_DIR,
-      cwd: PROJECT_ROOT,
-    });
-    const result = await host.dispatchToolCall('Write', { file_path: '/x', deny: 'deny-a' });
-    assert.deepEqual([result.decision, result.reason, result.runs.length], ['deny', 'blocked by deny-a\n', 1], '拦截应带 stderr 原因并短路');
-    assert.equal(result.deniedBy, result.runs[0], 'deniedBy 应指向拦截的那次运行');
-    assert.deepEqual([result.runs[0].code, result.runs[0].failed], [2, false], '正常拦截不算失败');
-    assert.deepEqual(f_trace().map((item) => item.name), ['deny-a'], '拦截后不应继续执行其他钩子');
+    const agent = f_agent('zcode', { env: { HOOK_MARK: 'mark' }, hooks: { hooks: {
+      PreToolUse: [f_entry('zcode', 'Edit|Bash', 'a', 'b'), f_entry('zcode', 'Bash', 'c')],
+      PostToolUse: [f_entry('zcode', 'Bash', 'after')],
+    } } });
+    const result = await agent.Bash({ command: 'echo yes', description: '说明' });
+    const trace = f_trace();
+    assert.deepEqual(trace.map((item) => item.name), ['a', 'b', 'c', 'after'], '按顺序触发全部命中 handler');
+    assert.deepEqual(trace.map((item) => item.event), ['PreToolUse', 'PreToolUse', 'PreToolUse', 'PostToolUse'], '事件由适配器触发');
+    assert.deepEqual(trace[0].input, { command: 'echo yes', description: '说明' }, '原始工具参数送入钩子');
+    assert.deepEqual([trace[0].tool, trace[0].payloadCwd, trace[0].processCwd, trace[0].pluginRoot, trace[0].mark], ['Bash', ROOT, ROOT, FIXTURE, 'mark'], '规范名、目录与环境一致');
+    assert.deepEqual(trace.at(-1).response, result, '执行后的结果送入钩子');
   } finally { f_restore(); }
 });
 
-/** 场景：非阻断错误——钩子以其他退出码收场不拦截，记 failed，后续钩子照常继续。 */
-test('非阻断错误：其他退出码不拦截且后续钩子继续', async function test_非阻断错误_其他退出码不拦截且后续钩子继续() {
+/** 场景：Codex exec_command 的 hooks 使用 Bash/command，workdir 与实际执行相同。 */
+test('Codex 工具到 hooks 的规范映射', async function test_Codex_工具到_hooks_的规范映射() {
   f_world();
   try {
-    const host = createHost({
-      config: { hooks: { PreToolUse: [f_zcodeEntry('Write', 'crash-a'), f_zcodeEntry('Write', 'after-b')] } },
-      pluginRoot: FIXTURE_DIR,
-      cwd: PROJECT_ROOT,
-    });
-    const result = await host.dispatchToolCall('Write', { file_path: '/x', crash: 'crash-a' });
-    assert.deepEqual([result.decision, result.reason, result.deniedBy], ['allow', null, null], '非 2 退出码不拦截');
-    assert.deepEqual(result.runs.map((run) => [run.args[1], run.code, run.failed]), [['crash-a', 1, true], ['after-b', 0, false]], '出错的那次记 failed，后续钩子继续');
-    assert.equal(result.runs[0].stderr, 'crashed in crash-a\n', '应带回钩子的 stderr');
+    liteFs.mkdirSync('/mock/other');
+    const agent = f_agent('codex', { hooks: { hooks: { PreToolUse: [f_entry('codex', '^Bash$', 'codex')], PostToolUse: [f_entry('codex', '^Bash$', 'after')] } } });
+    const result = await agent.exec_command({ cmd: 'pwd', workdir: '/mock/other' });
+    assert.equal(result.output, '/mock/other\n', '命令在指定目录执行');
+    const trace = f_trace();
+    assert.equal(trace[1].response.exit_code, 0, '完成钩子保留 Codex 返回字段');
+    assert.equal(trace[1].response.output, result.output, '完成钩子包含命令完整输出');
+    assert.deepEqual(trace.map((item) => [item.tool, item.payloadCwd, item.processCwd, item.input]), [['Bash', '/mock/other', '/mock/other', { command: 'pwd' }], ['Bash', '/mock/other', '/mock/other', { command: 'pwd' }]], 'hook 参数遵循宿主转换');
   } finally { f_restore(); }
 });
 
-/** 场景：超时——注入独立超时钟，推进到期后以 SIGTERM 收场；记 timedOut 与 failed，不拦截。 */
-test('超时：注入时钟推进到期后以 SIGTERM 收场，记 timedOut 不拦截', async function test_超时_注入时钟推进到期后以_SIGTERM_收场_记_timedOut_不拦截() {
-  f_world({ timers: true });
+/** 场景：不匹配的条目不启动钩子，仍执行工具；matcher 大小写敏感。 */
+test('matcher 未命中与大小写', async function test_matcher_未命中与大小写() {
+  f_world();
   try {
-    const host = createHost({
-      config: { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'process', command: 'node', args: ['-e', 'setInterval(() => {}, 1000)'], timeoutMs: 20 }] }] } },
-      pluginRoot: FIXTURE_DIR,
-      cwd: PROJECT_ROOT,
-    });
-    const pending = host.dispatchToolCall('Bash', { command: 'sleep' });
+    const agent = f_agent('zcode', { hooks: { hooks: { PreToolUse: [f_entry('zcode', 'bash|Rewrite', 'never')] } } });
+    await agent.Bash({ command: 'echo ok' });
+    assert.deepEqual(f_trace(), [], '大小写或整词不匹配不启动 hook');
+  } finally { f_restore(); }
+});
+
+/** 场景：执行前退出 2 拒绝，后续 handler 不执行，命令和文件均没有副作用。 */
+test('拒绝短路且无副作用', async function test_拒绝短路且无副作用() {
+  f_world();
+  try {
+    const agent = f_agent('zcode', { env: { HOOK_DENY: 'deny' }, hooks: { hooks: { PreToolUse: [f_entry('zcode', 'Write|Bash', 'deny', 'never'), f_entry('zcode', '.*', 'also-never')] } } });
+    await assert.rejects(() => agent.Write({ file_path: ROOT + '/denied', content: 'x' }), { code: 'HOOK_BLOCKED', message: 'blocked by deny\n' }, '文件工具被拒绝');
+    await assert.rejects(() => agent.Bash({ command: 'echo x > denied' }), /blocked by deny/, '命令工具被拒绝');
+    assert.equal(liteFs.existsSync(ROOT + '/denied'), false, '拒绝没有文件副作用');
+    assert.deepEqual(f_trace().map((item) => item.name), ['deny', 'deny'], '拒绝后不继续钩子');
+  } finally { f_restore(); }
+});
+
+/** 场景：执行后拒绝返回错误，但不能撤销已经写入的文件。 */
+test('执行后拒绝保留既有副作用', async function test_执行后拒绝保留既有副作用() {
+  f_world();
+  try {
+    const agent = f_agent('zcode', { env: { HOOK_DENY: 'after' }, hooks: { hooks: { PostToolUse: [f_entry('zcode', 'Write', 'after')] } } });
+    await assert.rejects(() => agent.Write({ file_path: ROOT + '/a', content: 'saved' }), { code: 'HOOK_BLOCKED' }, '执行后拒绝抛错');
+    assert.equal(liteFs.readFileSync(ROOT + '/a', 'utf8'), 'saved', '执行后不能撤销副作用');
+  } finally { f_restore(); }
+});
+
+/** 场景：非 2 退出不拦截，继续后续 hook 和工具。 */
+test('非阻断 hook 失败', async function test_非阻断_hook_失败() {
+  f_world();
+  try {
+    const agent = f_agent('zcode', { env: { HOOK_CRASH: 'crash' }, hooks: { hooks: { PreToolUse: [f_entry('zcode', 'Bash', 'crash', 'after')] } } });
+    assert.equal((await agent.Bash({ command: 'echo ok' })).stdout, 'ok\n', '非阻断失败后仍执行工具');
+    assert.deepEqual(f_trace().map((item) => item.name), ['crash', 'after'], '后续 hook 继续');
+  } finally { f_restore(); }
+});
+
+/** 场景：结构化拒绝与输入改写由内部处理，命令使用改写后的参数。 */
+test('结构化 hook 决定与输入改写', async function test_结构化_hook_决定与输入改写() {
+  f_world();
+  try {
+    const hooks = { hooks: { PreToolUse: [f_entry('codex', '^Bash$', 'json')] } };
+    const deny = f_agent('codex', { hooks, env: { HOOK_OUTPUT: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'no' } }) } });
+    await assert.rejects(() => deny.exec_command({ cmd: 'echo denied' }), { code: 'HOOK_BLOCKED', message: 'no' }, 'JSON deny 拒绝工具');
+    const update = f_agent('codex', { hooks, env: { HOOK_OUTPUT: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', updatedInput: { command: 'echo changed' } } }) } });
+    assert.equal((await update.exec_command({ cmd: 'echo original' })).output, 'changed\n', '执行更新后的命令');
+  } finally { f_restore(); }
+});
+
+/** 场景：hook 超时使用 lite-timer，非阻断，随后工具继续运行。 */
+test('hook 虚拟超时', async function test_hook_虚拟超时() {
+  f_world(true);
+  try {
+    const agent = f_agent('zcode', { hooks: { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'process', command: 'node', args: ['-e', 'setInterval(() => {}, 1000)'], timeoutMs: 20 }] }] } } });
+    const pending = agent.Bash({ command: 'echo after' });
     await liteTimer.t_advanceMs(19);
     await liteTimer.t_advanceMs(1);
-    const result = await pending;
-    assert.deepEqual([result.decision, result.reason], ['allow', null], '超时不拦截');
-    assert.deepEqual([result.runs[0].timedOut, result.runs[0].signal, result.runs[0].code, result.runs[0].failed, result.runs[0].timeoutMs], [true, 'SIGTERM', null, true, 20], '超时应记 timedOut 并按信号收场');
+    assert.equal((await pending).stdout, 'after\n', 'hook 超时后工具继续');
   } finally { f_restore(); }
 });
 
-/** 场景：codex 协议——整条命令串经 shell-quote 拆分，双引号里的 $PLUGIN_ROOT 以变量表展开，带空格的路径保持单个参数。 */
-test('codex：命令串拆分与 $PLUGIN_ROOT 展开，带空格路径保持单个参数', async function test_codex_命令串拆分与_PLUGIN_ROOT_展开_带空格路径保持单个参数() {
-  // 带空格的真实插件根：临时目录里放一份转发到钩子样本的入口（虚拟 node 只能加载真实文件）
-  liteFs.t_unmock();
-  const spacedRoot = liteFs.mkdtempSync(path.join(liteOs.tmpdir(), 'lite ai agent-'));
-  liteFs.writeFileSync(path.join(spacedRoot, 'guard.mjs'), `import ${JSON.stringify(new URL('../fixtures/ai-agent/guard.mjs', import.meta.url).href)};\n`);
-  f_world({ exclude: [spacedRoot] });
-  try {
-    const host = createHost({
-      protocol: 'codex',
-      config: { hooks: { PreToolUse: [{ matcher: '^Bash$', hooks: [{ type: 'command', command: 'node "$PLUGIN_ROOT/guard.mjs" codex-bash ' + TRACE, timeout: 10, statusMessage: '看板守卫' }] }] } },
-      pluginRoot: spacedRoot,
-      cwd: PROJECT_ROOT,
-    });
-    const result = await host.dispatchToolCall('Bash', { command: 'atb status' });
-    assert.deepEqual([result.decision, result.runs[0].protocol, result.runs[0].command, result.runs[0].timeoutMs], ['allow', 'codex', 'node', 10000], 'codex 的 timeout 以秒计，应换算为毫秒');
-    assert.deepEqual(result.runs[0].args, [path.join(spacedRoot, 'guard.mjs'), 'codex-bash', TRACE], '双引号里展开后的带空格路径应保持单个参数');
-    assert.deepEqual(f_trace().map((item) => [item.name, item.pluginRoot, item.tool]), [['codex-bash', spacedRoot, 'Bash']], '钩子应按拆分后的参数执行并拿到变量表');
-  } finally {
-    f_restore();
-    liteFs.rmSync(spacedRoot, { recursive: true, force: true }); // 归位后门面透传，清理真实磁盘上的临时目录
-  }
-});
-
-/** 场景：codex 协议——matcher 作为正则直接匹配（锚点与 functions.* 前缀都由配置负责）；变量表同时作为钩子进程的环境增量。 */
-test('codex：matcher 直接作为正则、变量表作为环境增量', async function test_codex_matcher_直接作为正则_变量表作为环境增量() {
+/** 场景：命中条目先校验所有 handler；非法类型、变量、正则、超时与无法启动的命令均不吞错。 */
+test('hook 装配错误', async function test_hook_装配错误() {
   f_world();
   try {
-    const host = createHost({
-      protocol: 'codex',
-      config: { hooks: { PreToolUse: [{ matcher: '^Bash$|^(?:functions\\.)?exec_command$', hooks: [{ type: 'command', command: 'node "$PLUGIN_ROOT/guard.mjs" codex ' + TRACE, timeout: 10 }] }] } },
-      pluginRoot: FIXTURE_DIR,
-      cwd: PROJECT_ROOT,
-      env: { HOOK_MARK: 'codex-env' },
-    });
-    for (const tool of ['Bash', 'exec_command', 'functions.exec_command']) {
-      assert.equal((await host.dispatchToolCall(tool, {})).runs.length, 1, `${tool} 应命中 codex matcher`);
-    }
-    for (const tool of ['bash', 'my_exec_command', 'Write']) {
-      assert.equal((await host.dispatchToolCall(tool, {})).matched, false, `${tool} 不应命中带锚点的 codex matcher`);
-    }
-    const last = f_trace().at(-1);
-    assert.deepEqual([last.tool, last.pluginRoot, last.mark], ['functions.exec_command', FIXTURE_DIR, 'codex-env'], '工具名不归一化，变量表与 env 作为环境增量');
-  } finally { f_restore(); }
-});
-
-/** 场景：装配错误不吞成放行——协议未登记、入参不合法、handler 类型不符、变量缺失、不支持的 shell 语法、非法 matcher、非法超时与命令未登记，均带定位报错。 */
-test('装配错误：协议、入参、handler、变量、shell 语法、matcher、超时与命令未登记', async function test_装配错误_协议_入参_handler_变量_shell_语法_matcher_超时与命令未登记() {
-  f_world();
-  try {
-    assert.throws(() => createHost({ protocol: 'claude', config: { hooks: {} } }), /未登记宿主协议「claude」，已登记：.*zcode.*codex/, '未知协议应列出已登记名单');
-    assert.throws(() => createHost({ config: { hooks: {} }, pluginRoot: '' }), /pluginRoot 须为非空字符串/, 'pluginRoot 须为非空字符串');
-    assert.throws(() => createHost({ config: { hooks: {} }, env: { A: 1 } }), /env 的值须为字符串/, 'env 的值须为字符串');
-    const base = { pluginRoot: FIXTURE_DIR, cwd: PROJECT_ROOT };
-    const zcode = (handler, tool = 'Write') => createHost({ ...base, config: { hooks: { PreToolUse: [{ matcher: 'Write', hooks: [handler] }] } } }).dispatchToolCall(tool, {});
-    const codex = (handler, matcher = '^Write$') => createHost({ ...base, protocol: 'codex', config: { hooks: { PreToolUse: [{ matcher, hooks: [handler] }] } } }).dispatchToolCall('Write', {});
-    await assert.rejects(() => zcode({ type: 'command', command: 'node x.mjs' }), /hooks\.PreToolUse\[0\]\.hooks\[0\]：zcode 宿主仅支持 process 型 handler，得到 "command"/, 'zcode 不接受 command 型 handler');
-    await assert.rejects(() => zcode({ type: 'process', command: 'node', args: ['${MISSING_ROOT}/g.mjs'] }), /引用了未提供的变量 \$\{MISSING_ROOT\}/, '占位符变量缺失应报错');
-    await assert.rejects(() => zcode({ type: 'process', command: 'node', args: ['-e', '0'], timeoutMs: 0 }), /timeoutMs 须为有限正数/, '非法超时应报错');
-    await assert.rejects(() => zcode({ type: 'process', command: 'no-such-command', args: [] }), /hooks\[0\]的钩子进程无法启动（no-such-command ）.*ENOENT/, '命令未登记属装配问题，应抛错而不是放行');
-    await assert.rejects(() => zcode({ type: 'process', command: 'node', args: [] }, ''), /工具名须为非空字符串/, '空工具名应报错');
-    await assert.rejects(() => codex({ type: 'process', command: 'node', args: [] }), /codex 宿主仅支持 command 型 handler，得到 "process"/, 'codex 不接受 process 型 handler');
-    await assert.rejects(() => codex({ type: 'command', command: 'node "$OTHER_ROOT/g.mjs" file' }), /命令引用了未提供的变量 \$OTHER_ROOT\/g\.mjs/, '命令串变量缺失应报错而不是置空');
-    await assert.rejects(() => codex({ type: 'command', command: 'node g.mjs | cat' }), /命令含不支持的 shell 语法/, '管道等 shell 语法应报错');
-    await assert.rejects(() => codex({ type: 'command', command: 'node g.mjs', timeout: -1 }), /timeout（秒） 须为有限正数/, '非法超时应报错');
-    await assert.rejects(() => codex({ type: 'command', command: 'node g.mjs' }, '^(Write'), /matcher 不是合法正则/, '非法 matcher 应报错');
-    // 命中条目的全部 handler 先校验再执行：有一个不合法时整条都不执行
+    const run = (protocol, handler, matcher = 'Bash') => f_agent(protocol, { hooks: { hooks: { PreToolUse: [{ matcher, hooks: [handler] }] } } })[protocol === 'zcode' ? 'Bash' : 'exec_command'](protocol === 'zcode' ? { command: 'echo x' } : { cmd: 'echo x' });
+    await assert.rejects(() => run('zcode', { type: 'command', command: 'node x' }), /process 型/, 'ZCode handler 类型校验');
+    await assert.rejects(() => run('codex', { type: 'process', command: 'node', args: [] }), /command 型/, 'Codex handler 类型校验');
+    await assert.rejects(() => run('zcode', { type: 'process', command: 'node', args: ['${MISSING}/x'] }), /未提供的变量/, '占位符缺失拒绝');
+    await assert.rejects(() => run('codex', { type: 'command', command: 'node "$MISSING/x"' }), /未提供的变量/, '命令变量缺失拒绝');
+    await assert.rejects(() => run('codex', { type: 'command', command: 'node x | cat' }), /不支持的 shell/, 'hook 命令只支持命令参数');
+    await assert.rejects(() => run('zcode', { type: 'process', command: 'node', args: [], timeoutMs: 0 }), /有限正数/, '非法超时拒绝');
+    await assert.rejects(() => run('codex', { type: 'command', command: 'node x', timeout: -1 }), /有限正数/, '秒超时校验');
+    await assert.rejects(() => run('codex', { type: 'command', command: 'node x' }, '['), /合法正则/, '非法 matcher 拒绝');
+    await assert.rejects(() => run('zcode', { type: 'process', command: 'no-such-command', args: [] }), /无法启动/, '启动错误抛出');
     const before = liteChildProcess.t_calls().length;
-    await assert.rejects(
-      () => createHost({ ...base, config: { hooks: { PreToolUse: [{ matcher: 'Write', hooks: [{ type: 'process', command: 'node', args: ['-e', '0'] }, { type: 'command', command: 'node x' }] }] } } }).dispatchToolCall('Write', {}),
-      /hooks\[1\]：zcode 宿主仅支持 process 型 handler/,
-      '条目内后面的 handler 不合法也应报错',
-    );
-    assert.equal(liteChildProcess.t_calls().length, before, 'handler 校验失败时不应调起任何进程');
+    const agent = f_agent('zcode', { hooks: { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'process', command: 'node', args: ['-e', '0'] }, { type: 'bad' }] }] } } });
+    await assert.rejects(() => agent.Bash({ command: 'echo never' }), /process 型/, '条目内全部先校验');
+    assert.equal(liteChildProcess.t_calls().length, before, '校验失败不启动进程');
   } finally { f_restore(); }
 });
 
-/** 场景：工具调用——拦截时不施加效果；放行后执行 effect 并带回返回值；未命中时直接施加效果。 */
-test('工具调用：拦截时不施加效果，放行后执行 effect 并带回返回值', async function test_工具调用_拦截时不施加效果_放行后执行_effect_并带回返回值() {
+/** 场景：Read/Write/Edit 保留 ZCode 返回结构，要求先读并检查旧内容、唯一性与过期状态。 */
+test('ZCode 文本文件工具', async function test_ZCode_文本文件工具() {
   f_world();
   try {
-    const host = createHost({ config: { hooks: { PreToolUse: [f_zcodeEntry('Write', 'guard')] } }, pluginRoot: FIXTURE_DIR, cwd: PROJECT_ROOT });
-    const effects = [];
-    const write = (input) => {
-      effects.push(input.file_path);
-      liteFs.writeFileSync(input.file_path, input.content);
-      return 'written';
-    };
-    const denied = await host.invokeTool('Write', { file_path: '/mock/project/a.js', content: 'a', deny: 'guard' }, write);
-    assert.deepEqual([denied.blocked, denied.reason, denied.value], [true, 'blocked by guard\n', undefined], '拦截应带原因且无返回值');
-    assert.deepEqual(effects, [], '拦截时不应施加效果');
-    assert.equal(liteFs.existsSync('/mock/project/a.js'), false, '拦截后文件不应写入');
-    const allowed = await host.invokeTool('Write', { file_path: '/mock/project/a.js', content: 'a' }, write);
-    assert.deepEqual([allowed.blocked, allowed.reason, allowed.value], [false, null, 'written'], '放行后应执行 effect 并带回返回值');
-    assert.equal(liteFs.readFileSync('/mock/project/a.js', 'utf8'), 'a', '放行后效果应已施加');
-    const unhooked = await host.invokeTool('Read', { file_path: '/mock/project/a.js' }, (input) => liteFs.readFileSync(input.file_path, 'utf8'));
-    assert.deepEqual([unhooked.blocked, unhooked.value, unhooked.result.matched], [false, 'a', false], '未命中的工具直接施加效果');
-    assert.equal((await host.invokeTool('Read', {})).value, undefined, '未提供 effect 时返回 undefined');
+    const agent = f_agent();
+    const file = ROOT + '/a';
+    const created = await agent.Write({ file_path: file, content: 'one\none\n' });
+    assert.deepEqual([created.type, created.filePath, created.originalFile], ['create', file, null], 'Write 返回宿主字段');
+    assert.ok(created.structuredPatch.length, '保留结构化差异');
+    await assert.rejects(() => f_agent().Edit({ file_path: file, old_string: 'one', new_string: 'two' }), /not been read/, '不同实例不共享读取状态');
+    const read = await agent.Read({ file_path: file, offset: 2, limit: 1 });
+    assert.deepEqual(read, { type: 'text', filePath: file, content: 'one', numLines: 1, startLine: 2, totalLines: 2 }, 'Read 保留宿主结构');
+    await assert.rejects(() => agent.Edit({ file_path: file, old_string: 'one', new_string: 'two' }), /not unique/, '多匹配需要 replace_all');
+    await assert.rejects(() => agent.Edit({ file_path: file, old_string: 'missing', new_string: 'two' }), /not found/, '缺少旧文本拒绝');
+    const edited = await agent.Edit({ file_path: file, old_string: 'one', new_string: 'two', replace_all: true });
+    assert.deepEqual([edited.oldString, edited.newString, edited.replaceAll, edited.originalFile], ['one', 'two', true, 'one\none\n'], 'Edit 保留原生字段');
+    assert.equal(liteFs.readFileSync(file, 'utf8'), 'two\ntwo\n', '实际替换所有匹配');
+    liteFs.writeFileSync(file, 'outside');
+    await assert.rejects(() => agent.Write({ file_path: file, content: 'overwrite' }), /modified since read/, '外部修改后必须重读');
+    await agent.Read({ file_path: file });
+    assert.equal((await agent.Write({ file_path: file, content: 'updated' })).type, 'update', '重读后可更新');
   } finally { f_restore(); }
 });
 
-/** 场景：适配器扩展——按同一形状登记新协议（command 型 + ${CLAUDE_PLUGIN_ROOT} 占位符）后可建宿主；缺方法、重复登记与非法协议名报错。 */
-test('适配器扩展：registerAdapter 登记新协议后可建宿主，重复登记与缺方法报错', async function test_适配器扩展_registerAdapter_登记新协议后可建宿主_重复登记与缺方法报错() {
+/** 场景：ZCode 文件工具异常发出 PostToolUseFailure，异常原文不丢失；失败没有成功事件。 */
+test('ZCode 工具失败事件', async function test_ZCode_工具失败事件() {
   f_world();
   try {
-    const claude = registerAdapter('claude-code-sample', {
-      validateHandler(handler, where) {
-        if (handler.type !== 'command') throw new TypeError(`${where}：claude 仅支持 command 型`);
-      },
-      planHook(handler, vars) {
-        return { command: 'node', args: handler.command.replaceAll('${CLAUDE_PLUGIN_ROOT}', vars.CLAUDE_PLUGIN_ROOT).split(' ') };
-      },
-      matchTool: (matcher, toolName) => new RegExp(`^(?:${matcher})$`).test(toolName),
-    });
-    assert.equal(getAdapter('claude-code-sample'), claude, '应返回登记后的适配器');
-    const host = createHost({
-      protocol: 'claude-code-sample',
-      config: { hooks: { PreToolUse: [{ matcher: 'Write', hooks: [{ type: 'command', command: '${CLAUDE_PLUGIN_ROOT}/guard.mjs claude ' + TRACE }] }] } },
-      env: { CLAUDE_PLUGIN_ROOT: FIXTURE_DIR },
-      cwd: PROJECT_ROOT,
-    });
-    const result = await host.dispatchToolCall('Write', { file_path: '/x' });
-    assert.deepEqual([result.decision, result.runs[0].protocol, result.runs[0].args], ['allow', 'claude-code-sample', [path.join(FIXTURE_DIR, 'guard.mjs'), 'claude', TRACE]], '自定义协议应可建宿主并执行');
-    assert.throws(() => registerAdapter('claude-code-sample', claude), /宿主协议「claude-code-sample」已登记/, '重复登记同名协议应报错');
-    assert.throws(() => registerAdapter('half-baked', { validateHandler() {} }), /适配器缺少方法 planHook/, '适配器缺方法应报错');
-    assert.throws(() => registerAdapter('', {}), /协议名须为非空字符串/, '空协议名应报错');
-    assert.throws(() => getAdapter('trae'), /未登记宿主协议「trae」/, '未登记协议应报错');
+    const agent = f_agent('zcode', { hooks: { hooks: { PostToolUseFailure: [f_entry('zcode', 'Read', 'failed')], PostToolUse: [f_entry('zcode', 'Read', 'never')] } } });
+    await assert.rejects(() => agent.Read({ file_path: ROOT + '/missing' }), /ENOENT/, '原始文件错误抛出');
+    assert.deepEqual(f_trace().map((item) => [item.event, item.name]), [['PostToolUseFailure', 'failed']], '只发失败事件');
+    assert.match(f_trace()[0].error, /ENOENT/, '载荷带原始异常');
   } finally { f_restore(); }
 });
 
-/** 场景：工作目录——单次调用可覆盖 cwd（钩子工作目录与载荷 cwd 同步变化）；未给 cwd 时取宿主当前目录；一次性分发与建宿主等价。 */
-test('工作目录：单次调用覆盖 cwd，缺省取宿主当前目录，一次性分发等价', async function test_工作目录_单次调用覆盖_cwd_缺省取宿主当前目录_一次性分发等价() {
+/** 场景：非零命令退出仍产生 PostToolUse，保留真实退出码。 */
+test('命令失败返回与完成事件', async function test_命令失败返回与完成事件() {
   f_world();
-  liteProcess.t_unmock();
   try {
-    liteFs.mkdirSync('/mock/other', { recursive: true });
-    const options = { config: { hooks: { PreToolUse: [f_zcodeEntry('Bash', 'where')] } }, pluginRoot: FIXTURE_DIR, cwd: PROJECT_ROOT };
-    const host = createHost(options);
-    await host.dispatchToolCall('Bash', { command: 'pwd' }, { cwd: '/mock/other' });
-    await host.dispatchToolCall('Bash', { command: 'pwd' });
-    const oneShot = await dispatchToolCall('Bash', { command: 'pwd' }, options);
-    assert.equal(oneShot.decision, 'allow', '一次性分发应正常放行');
-    liteProcess.t_mock({ cwd: PROJECT_ROOT });
-    await createHost({ config: options.config, pluginRoot: FIXTURE_DIR }).dispatchToolCall('Bash', { command: 'pwd' });
-    assert.deepEqual(f_trace().map((item) => [item.payloadCwd, item.processCwd]), [['/mock/other', '/mock/other'], [PROJECT_ROOT, PROJECT_ROOT], [PROJECT_ROOT, PROJECT_ROOT], [PROJECT_ROOT, PROJECT_ROOT]], '载荷 cwd 与钩子工作目录应随单次调用或宿主当前目录变化');
-  } finally {
-    liteProcess.t_unmock();
-    f_restore();
-  }
+    const agent = f_agent('codex', { hooks: { hooks: { PostToolUse: [f_entry('codex', 'Bash', 'done')] } } });
+    const result = await agent.exec_command({ cmd: 'node -e "process.exit(7)"' });
+    assert.equal(result.exit_code, 7, '非零退出作为命令结果返回');
+    assert.equal(f_trace()[0].event, 'PostToolUse', '非零退出仍是完成事件');
+  } finally { f_restore(); }
+});
+
+/** 场景：Codex 会话返回 session_id，后续 poll 取得增量输出；另一实例不能访问会话。 */
+test('Codex 执行会话与实例隔离', async function test_Codex_执行会话与实例隔离() {
+  f_world();
+  let release;
+  try {
+    const gate = new Promise((resolve) => { release = resolve; });
+    mgr.command('node').t_onRun(async (_call, runBuiltin) => { await gate; return runBuiltin(); });
+    const agent = f_agent('codex', { hooks: { hooks: { PostToolUse: [f_entry('codex', 'Bash', 'finished')] } } });
+    const first = await agent.exec_command({ cmd: 'node -e "console.log(123)"', yield_time_ms: 1 });
+    assert.equal(typeof first.session_id, 'number', '未完成返回会话号');
+    assert.equal(first.exit_code, null, '未完成没有退出码');
+    assert.deepEqual(f_trace(), [], '未完成不提前发完成事件');
+    await assert.rejects(() => f_agent('codex').write_stdin({ session_id: first.session_id }), /未知执行会话/, '会话仅属于本实例');
+    release();
+    const done = await agent.write_stdin({ session_id: first.session_id, yield_time_ms: 1000 });
+    assert.equal(done.output, '123\n', 'poll 返回未消费的输出');
+    assert.equal(done.exit_code, 0, 'poll 返回退出码');
+    assert.equal('session_id' in done, false, '完成不再返回会话号');
+    assert.deepEqual(f_trace().map((item) => item.name), ['finished'], '完成钩子仅执行一次');
+    await assert.rejects(() => agent.write_stdin({ session_id: first.session_id }), /未知执行会话/, '完成后清理会话');
+  } finally { release?.(); mgr.command('node').t_onRun(null); f_restore(); }
+});
+
+/** 场景：两个宿主的补丁入参和返回形状不同，但都执行完整文件变化，hooks 保留各自输入。 */
+test('两种宿主 apply_patch', async function test_两种宿主_apply_patch() {
+  f_world();
+  try {
+    const codex = f_agent('codex', { hooks: { hooks: { PreToolUse: [f_entry('codex', '^Edit$', 'alias')] } } });
+    const add = '*** Begin Patch\n*** Add File: a.txt\n+old\n*** End Patch';
+    assert.match(await codex.apply_patch(add), /Success\./, 'Codex 返回工具文本');
+    assert.deepEqual(f_trace()[0].input, { command: add }, 'Codex patch hook 使用 command');
+    assert.equal(f_trace()[0].tool, 'apply_patch', '别名匹配不改变规范名');
+    const zcode = f_agent();
+    const update = await zcode.apply_patch({ patch_text: '*** Begin Patch\n*** Update File: a.txt\n*** Move to: sub/b.txt\n@@\n-old\n+new\n*** End Patch' });
+    assert.equal(update.files[0].type, 'move', 'ZCode 返回结构化文件列表');
+    assert.equal(liteFs.existsSync(ROOT + '/a.txt'), false, '移动删除原文件');
+    assert.equal(liteFs.readFileSync(ROOT + '/sub/b.txt', 'utf8'), 'new\n', '移动写入新内容');
+    await codex.apply_patch('*** Begin Patch\n*** Delete File: sub/b.txt\n*** End Patch');
+    assert.equal(liteFs.existsSync(ROOT + '/sub/b.txt'), false, '删除补丁生效');
+  } finally { f_restore(); }
+});
+
+/** 场景：坏补丁在校验阶段拒绝，不留下前面文件的部分变更。 */
+test('补丁校验失败无部分修改', async function test_补丁校验失败无部分修改() {
+  f_world();
+  try {
+    liteFs.writeFileSync(ROOT + '/existing', 'original\n');
+    const patch = '*** Begin Patch\n*** Add File: new\n+created\n*** Update File: existing\n@@\n-missing\n+bad\n*** End Patch';
+    await assert.rejects(() => f_agent('codex').apply_patch(patch), /上下文/, '上下文错误拒绝');
+    assert.equal(liteFs.existsSync(ROOT + '/new'), false, '前面的新增也不施加');
+    assert.equal(liteFs.readFileSync(ROOT + '/existing', 'utf8'), 'original\n', '原文件不改变');
+    await assert.rejects(() => f_agent('codex').apply_patch('invalid'), /标记/, '非法补丁拒绝');
+  } finally { f_restore(); }
+});
+
+/** 场景：不支持的宿主能力显式报错，不假装接受参数。 */
+test('工具参数和能力边界', async function test_工具参数和能力边界() {
+  f_world();
+  try {
+    const codex = f_agent('codex');
+    await assert.rejects(() => codex.exec_command({ cmd: 'echo x', tty: true }), /PTY/, 'PTY 明确不支持');
+    await assert.rejects(() => codex.exec_command({ cmd: 'echo x', shell: '/bin/zsh' }), /shell/, 'shell 覆盖明确不支持');
+    await assert.rejects(() => codex.exec_command({ cmd: 'echo x', max_output_tokens: 1 }), /token/, 'token 截断明确不支持');
+    await assert.rejects(() => codex.exec_command({ cmd: 'echo x', bogus: true }), /bogus/, '未知参数明确报错');
+    await assert.rejects(() => codex.exec_command({ cmd: 'echo x', yield_time_ms: -1 }), /非负数/, '收集时间校验');
+    await assert.rejects(() => f_agent().Bash({ command: 'echo x', run_in_background: true }), /后台/, '后台能力不虚构');
+    await assert.rejects(() => f_agent().Bash({ command: 'echo x', timeout: 0 }), /有限正数/, '超时参数校验');
+    await assert.rejects(() => f_agent().Write({ file_path: 'relative', content: 'x' }), /绝对路径/, '相对文件路径拒绝');
+    assert.equal(path.isAbsolute(ROOT), true, '用例根目录为绝对路径');
+  } finally { f_restore(); }
+});
+
+/** 场景：write_stdin 向持续运行的命令写入内容，轮询只返回新增输出，Ctrl-C 结束会话。 */
+test('Codex stdin 与取消', async function test_Codex_stdin_与取消() {
+  f_world();
+  try {
+    const agent = f_agent('codex');
+    const first = await agent.exec_command({ cmd: 'cat', yield_time_ms: 1 });
+    assert.equal(typeof first.session_id, 'number', 'cat 等待输入');
+    const written = await agent.write_stdin({ session_id: first.session_id, chars: '你好\n', yield_time_ms: 1 });
+    assert.equal(written.output, '你好\n', '输入到达进程并回显');
+    const polled = await agent.write_stdin({ session_id: first.session_id, yield_time_ms: 1 });
+    assert.equal(polled.output, '', '轮询不重复输出');
+    const stopped = await agent.write_stdin({ session_id: first.session_id, chars: '\u0003' });
+    assert.equal('session_id' in stopped, false, '取消后结束会话');
+  } finally { f_restore(); }
+});
+
+/** 场景：Bash 命令超时使用注入时钟，返回宿主超时字段并完成事件。 */
+test('ZCode 命令超时', async function test_ZCode_命令超时() {
+  f_world(true);
+  try {
+    const pending = f_agent().Bash({ command: 'node -e "setInterval(() => {}, 1000)"', timeout: 20 });
+    await liteTimer.t_advanceMs(0);
+    await liteTimer.t_advanceMs(20);
+    const result = await pending;
+    assert.equal(result.status, 'timed_out', '返回超时状态');
+    assert.equal(result.timedOut, true, '保留 timedOut');
+    assert.equal(result.signal, 'SIGTERM', '超时终止进程');
+  } finally { f_restore(); }
 });

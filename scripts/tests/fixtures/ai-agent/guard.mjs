@@ -15,17 +15,21 @@ if (traceFile) {
     tool: payload.tool_name,
     payloadCwd: payload.cwd,
     input: payload.tool_input,
+    response: payload.tool_response,
+    error: payload.error,
     processCwd: process.cwd(),
     pluginRoot: process.env.PLUGIN_ROOT ?? null,
     zcodeRoot: process.env.ZCODE_PLUGIN_ROOT ?? null,
     mark: process.env.HOOK_MARK ?? null,
   }) + '\n');
 }
-if (payload.tool_input?.deny === name) {
+if (payload.tool_input?.deny === name || process.env.HOOK_DENY === name) {
   process.stderr.write(`blocked by ${name}\n`);
   process.exit(2);
 }
-if (payload.tool_input?.crash === name) {
+if (payload.tool_input?.crash === name || process.env.HOOK_CRASH === name) {
   process.stderr.write(`crashed in ${name}\n`);
   process.exit(1);
 }
+
+if (process.env.HOOK_OUTPUT) process.stdout.write(process.env.HOOK_OUTPUT);

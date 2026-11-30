@@ -1,45 +1,27 @@
 // 方法隔离：f_ 表示文件私有；i_ 表示仅包内协作；t_ 表示仅测试代码可引用或调用；无前缀的接口允许所有调用方使用。
-// lite-ai-agent：模拟 AI Agent 宿主的钩子管线——读宿主钩子配置、按工具名匹配条目、启动钩子、
-// 汇总执行结果，供测试驱动「工具调用 → 宿主钩子 → 放行或拦截」的完整链路（钩子是真实脚本，
-// 守卫等被测逻辑原样执行）。无 mock 开关：自身不持有世界状态，环境边界全部经 lite-fs（读配置）
-// 与 lite-child_process（启动钩子）门面——两门面未 mock 时读真实文件、起真实子进程；mock 后读
-// 内存卷、经内存命令分派在进程内执行钩子脚本（node 命令集须显式安装；虚拟 node 只能加载真实
-// 磁盘上的脚本，钩子工作目录须在世界里存在）。
-// 宿主协议适配器（首批两种；其余宿主经 registerAdapter 按同一形状扩展）：
-// - zcode：process 型 handler（command + args 数组）。command 与 args 里的 ${ZCODE_PLUGIN_ROOT}
-//   占位符以 pluginRoot 字面替换；matcher 对工具名整词匹配（自动加 ^(?:…)$ 锚点）；超时取 timeoutMs。
-// - codex：command 型 handler（整条命令串）。命令串经 shell-quote 拆成命令与参数：双引号内与
-//   裸写的 $VAR / ${VAR} 以变量表展开（单引号内不展开），引用未提供的变量明确报错而不静默置空；
-//   管道、重定向、通配、注释、命令替换等 shell 语法不支持（明确报错）。matcher 作为正则直接匹配
-//   工具名（锚点由配置自带）；超时取 timeout（秒）。
-// 变量表：pluginRoot 同时提供 ZCODE_PLUGIN_ROOT 与 PLUGIN_ROOT，再叠加调用方给的 env；变量表
-// 同时作为钩子进程的环境增量（叠加在继承环境之上），两协议同口径。
-// 载荷与工作目录：stdin 为 JSON 的 { hook_event_name, tool_name, cwd, tool_input }（tool_input 原样
-// 透传，不做宿主间字段归一）；钩子工作目录取 createHost 的 cwd（缺省宿主当前目录），单次调用可覆盖，
-// 载荷里的 cwd 与之同值。内存世界经 options.input 暂存为 fd 0，真实世界写 stdin 管道——钩子脚本
-// 两种世界下都用 liteFs.readFileSync(0) 读到同一载荷。
-// 钩子判定（两协议同口径）：按配置顺序执行 matcher 命中的全部条目、条目内按序执行全部 handler
-//（命中条目的全部 handler 先校验形态再执行）。退出码 2 = 拦截——stderr 原文作为 reason，后续
-// 钩子不再执行；退出码 0 = 放行并继续；其他退出码、被信号终止或超时属非阻断错误——不拦截，记入
-// runs[].failed（超时另记 timedOut）供调用方断言。钩子进程无法启动（命令未登记、工作目录不存在等）
-// 属装配问题：直接抛错，不吞成放行。
-// 超时按缺省 killSignal（SIGTERM）收场即记为 timedOut；到期的时钟取决于 lite-child_process 的超时
-// 时钟（t_mock({ timers }) 可注入）。注入时钟时若在钩子脚本加载完成前就推进到期，文件形态脚本的
-// 模块加载不会被取消，脚本仍会在终止后开始执行（可能留下真实定时器使测试进程无法退出）——演示或
-// 验证超时请用 -e 内联钩子，或使用真实超时值。
-// 结果对象：{ event, tool, decision: 'allow'|'deny', reason, matched, runs, deniedBy }——matched 表示
-// 配置里是否有条目命中该工具名；runs 每项含 protocol、matcher、command、args、timeoutMs、code、
-// signal、stdout、stderr、timedOut、failed。配置里没有该事件时直接放行（matched 为 false）。
-// 未覆盖面（如实声明）：不解析钩子 stdout 的结构化决定（如 JSON 输出）；不实现工具效果——写文件、
-// 执行命令由调用方在放行后自行施加（invokeTool 的 effect 回调承接）；不归一化宿主工具名（如
-// Codex 的 functions.* 前缀由配置 matcher 负责）；只在 PreToolUse 上验证过，其他事件名按同一载荷分发。
-// 适配器登记表为模块级单例：经同一 specifier 导入（含动态 import）共享；重复登记同名协议报错，
-// 不提供注销。
-// 依赖方向（无环）：lite-fs、lite-child_process、lite-process、shell-quote；不被其他 lite-* 依赖。
+// lite-ai-agent：模拟本机 Codex App（CLI 0.171.0-alpha.13.2）与 ZCode 4.0.0 的工具交互。
+// 公开入口仅 initAdapter({ protocol, hooks?, pluginRoot?, cwd?, env? })；每次初始化返回独立实例。
+// codex 暴露 exec_command、write_stdin、apply_patch；zcode 暴露 Bash、Read、Write、Edit、apply_patch。
+// 工具自行触发 PreToolUse 和 PostToolUse；ZCode 工具异常触发 PostToolUseFailure，再抛出原异常。
+// hooks 可省略，给出时接受完整 { hooks: {事件: 条目数组} } 对象或 JSON 文件路径；初始化时快照配置。
+// 命令和文件效果全部经 lite 门面，未 mock 时会执行真实 I/O；不调用模型，不启动真实 Agent 客户端。
+// Codex 终端在 hooks 中规范名为 Bash，输入 command；apply_patch 为 command，并匹配 Edit/Write 别名。
+// ZCode 使用工具原始名称和入参。PostToolUse 包含 tool_response，不将宿主工具结果包成统一 value 对象。
+// 钩子 process/command、占位符、变量与 matcher 的规则沿用两种协议；命中 handler 顺序执行。
+// 退出码 2 或结构化 deny/block 拒绝调用（Promise 抛 HOOK_BLOCKED）；执行后拦截不能撤销已产生的效果。
+// 其他钩子退出错误继续执行；钩子无法启动直接抛错。结构化 updatedInput 仅作用于随后执行的工具输入。
+// 边界：只模拟已声明的工具子集；不模拟模型循环、权限交互、MCP、远程工具、PTY、ZCode 后台任务、
+// token 截断和完整 UI/审计上下文。未支持的参数明确报错；不提供 runCmd/remoteCall/destroyAdapter。
+// 补丁严格匹配上下文，不实现宿主的模糊匹配；文本文件工具不支持图片/PDF/编码转换。
+// 超时依赖 lite-child_process 的 timeout；SIGTERM 与超时区分沿用该门面现有能力限制。
+// 依赖方向：lite-fs、lite-child_process、lite-process、shell-quote，以及包内工具模块；无全局登记表。
 import shellQuote from 'shell-quote';
+import path from 'node:path';
 import liteFs from './lite-fs.mjs';
 import liteChildProcess from './lite-child_process.mjs';
+import liteTimer from './lite-timer.mjs';
 import { liteProcess } from './lite-process.mjs';
+import { i_createCodexTools, i_createZcodeTools } from './lib/i-ai-agent-tools.mjs';
 
 const f_DENY_EXIT_CODE = 2; // 宿主口径：钩子以 2 退出即拦截，stderr 回给调用方
 const f_KILL_SIGNAL = 'SIGTERM'; // 超时终止所用信号：以此收场记为超时
@@ -119,6 +101,7 @@ function f_assertHandlerObject(handler, where) {
 const f_zcodeAdapter = Object.freeze({
   validateHandler(handler, where) {
     f_assertHandlerObject(handler, where);
+    if (handler.async || handler.executionMode === 'background') f_fail(`${where}尚不支持后台钩子`);
     if (handler.type !== 'process') f_fail(`${where}：zcode 宿主仅支持 process 型 handler，得到 ${JSON.stringify(handler.type ?? null)}`);
     if (typeof handler.command !== 'string' || !handler.command) f_fail(`${where}的 command 须为非空字符串`);
     if (!Array.isArray(handler.args) || handler.args.some((arg) => typeof arg !== 'string')) f_fail(`${where}的 args 须为字符串数组`);
@@ -139,6 +122,7 @@ const f_zcodeAdapter = Object.freeze({
 const f_codexAdapter = Object.freeze({
   validateHandler(handler, where) {
     f_assertHandlerObject(handler, where);
+    if (handler.async || handler.executionMode === 'background') f_fail(`${where}尚不支持后台钩子`);
     if (handler.type !== 'command') f_fail(`${where}：codex 宿主仅支持 command 型 handler，得到 ${JSON.stringify(handler.type ?? null)}`);
     if (typeof handler.command !== 'string' || !handler.command.trim()) f_fail(`${where}的 command 须为非空命令串`);
   },
@@ -151,34 +135,9 @@ const f_codexAdapter = Object.freeze({
   },
 });
 
-// 适配器登记表（模块级单例）。
-const f_adapters = new Map([['zcode', f_zcodeAdapter], ['codex', f_codexAdapter]]);
-
-// 外部方法：登记宿主协议适配器，供 createHost 按名选用——适配器形状为
-// { validateHandler(handler, where), planHook(handler, vars, where) → { command, args, timeoutMs? },
-// matchTool(matcher, toolName, where) }，三个方法须齐备；同名协议重复登记报错。返回登记后的适配器。
-export function registerAdapter(name, adapter) {
-  if (typeof name !== 'string' || !name) f_fail('协议名须为非空字符串');
-  if (f_adapters.has(name)) f_fail(`宿主协议「${name}」已登记`);
-  if (adapter === null || typeof adapter !== 'object' || Array.isArray(adapter)) f_fail(`协议「${name}」的适配器须为对象`);
-  for (const member of ['validateHandler', 'planHook', 'matchTool']) {
-    if (typeof adapter[member] !== 'function') f_fail(`协议「${name}」的适配器缺少方法 ${member}`);
-  }
-  const registered = Object.freeze({ ...adapter });
-  f_adapters.set(name, registered);
-  return registered;
-}
-
-// 外部方法：取已登记的适配器；未登记的协议在报错里列出可用名单。
-export function getAdapter(name) {
-  const adapter = f_adapters.get(name);
-  if (!adapter) f_fail(`未登记宿主协议「${String(name)}」，已登记：${[...f_adapters.keys()].join('、')}`);
-  return adapter;
-}
-
-// 外部方法：读钩子配置——传对象则原样校验后返回，传字符串则按路径经 lite-fs 读取 JSON；
+// 私有方法：读钩子配置——传对象则原样校验后返回，传字符串则按路径经 lite-fs 读取 JSON；
 // 结构不合法（hooks 不是对象、条目缺 matcher 等）明确报错。handler 形态留到条目命中时校验。
-export function loadHookConfig(source) {
+function f_loadHookConfig(source) {
   let config = source;
   const where = typeof source === 'string' ? `钩子配置 ${source}` : '钩子配置对象';
   if (typeof source === 'string') {
@@ -241,26 +200,35 @@ async function f_runHook(plan, { cwd, payload, vars, protocol, matcher, where })
 }
 
 // 私有方法：一次事件的分发——匹配条目、校验并执行命中条目的 handler、汇总判定；拦截即短路。
-async function f_dispatch({ adapter, protocol, config, event, toolName, toolInput, cwd, vars }) {
+async function f_dispatch({ adapter, protocol, config, event, toolName, toolInput, cwd, vars, aliases = [], extra = {} }) {
   if (typeof event !== 'string' || !event) f_fail('事件名须为非空字符串');
   if (typeof toolName !== 'string' || !toolName) f_fail('工具名须为非空字符串');
   if (toolInput !== undefined && (toolInput === null || typeof toolInput !== 'object')) f_fail('tool_input 须为对象');
   const result = { event, tool: toolName, decision: 'allow', reason: null, matched: false, runs: [], deniedBy: null };
   const entries = config.hooks[event];
   if (entries === undefined) return result;
-  const payload = JSON.stringify({ hook_event_name: event, tool_name: toolName, cwd, tool_input: toolInput ?? {} });
+  const payload = JSON.stringify({ hook_event_name: event, tool_name: toolName, cwd, tool_input: toolInput ?? {}, ...extra });
   for (const [entryIndex, entry] of entries.entries()) {
     const entryWhere = `hooks.${event}[${entryIndex}]`;
-    if (!adapter.matchTool(entry.matcher, toolName, entryWhere)) continue;
+    if (![toolName, ...aliases].some((name) => adapter.matchTool(entry.matcher, name, entryWhere))) continue;
     result.matched = true;
     entry.hooks.forEach((handler, handlerIndex) => adapter.validateHandler(handler, `${entryWhere}.hooks[${handlerIndex}]`));
     for (const [handlerIndex, handler] of entry.hooks.entries()) {
       const where = `${entryWhere}.hooks[${handlerIndex}]`;
       const run = await f_runHook(adapter.planHook(handler, vars, where), { cwd, payload, vars, protocol, matcher: entry.matcher, where });
       result.runs.push(run);
-      if (run.code === f_DENY_EXIT_CODE) {
+      let structured;
+      if (run.code === 0 && run.stdout.trimStart().startsWith('{')) {
+        try { structured = JSON.parse(run.stdout); }
+        catch { run.failed = true; }
+      }
+      const output = structured?.hookSpecificOutput?.hookEventName === event ? structured.hookSpecificOutput : undefined;
+      if (output?.permissionDecision === 'ask') f_fail('尚不支持交互式钩子权限询问');
+      if (structured?.continue === false) f_fail('尚不支持钩子 continue: false');
+      if (event === 'PreToolUse' && output?.updatedInput !== undefined) result.updatedInput = output.updatedInput;
+      if (run.code === f_DENY_EXIT_CODE || output?.permissionDecision === 'deny' || structured?.decision === 'block') {
         result.decision = 'deny';
-        result.reason = run.stderr;
+        result.reason = run.stderr || output?.permissionDecisionReason || structured?.reason || '工具调用被钩子拒绝';
         result.deniedBy = run;
         return result;
       }
@@ -269,43 +237,76 @@ async function f_dispatch({ adapter, protocol, config, event, toolName, toolInpu
   return result;
 }
 
-// 私有方法：工具调用——先过 PreToolUse；拦截时不施加效果，放行后执行 effect 并带回其返回值。
-async function f_invokeTool(runHooks, toolName, toolInput, effect) {
-  const result = await runHooks('PreToolUse', toolName, toolInput);
-  if (result.decision === 'deny') return { blocked: true, reason: result.reason, value: undefined, result };
-  const value = typeof effect === 'function' ? await effect(toolInput ?? {}) : undefined;
-  return { blocked: false, reason: null, value, result };
+// 私有：把拒绝变为工具调用错误，保留诊断原因而不改变成功结果的形状。
+function f_block(reason) {
+  const error = new Error(reason || '工具调用被钩子拒绝');
+  error.code = 'HOOK_BLOCKED';
+  throw error;
 }
 
-// 外部方法：创建模拟宿主。protocol 选适配器（缺省 zcode）；config 为钩子配置对象或其文件路径；
-// pluginRoot 提供占位符与变量表；cwd 为钩子工作目录与载荷里的 cwd（缺省宿主当前目录）；env 追加
-// 变量（值须为字符串）。返回冻结的宿主对象：
-// - runHooks(event, toolName, toolInput, { cwd }?)：分发任意事件；
-// - dispatchToolCall(toolName, toolInput, { cwd }?)：PreToolUse 的快捷方式；
-// - invokeTool(toolName, toolInput, effect?)：放行后施加工具效果。
-export function createHost({ protocol = 'zcode', config, pluginRoot, cwd, env } = {}) {
-  const adapter = getAdapter(protocol);
-  const hookConfig = loadHookConfig(config);
+// 外部：初始化指定宿主的独立工具适配器，配置读取与事件管线均为私有实现。
+export function initAdapter({ protocol = 'zcode', hooks, pluginRoot, cwd = liteProcess.cwd(), env = {} } = {}) {
+  const adapter = protocol === 'codex' ? f_codexAdapter : protocol === 'zcode' ? f_zcodeAdapter : null;
+  if (!adapter) f_fail(`未支持宿主协议「${String(protocol)}」，可用：zcode、codex`);
+  if (typeof cwd !== 'string' || !path.isAbsolute(cwd)) f_fail('cwd 须为绝对路径');
   if (pluginRoot !== undefined && (typeof pluginRoot !== 'string' || !pluginRoot)) f_fail('pluginRoot 须为非空字符串');
-  if (env !== undefined && (env === null || typeof env !== 'object' || Array.isArray(env))) f_fail('env 须为对象');
-  if (env !== undefined && Object.values(env).some((value) => typeof value !== 'string')) f_fail('env 的值须为字符串');
-  const vars = {
-    ...(pluginRoot === undefined ? {} : { ZCODE_PLUGIN_ROOT: pluginRoot, PLUGIN_ROOT: pluginRoot }),
-    ...(env ?? {}),
+  if (!env || typeof env !== 'object' || Array.isArray(env)) f_fail('env 须为对象');
+  if (Object.values(env).some((value) => typeof value !== 'string')) f_fail('env 的值须为字符串');
+  const config = structuredClone(hooks === undefined ? { hooks: {} } : f_loadHookConfig(hooks));
+  const vars = { ...(pluginRoot === undefined ? {} : { ZCODE_PLUGIN_ROOT: pluginRoot, PLUGIN_ROOT: pluginRoot }), ...env };
+  const dispatch = (event, toolName, toolInput, options = {}) => f_dispatch({
+    adapter, protocol, config, event, toolName, toolInput, cwd: options.cwd ?? cwd, vars,
+    aliases: options.aliases ?? [], extra: options.extra ?? {},
+  });
+  const host = {
+    cwd, env: { ...liteProcess.env, ...vars },
+    async invoke(toolName, input, execute, options = {}) {
+      const snapshot = structuredClone(input);
+      const before = await dispatch('PreToolUse', toolName, snapshot, options);
+      if (before.decision === 'deny') f_block(before.reason);
+      const effective = before.updatedInput ?? snapshot;
+      let value;
+      try { value = await execute(effective); }
+      catch (error) {
+        if (protocol === 'zcode') {
+          // 失败钩子的装配错误不覆盖原始工具异常，作为 cause 保留。
+          try { await dispatch('PostToolUseFailure', toolName, effective, { ...options, extra: { error: error.message, is_interrupt: false } }); }
+          catch (hookError) { error.cause ??= hookError; }
+        }
+        throw error;
+      }
+      const after = await dispatch('PostToolUse', toolName, effective, { ...options, extra: { tool_response: value } });
+      if (after.decision === 'deny') f_block(after.reason);
+      return value;
+    },
   };
-  const runHooks = (event, toolName, toolInput, { cwd: callCwd = cwd ?? liteProcess.cwd() } = {}) =>
-    f_dispatch({ adapter, protocol, config: hookConfig, event, toolName, toolInput, cwd: callCwd, vars });
+  const dependencies = { fs: liteFs, childProcess: liteChildProcess, timers: liteTimer };
+  if (protocol === 'codex') {
+    const execution = i_createCodexTools(host, dependencies);
+    return Object.freeze({
+      protocol,
+      // 外部：执行 Codex 终端工具，保留其参数与结果契约。
+      exec_command(input) { return execution.i_execCommand(input); },
+      // 外部：向 Codex 执行会话写输入或轮询输出。
+      write_stdin(input) { return execution.i_writeStdin(input); },
+      // 外部：执行 Codex freeform 补丁工具。
+      apply_patch(patch) { return execution.i_applyPatch(patch); },
+    });
+  }
+  const execution = i_createZcodeTools(host, dependencies);
   return Object.freeze({
     protocol,
-    runHooks,
-    dispatchToolCall: (toolName, toolInput, options) => runHooks('PreToolUse', toolName, toolInput, options),
-    invokeTool: (toolName, toolInput, effect) => f_invokeTool(runHooks, toolName, toolInput, effect),
+    // 外部：执行 ZCode 前台终端工具。
+    Bash(input) { return execution.i_bash(input); },
+    // 外部：读取 ZCode 文本文件并记录已知内容。
+    Read(input) { return execution.i_read(input); },
+    // 外部：通过 ZCode 文件工具创建或覆盖内容。
+    Write(input) { return execution.i_write(input); },
+    // 外部：通过 ZCode 文件工具替换指定文本。
+    Edit(input) { return execution.i_edit(input); },
+    // 外部：执行 ZCode 对象形式的补丁工具。
+    apply_patch(input) { return execution.i_applyPatch(input); },
   });
 }
 
-// 外部方法：一次性分发 PreToolUse——等价于按 options 建宿主后调用 dispatchToolCall。
-export function dispatchToolCall(toolName, toolInput, options) {
-  return createHost(options).dispatchToolCall(toolName, toolInput);
-}
-
-export default { loadHookConfig, createHost, dispatchToolCall, registerAdapter, getAdapter };
+export default { initAdapter };
