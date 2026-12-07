@@ -436,6 +436,7 @@ test('异步读写支持 wait 闸门', async function test_异步读写支持_wa
     gate.resolve();
     await writing;
     assert.equal(await reading, '新内容', '放行后读到已写入的内容');
+    assert.equal(received, '新内容', '放行后读取回调应把新内容写入 received');
     remove();
   } finally {
     gate.resolve();
