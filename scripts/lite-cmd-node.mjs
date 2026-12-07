@@ -24,6 +24,8 @@
 // 和 --ignore-scripts；快照文件名沿用 .tgz，文件内容为带 Base64 字节的 JSON，不执行打包脚本。
 // npm publish 提交包快照到当前内存卷的模拟仓库；npm view 查询指定包的精确版本。
 // 仓库依地址隔离，不触网；权限和传输故障由命令注入驱动。
+// 项目 install/ci 支持 --no-audit、--no-fund，仅校验已准备的依赖；ci 还要求有效锁文件。
+// 不执行审计、不清理 node_modules、不下载依赖。
 // install -g 链接本地源码目录并创建 bin
 // 链接；uninstall -g 清理包和仍归本包所有的链接。仅 Unix 布局，所有写入落内存域；
 // 不联网、不安装依赖、不执行生命周期；已准备的必需依赖检查通过后，将 bin 登记为当前卷的
@@ -645,6 +647,7 @@ function f_npmOptions(argv, ctx) {
         else if (arg === '--json') out.json = true;
         else if (arg === '--dry-run') out.dryRun = true;
         else if (arg === '--ignore-scripts') out.ignoreScripts = true;
+        else if (['install', 'ci'].includes(out.command) && ['--no-audit', '--no-fund'].includes(arg)) continue;
         else if (arg === '--install-links') out.installLinks = true;
         else if (arg === '--prefix') {
             if (!argv[i + 1] || argv[i + 1].startsWith('-')) throw new Error(`${arg} 需要路径`);
@@ -962,15 +965,32 @@ function f_npmRegistryCommand(argv, ctx) {
     return (options.json ? JSON.stringify({ id: key, name, version }) : '+ ' + key) + '\n';
 }
 
+// 私有：项目安装只验证已准备的环境，不改写依赖树或锁文件。
+function f_npmProjectInstall(options, ctx) {
+    if (options.sources.length || options.installLinks) throw new Error('项目安装仅支持当前目录已准备的依赖');
+    const source = ctx.cwd();
+    const pkg = JSON.parse(liteFs.readFileSync(path.join(source, 'package.json'), 'utf8'));
+    if (options.command === 'ci') {
+        const lockPath = ['package-lock.json', 'npm-shrinkwrap.json']
+            .map(name => path.join(source, name)).find(file => liteFs.existsSync(file));
+        if (!lockPath) throw new Error('npm ci 需要 package-lock.json 或 npm-shrinkwrap.json');
+        const lock = JSON.parse(liteFs.readFileSync(lockPath, 'utf8'));
+        if (![1, 2, 3].includes(lock?.lockfileVersion)) throw new Error('npm ci 锁文件版本无效或未支持');
+    }
+    f_npmCheckPrepared({ ...pkg, dependencies: { ...pkg.devDependencies, ...pkg.dependencies } }, options, source);
+    return { status: 0, stdout: options.json ? '{"added":0,"removed":0}\n' : 'up to date\n', stderr: '' };
+}
+
 // 私有：npm 模拟命令统一处理，未匹配返回 undefined，失败转换为非零命令结果。
 function f_npmLocalResult(argv, ctx) {
     const registryCommand = argv[0] === 'publish' || argv[0] === 'view';
-    if (!registryCommand && !['pack', 'install', 'uninstall'].includes(argv[0])) return undefined;
+    if (!registryCommand && !['pack', 'install', 'ci', 'uninstall'].includes(argv[0])) return undefined;
     try {
         if (registryCommand) return { status: 0, stdout: f_npmRegistryCommand(argv, ctx), stderr: '' };
         if (argv[0] === 'pack') return { status: 0, stdout: f_npmPack(argv, ctx), stderr: '' };
         const options = f_npmOptions(argv, ctx);
-        if (!options.global) throw new Error('本轮仅支持 install -g / uninstall -g');
+        if (!options.global && options.command !== 'uninstall') return f_npmProjectInstall(options, ctx);
+        if (options.command === 'ci' || !options.global) throw new Error('仅支持项目 ci 和全局 uninstall');
         let stdout = options.command === 'install' ? f_npmInstall(options, ctx) : f_npmUninstall(options);
         if (options.json) stdout = JSON.stringify({ added: options.command === 'install' ? 1 : 0, removed: options.command === 'uninstall' ? 1 : 0 }) + '\n';
         return { status: 0, stdout, stderr: '' };

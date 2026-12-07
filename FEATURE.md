@@ -68,7 +68,7 @@
 | 原生 `fs` 同名方法 | `liteFs.readFileSync` 等。未 mock 时透传；mock 后按路径作用域分派到内存实现或真实 fs |
 | `t_mock({ exclude: [...] })` | 进入内存世界。`exclude` 须为非空数组，声明保留真实访问的目录；重复调用幂等，复用当前卷 |
 | `t_unmock()` | 移除内存实现。卷与注入规则随实例丢弃，`markPersistent` 登记的持久根子树除外 |
-| `t_inject({ op?, path?, code })` | 向内存操作注入错误（如 `EACCES`），返回移除函数。`op` 省略匹配全部操作，`path` 精确匹配；须先 `t_mock()` |
+| `t_inject({ op?, path?, code?, error?, wait? })` | 对内存卷操作注入错误或挂起异步读写，返回移除函数。须先 `t_mock()`。 |
 | `t_isPassthrough(path)` | 查询路径是否位于真实透传域。不检查文件存在性，也不改变文件访问方式 |
 | `t_stageStdin(data)` / `t_releaseStdin()` | 装配 / 复位 fd 0 暂存，供 stdin 协议类用例的同步读面 |
 | `isMocked()` | 公开的状态查询：当前是否处于内存世界 |
@@ -78,6 +78,8 @@
 
 - **黑名单制作用域**：`exclude` 声明保留真实访问的源码或静态资源目录，目录本身及其子路径透传真实磁盘，其余路径全部落内存卷——测试世界的越界写不可能穿透真实磁盘。`t_mock()` 不传或传空 `exclude` 直接报错。
 - **作用域按首个路径参数判定**：`readFileSync` 的 encoding、flags 等字符串载荷不参与判定；`rename` 等多路径操作按首个路径定作用域。例外是 `symlinkSync`（按链接创建位置）与 `copyFileSync`（见下文）。`file:` URL 对象形态的路径参数统一归一为真实路径字符串。
+- **慢读写**：用 `t_inject({ op: 'readFile', path, wait: gate.promise })` 挂起匹配的异步读取，`writeFile` 同理。回调接口和 `liteFs.promises` 使用同一个操作名。单独传 `wait` 时，放行后才执行读写。搭配 `code` 或 `error` 时，放行后直接报错。闸门拒绝时传播拒绝原因。卸载内存卷会以 `ABORT_ERR` 取消仍在等待的调用。移除规则只影响后续调用。
+- **作用范围**：`op` 省略时不限方法，`path` 按绝对路径精确匹配。仅含 `wait` 的规则对同步操作无效，搭配错误时同步操作立即报错。内存异步读写支持路径、编码和取消信号，读取使用默认 `r`、写入使用默认 `w`。排除目录的异步读写仍走原生文件系统。
 - **错误语义对齐原生**：内存卷带真实 fs 错误码（`ENOENT/EEXIST/EISDIR/ENOTDIR/ENOTEMPTY/EBADF`）。
 - **未实现的操作面明确报错**：卷内触到未实现的 fs 面会抛出说明性错误，不静默落真实磁盘。
 - **持久根**：`markPersistent` 登记的目录在 `t_unmock` 时快照、下次 `t_mock` 建卷后恢复，其余内容清零。lite-fs 不认识任何具体根，命令系统卷由 `lite-cmd-mgr` 自行登记。
@@ -802,6 +804,7 @@ console.log('node / npm 命令集示例通过');
 | 命令 | 当前行为 |
 |---|---|
 | `npm pack [本地目录] [--pack-destination 目录] [--json] [--dry-run]` | 默认打包当前目录，输出到当前目录或指定的已存在内存目录。文本输出为文件名，JSON 输出包含包名、版本、文件名和文件清单。`--dry-run` 只预览，兼容同步和异步命令入口。 |
+| `npm install --no-audit --no-fund` / `npm ci --no-audit --no-fund` | 验证当前项目已准备的生产、开发和必需 peer 依赖。两个选项均可省略，模拟不会审计或查询资助信息。`ci` 还要求可读取且版本受支持的锁文件。两者均不下载依赖、重建安装树或验证锁文件与清单的一致性。 |
 | `npm install -g [本地源码目录] --prefix /prefix` | 默认来源为 cwd；检查已准备的必需依赖，在 `/prefix/lib/node_modules/<包名>` 建立源码链接，按照 bin 对象或字符串生成并登记 `/prefix/bin/<命令名>` |
 | `npm uninstall -g <包名> --prefix /prefix` | 删除包链接和仍归该包所有的命令链接，同时注销入口；保留被用户替换的命令及源码，重复卸载成功 |
 

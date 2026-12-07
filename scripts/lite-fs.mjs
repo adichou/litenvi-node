@@ -13,7 +13,8 @@
 // ENOENT。默认（未 mock）全量转发真实
 // node:fs，生产行为不变。错误注入是内存实现上的能力：inject({ op?, path?, code }) 对卷内
 // 命中操作抛指定 code 的 fs 错误（如 EACCES 模拟写入失败），返回移除函数；op 省略匹配全部
-// 操作，path 精确匹配。多路径操作默认按首个路径参数判定作用域；symlinkSync 按第二参的
+// 操作，path 精确匹配。异步 readFile/writeFile 支持 wait 闸门，放行后执行读写或报告注入错误；
+// 同步调用不等待，卸载 mock 会取消仍在等待的调用。多路径操作默认按首个路径参数判定作用域；symlinkSync 按第二参的
 // 链接创建位置判定（第一参只是保存的目标字符串）；copyFileSync 从排除目录
 // 复制到卷内时读取真实源并写入内存目标，不向真实目标写入；卷内触
 // 到未实现的 fs 面会明确报错（不静默落真实磁盘）。t_unmock() 移除内存实现（卷与规则随实例
@@ -42,6 +43,8 @@ const f_cloneNode = (node) => {
 // 私有方法：创建内存文件系统；仅在本文件实现中使用，不导出。
 const f_createMemoryFs = () => {
     const faults = [];
+    const pending = new Set();
+    let unloadError;
     // 私有方法：仅在本文件实现中使用，不导出。
     const f_matches = (fault, op, target) => (!fault.op || fault.op === op)
         && (typeof fault.matches === 'function' ? fault.matches(target) : (!fault.path || fault.path === target));
@@ -76,17 +79,39 @@ const f_createMemoryFs = () => {
         return parent ? { parent, name } : undefined;
     };
     // 私有方法：仅在本文件实现中使用，不导出。
+    const f_throwFault = (fault, op, target) => {
+        if (fault.error) throw fault.error;
+        if (fault.code) f_fail(fault.code, op, target);
+    };
     const f_guard = (op, target) => {
         const resolved = path.resolve(String(target ?? ''));
-        // 私有方法：仅在本文件实现中使用，不导出。
-        const fault = faults.find(rule => f_matches(rule, op, resolved));
-        if (fault) {
-            if (fault.error)
-                throw fault.error;
-            f_fail(fault.code, op, resolved);
-        }
+        const fault = faults.find(rule => (rule.code || rule.error) && f_matches(rule, op, resolved));
+        if (fault) f_throwFault(fault, op, resolved);
     };
-    // 私有方法：仅在本文件实现中使用，不导出。
+
+    // 等待前捕获操作所属卷和匹配规则，卸载后取消在途操作。
+    const f_runAsync = async (op, target, run, signal) => {
+        const resolved = path.resolve(String(target));
+        const fault = faults.find(rule => f_matches(rule, op, resolved));
+        signal?.throwIfAborted();
+        if (fault?.wait) {
+            let cancel;
+            const stopped = new Promise((_resolve, reject) => { cancel = reject; });
+            const abort = () => cancel(signal.reason);
+            pending.add(cancel);
+            signal?.addEventListener('abort', abort, { once: true });
+            try {
+                await Promise.race([fault.wait, stopped]);
+            } finally {
+                pending.delete(cancel);
+                signal?.removeEventListener('abort', abort);
+            }
+            signal?.throwIfAborted();
+        }
+        if (unloadError) throw unloadError;
+        if (fault) f_throwFault(fault, op, resolved);
+        return run();
+    };
     const f_toBuffer = (data) => Buffer.isBuffer(data) ? Buffer.from(data)
         : data instanceof Uint8Array ? Buffer.from(data)
             : Buffer.from(String(data));
@@ -453,10 +478,17 @@ const f_createMemoryFs = () => {
             return stream;
         },
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
+        f_cancelPending() {
+            unloadError = Object.assign(new Error('lite-fs 内存卷已卸载'), { code: 'ABORT_ERR', name: 'AbortError' });
+            for (const cancel of pending) cancel(unloadError);
+        },
+        f_runAsync,
         inject(fault) {
             // code（按 f_fail 组标准文案）或 error（预制错误实例，调用方自定文案与字段）二选一
-            if (!fault || (typeof fault.code !== 'string' || !fault.code) && !(fault.error instanceof Error))
-                throw new Error('lite-fs 注入必须指定错误 code（如 EACCES / EIO / ENOSPC）或预制 error 实例');
+            if (fault?.wait !== undefined && typeof fault.wait?.then !== 'function')
+                throw new TypeError('lite-fs 注入的 wait 必须是 Promise');
+            if (!fault?.wait && !(typeof fault?.code === 'string' && fault.code) && !(fault?.error instanceof Error))
+                throw new Error('lite-fs 注入必须指定错误 code（如 EACCES / EIO / ENOSPC）或预制 error 实例，也可提供 wait Promise');
             faults.push(fault);
             return () => {
                 const at = faults.indexOf(fault);
@@ -619,6 +651,7 @@ const f_mock = ({ exclude } = {}) => {
 // 私有：释放内存卷，由门面的 t_unmock 属性供测试使用。
 const f_unmock = () => {
     if (f_memory) {
+        f_memory.impl.f_cancelPending();
         for (const rootPath of f_persistentRoots)
             f_persistentSnapshots.set(rootPath, f_memory.f_snapshotOf(rootPath));
     }
@@ -656,6 +689,32 @@ export function i_isMemoryPath(target) { return f_memory !== null && f_scoped(St
 // 内部：不透明的当前内存世界标识，供命令登记随卷复位失效，不允许消费方操作卷实现。
 export function i_memoryToken() { return f_memory; }
 
+// 异步门面只对卷内读写应用等待规则，排除目录继续交给原生 fs。
+const f_asyncTarget = (target) => target instanceof URL && target.protocol === 'file:' ? fileURLToPath(target) : target;
+const f_asyncInMemory = (target) => f_memory && f_scoped(f_asyncTarget(target));
+const f_asyncFile = async (op, target, ...args) => {
+    if (!f_asyncInMemory(target)) return fs.promises[op](target, ...args);
+    const { impl } = f_memory;
+    const resolved = path.resolve(f_asyncTarget(target));
+    const options = op === 'readFile' ? args[0] : args[1];
+    return impl.f_runAsync(op, resolved, () => {
+        const flag = op === 'readFile' ? 'r' : 'w';
+        if (options?.flag !== undefined && options.flag !== flag)
+            throw new Error(`lite-fs 内存实现未覆盖 ${op} 的 flag: ${options.flag}`);
+        if (op === 'readFile') return impl.readFileSync(resolved, options);
+        const encoding = typeof options === 'string' ? options : options?.encoding;
+        const data = typeof args[0] === 'string' ? Buffer.from(args[0], encoding) : args[0];
+        return impl.writeFileSync(resolved, data);
+    }, options?.signal);
+};
+const f_asyncOperations = new Set(['readFile', 'writeFile']);
+const f_promises = new Proxy(fs.promises, {
+    get(target, prop) {
+        if (f_asyncOperations.has(prop)) return (...args) => f_asyncFile(prop, ...args);
+        return Reflect.get(target, prop);
+    },
+});
+
 const facade = new Proxy({}, {
     // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
     get(_target, prop) {
@@ -678,6 +737,20 @@ const facade = new Proxy({}, {
             return undefined;
         if (!f_memory)
             return fs[prop];
+        if (prop === 'promises')
+            return f_promises;
+        if (f_asyncOperations.has(prop))
+            return (...args) => {
+                if (!f_asyncInMemory(args[0])) return fs[prop](...args);
+                const callback = args.pop();
+                if (typeof callback !== 'function') throw new TypeError('lite-fs 异步操作需要回调函数');
+                f_asyncFile(prop, ...args).then(value => {
+                    queueMicrotask(() => {
+                        if (prop === 'readFile') callback(null, value);
+                        else callback(null);
+                    });
+                }, error => queueMicrotask(() => callback(error)));
+            };
         if (prop === 'constants')
             return fs.constants;
         const memoryFn = typeof f_memory.impl[prop] === 'function' ? f_memory.impl[prop] : null;

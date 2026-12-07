@@ -1324,3 +1324,32 @@ test('npm run：同步面限制与信号转发', async function test_npm_run_同
     assert.ok(stdout.includes('term'), '信号处理输出应透传');
   } finally { done(); liteFs.unlinkSync(slowFixture); }
 });
+
+/** 场景：项目 install 和 ci 接受发布流程的选项，并验证准备好的依赖。 */
+test('npm 项目安装接受 --no-audit 与 --no-fund', function test_npm_项目安装选项() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg/node_modules/demo', { recursive: true });
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ devDependencies: { demo: '1.0.0' } }));
+    liteFs.writeFileSync('/pkg/node_modules/demo/package.json', '{"name":"demo","version":"1.0.0"}');
+    const run = command => liteChildProcess.spawnSync('npm', [command, '--no-audit', '--no-fund'], { cwd: '/pkg', encoding: 'utf8' });
+    const noLock = run('ci');
+    assert.equal(noLock.status, 1, 'npm ci 缺锁文件时应失败');
+    assert.match(noLock.stderr, /需要 package-lock.json/, '应提示缺少锁文件');
+    liteFs.writeFileSync('/pkg/package-lock.json', '{"lockfileVersion":3,"packages":{}}');
+    for (const command of ['install', 'ci']) {
+      const result = run(command);
+      assert.equal(result.status, 0, `已准备依赖时 ${command} 应成功：${result.stderr}`);
+      assert.equal(liteFs.readFileSync('/pkg/node_modules/demo/package.json', 'utf8'),
+        '{"name":"demo","version":"1.0.0"}', '模拟安装应保留已准备的依赖');
+    }
+    liteFs.unlinkSync('/pkg/node_modules/demo/package.json');
+    for (const command of ['install', 'ci']) {
+      const result = run(command);
+      assert.equal(result.status, 1, `缺开发依赖时 ${command} 应失败`);
+      assert.match(result.stderr, /依赖未准备：demo/, '应指出缺少的依赖');
+    }
+  } finally { cleanup(); }
+});

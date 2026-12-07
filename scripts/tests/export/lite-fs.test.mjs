@@ -408,3 +408,66 @@ test('包自引用 specifier 与相对导入共享同一单例', async function 
   const selfRef = await import('../../lite-fs.mjs');
   assert.equal(selfRef.default, liteFs, '同一模块经不同 specifier 应共享同一实例');
 });
+
+/** 场景：读写在闸门前保持挂起，放行后才读取或写入。 */
+test('异步读写支持 wait 闸门', async function test_异步读写支持_wait_闸门() {
+  liteFs.t_unmock();
+  const gate = Promise.withResolvers();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    liteFs.mkdirSync(ROOT, { recursive: true });
+    const file = `${ROOT}/slow.txt`;
+    liteFs.writeFileSync(file, '旧内容');
+    const remove = liteFs.t_inject({ path: file, wait: gate.promise });
+    const writing = liteFs.promises.writeFile(file, '新内容');
+    let received;
+    const reading = new Promise((resolve, reject) => {
+      liteFs.readFile(file, 'utf8', (error, value) => {
+        if (error) reject(error);
+        else {
+          received = value;
+          resolve(value);
+        }
+      });
+    });
+    await Promise.resolve();
+    assert.equal(liteFs.readFileSync(file, 'utf8'), '旧内容', '放行前写入没有发生');
+    assert.equal(received, undefined, '放行前读取没有回调');
+    gate.resolve();
+    await writing;
+    assert.equal(await reading, '新内容', '放行后读到已写入的内容');
+    remove();
+  } finally {
+    gate.resolve();
+    liteFs.t_unmock();
+  }
+});
+
+/** 场景：放行后按配置报错，取消 mock 时拒绝仍在等待的写入。 */
+test('异步注入支持放行后报错和卸载取消', async function test_异步注入支持放行后报错和卸载取消() {
+  liteFs.t_unmock();
+  const gate = Promise.withResolvers();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    liteFs.mkdirSync(ROOT, { recursive: true });
+    const file = `${ROOT}/slow.txt`;
+    const remove = liteFs.t_inject({ op: 'writeFile', wait: gate.promise, code: 'EACCES' });
+    let failed = false;
+    const writing = assert.rejects(liteFs.promises.writeFile(file, '内容'), { code: 'EACCES' }, '放行后应报告注入错误')
+      .then(() => { failed = true; });
+    await Promise.resolve();
+    assert.equal(failed, false, '放行前应继续等待');
+    gate.resolve();
+    await writing;
+    assert.equal(liteFs.existsSync(file), false, '故障写入不创建文件');
+    remove();
+
+    liteFs.t_inject({ op: 'writeFile', wait: new Promise(() => {}) });
+    const cancelled = assert.rejects(liteFs.promises.writeFile(file, '内容'), { code: 'ABORT_ERR' }, '卸载应取消挂起写入');
+    liteFs.t_unmock();
+    await cancelled;
+  } finally {
+    gate.resolve();
+    liteFs.t_unmock();
+  }
+});

@@ -175,7 +175,7 @@ test('URL 注入：绝对地址、路径、查询顺序、方法与 once 隔离'
  * 门面与库内部相对导入必须是同一实例，否则注入规则会静默分裂（exports 变动先红）。 */
 test('包自引用 specifier 与相对导入共享同一单例', async function test_包自引用_specifier_与相对导入共享同一单例() {
   // 输入：经 litenvi-node 包 specifier 动态导入本模块并与相对导入实例对比。
-  const selfRef = await import('../../lite-http.mjs');
+  const selfRef = await import('litenvi-node/lite-http.mjs');
   assert.equal(selfRef.default, liteHttp, '同一模块经不同 specifier 应共享同一实例');
 });
 
