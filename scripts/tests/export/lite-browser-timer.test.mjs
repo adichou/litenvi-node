@@ -27,12 +27,12 @@ async function f_withTimerPage(run, setupScript = '') {
   });
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    const { page } = await liteBrowser.open();
+    const { page } = await liteBrowser.t_open();
     await page.goto(`http://127.0.0.1:${server.port}`);
     await page.waitForFunction(() => !!window.timerFixture);
     return await run(page);
   } finally {
-    await liteBrowser.close(); liteServer.t_unmock(); liteHttp.t_unmock(); fs.t_unmock();
+    await liteBrowser.t_close(); liteServer.t_unmock(); liteHttp.t_unmock(); fs.t_unmock();
   }
 }
 

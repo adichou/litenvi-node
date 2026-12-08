@@ -18,8 +18,10 @@
 | `lite-cmd-node.mjs` / `lite-cmd-os.mjs` | 系统命令集 | 测试显式 `t_install()`（导入不登记） | `t_install`、`t_commands` |
 | `lite-cmd-git.mjs` | Git 命令集 | 测试显式 `t_install()` | `t_install` |
 | `lite-timer.mjs` | Node 定时器与 `Date`（遮蔽注入） | `t_mock({ now })` | `t_advanceMs` |
-| `lite-browser.mjs` | Playwright 共享单例 | 无 mock（`open` / `close`） | — |
+| `lite-browser.mjs` | Playwright 共享单例 | 无 mock（`t_open` / `t_close`；接口均为 `t_` 测试专用） | `t_clipboard` / `t_events` / `t_timer` 页面端门面驱动 |
 | `lite-browser-timer.mjs` | 页面超时信号与周期定时 gate | `t_mock()` | `t_fireSingalTimeout` / `t_tickIntervals` |
+| `lite-browser-clipboard.mjs` | 页面 `navigator.clipboard` | `t_mock({ text?, writeError?, readError?, writeWait? })` 内存剪贴板（writeWait 为写入 wait 闸门，重复 mock 为全新世界） | `t_unmock`、`t_calls` / `t_reset`、`t_pendingWrites` / `t_releaseWrites` |
+| `lite-browser-events.mjs` | 页面 `window` 事件观察（只观察无替身） | —（`t_watch` 即启用） | `t_watch` / `t_unwatch`（卸载并清账本）、`t_calls` / `t_reset` |
 | `lite-ai-agent.mjs` | AI Agent 宿主工具与钩子（Codex exec_command/write_stdin/apply_patch；ZCode Bash/Read/Write/Edit/apply_patch） | 无开关（经 lite-fs 读配置、lite-child_process 启动钩子，随两者开闭） | —（无 `t_` 接口；经 `initAdapter` 创建独立宿主实例） |
 
 ## 不可破坏的契约

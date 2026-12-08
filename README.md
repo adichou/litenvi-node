@@ -35,8 +35,10 @@ npm install litenvi-node
 | `lite-http.mjs` | `node:http` / `node:https` 客户端 | 内存传输：不外联，按注入规则应答 | [lite-http](FEATURE.md#lite-http) |
 | `lite-server.mjs` | `http.createServer` | 多服务内存 listen（virtual 域名）与回环 socket | [lite-server](FEATURE.md#lite-server) |
 | `lite-timer.mjs` | 定时器与 `Date` | 冻结时钟，只在 `t_advanceMs` 推进时派发 | [lite-timer](FEATURE.md#lite-timer) |
-| `lite-browser.mjs` | Playwright 浏览器 | 共享单例页面承载 | [lite-browser](FEATURE.md#lite-browser) |
+| `lite-browser.mjs` | Playwright 浏览器 | 共享单例页面承载，`t_clipboard` / `t_events` / `t_timer` 驱动页面端门面（接口均为 `t_` 测试专用） | [lite-browser](FEATURE.md#lite-browser) |
 | `lite-browser-timer.mjs` | 页面 `AbortSignal.timeout` / `setInterval` | 页面超时信号与周期定时的 gate | [lite-browser-timer](FEATURE.md#lite-browser-timer) |
+| `lite-browser-clipboard.mjs` | 页面 `navigator.clipboard` | 剪贴板门面：`writeText` / `readText` 供页面生产使用，`t_mock()` 后为内存剪贴板（可挂起写入、放行完成） | [lite-browser-clipboard](FEATURE.md#lite-browser-clipboard) |
+| `lite-browser-events.mjs` | 页面 `window` 事件 | 冒泡阶段事件观察：只记录类型与 defaultPrevented，不改传播 | [lite-browser-events](FEATURE.md#lite-browser-events) |
 | `lite-ai-agent.mjs` | —（AI Agent 宿主钩子） | 初始化独立 Codex / ZCode 适配器，调用各宿主工具并自动触发 hooks | [lite-ai-agent](FEATURE.md#lite-ai-agent) |
 
 包内 `i-http-transport.mjs` 是 `lite-http` 与 `lite-server` 共用的内部管线，不对外导出。
