@@ -13,6 +13,7 @@ import mgr from '../../lite-cmd-mgr.mjs';
 // echo 等 OS 命令是嵌套 spawn 用例的对照载荷，一并安装
 import { t_commands, t_install } from '../../lite-cmd-node.mjs';
 import { t_install as t_installOsCommands } from '../../lite-cmd-os.mjs';
+import { t_stageStdin, t_releaseStdin } from '../../lite-fs.mjs';
 
 const NODE_COMMAND_PATH = '/mock-cmd/usr/local/bin/node';
 const selfFile = new URL(import.meta.url).pathname;
@@ -1221,6 +1222,58 @@ test('stdin 暂存跨运行隔离：第二次运行不残留第一次输入', as
     // 预期：两次运行各自读到自己的输入，无跨运行残留
     assert.deepEqual(outputs, ['first\n', 'second\n'], '输出应按完成顺序逐条到达');
   } finally { done(); liteFs.rmSync(fixture, { force: true }); }
+});
+
+/** 场景：并发命令的 stdin 暂存按命令隔离——两条虚拟 node 并发执行各自读 fd 0，各读到自己的
+ * 输入；先结束命令的释放只删自己的记录，不影响后结束命令的暂存（旧实现全局只有一个 fd 0
+ * 槽位，先行命令结束会删掉其他在途命令的输入，晚到命令透传真实 stdin 直接挂死）。 */
+test('stdin 并发隔离：两条并发命令各读各的输入，先结束不影响后结束', async function test_stdin并发隔离_两条并发命令各读各的输入_先结束不影响后结束() {
+  const done = f_setup();
+  const fixture = f_writeFixture(`
+    setTimeout(() => { process.stdout.write(liteFs.readFileSync(0, 'utf8')); }, Number(process.argv[2]));
+  `);
+  const collect = (delay, input) => new Promise(resolve => {
+    const child = liteChildProcess.spawn('node', [fixture, String(delay)], { input });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.on('close', () => resolve({ stdout, stderr }));
+  });
+  try {
+    // 输入：两条命令同 tick 并发 spawn（先 A 后 B）；A 立即读（先结束），B 延迟 150ms 读——
+    // A 的释放发生在 B 的读之前
+    const [a, b] = await Promise.all([collect(0, 'input-A\n'), collect(150, 'input-B\n')]);
+    assert.equal(a.stdout, 'input-A\n', `预期 1：先结束的 A 读到 A 的输入：${JSON.stringify(a)}`);
+    assert.equal(b.stdout, 'input-B\n', `预期 2：A 释放后 B 仍读到 B 的输入：${JSON.stringify(b)}`);
+    // 输入：反向时序——B 立即读（先结束），A 延迟 150ms 读
+    const [lateA, earlyB] = await Promise.all([collect(150, 'late-A\n'), collect(0, 'early-B\n')]);
+    assert.equal(lateA.stdout, 'late-A\n', `预期 3：B 先结束释放后 A 仍读到 A 的输入：${JSON.stringify(lateA)}`);
+    assert.equal(earlyB.stdout, 'early-B\n', `预期 4：先结束的 B 读到 B 的输入：${JSON.stringify(earlyB)}`);
+  } finally { done(); liteFs.rmSync(fixture, { force: true }); }
+});
+
+/** 场景：t_stageStdin 测试槽位与在途命令并存——命令内读自己的输入（命令暂存优先），命令外
+ * 读测试槽位；命令结束不释放测试槽位，t_releaseStdin 才复位（t_ 协作面对外行为保持兼容）。 */
+test('stdin 测试槽位兼容：t_stageStdin 与在途命令并存互不干扰', async function test_stdin测试槽位兼容_t_stageStdin与在途命令并存互不干扰() {
+  const done = f_setup();
+  const fixture = f_writeFixture(`
+    setTimeout(() => { process.stdout.write(liteFs.readFileSync(0, 'utf8')); }, 10);
+  `);
+  t_stageStdin('host-slot');
+  try {
+    // 输入：命令带自己的 input，宿主同时持有 t_ 槽位
+    const childStdout = await new Promise(resolve => {
+      const child = liteChildProcess.spawn('node', [fixture], { input: 'cmd-input\n' });
+      let stdout = '';
+      child.stdout.on('data', chunk => { stdout += chunk; });
+      child.on('close', () => resolve(stdout));
+    });
+    assert.equal(childStdout, 'cmd-input\n', '预期 1：命令内读自己的输入（命令暂存优先于测试槽位）');
+    // 输入：命令结束后宿主（无在途命令）读 fd 0
+    assert.equal(liteFs.readFileSync(0, 'utf8'), 'host-slot', '预期 2：命令结束不释放测试槽位，宿主仍读到 t_ 装配');
+    t_releaseStdin();
+    assert.throws(() => liteFs.readFileSync(0, 'utf8'), err => err.code === 'EBADF', '预期 3：t_releaseStdin 复位后未登记读面 EBADF');
+  } finally { t_releaseStdin(); done(); liteFs.rmSync(fixture, { force: true }); }
 });
 
 /** 场景：包自引用 specifier 与相对导入共享同一单例——命令集无独立门面实例，以测试协作面

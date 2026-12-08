@@ -381,6 +381,53 @@ test('fd 0 暂存：stdin 快照同步可读、写侧 EBADF、重复暂存以最
   } finally { t_releaseStdin(); liteFs.t_unmock(); }
 });
 
+/** 场景：mock 生效期未登记的标准描述符（0/1/2）一律 EBADF——不透传真实 stdio。并发虚拟命令
+ * 的输入暂存被先行命令释放后，晚到命令的 readFileSync(0) 若透传真实 stdin 会同步阻塞永不
+ * 返回（测试进程挂死的根因）；真实 fs 读 /dev/null 形态的 stdin 只会返回空串不会报错，
+ * EBADF 只能来自内存口径，据此可观测「没有走到真实 fs」。 */
+test('标准描述符 EBADF：mock 下未登记的 fd 0/1/2 不落真实 stdio', function test_标准描述符_EBADF_mock下未登记的fd012不落真实stdio() {
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    // 输入：mock 后无任何暂存记录（真实 stdin 形态随运行环境变化，透传即读真实流）
+    assert.throws(() => liteFs.readFileSync(0, 'utf8'), err => err.code === 'EBADF', '预期 1：readFileSync(0) 未登记报 EBADF');
+    assert.throws(() => liteFs.readFileSync(0), err => err.code === 'EBADF', '预期 2：缺省编码同样 EBADF');
+    const sink = Buffer.alloc(4);
+    assert.throws(() => liteFs.readSync(0, sink, 0, 4, 0), err => err.code === 'EBADF', '预期 3：readSync(0) 同口径');
+    // 输入：写侧标准流同样拒绝（真实 writeSync(1) 会把载荷写进宿主 stdout）
+    assert.throws(() => liteFs.writeSync(1, Buffer.from('LEAK-MARKER')), err => err.code === 'EBADF', '预期 4：writeSync(1) EBADF');
+    assert.throws(() => liteFs.writeFileSync(2, 'x'), err => err.code === 'EBADF', '预期 5：writeFileSync(2) EBADF');
+    // 输入：测试槽位登记后 fd 0 恢复可读——EBADF 门禁不拦正常暂存读面
+    t_stageStdin('payload');
+    assert.equal(liteFs.readFileSync(0, 'utf8'), 'payload', '预期 6：登记后的 fd 0 照常读到暂存输入');
+  } finally { t_releaseStdin(); liteFs.t_unmock(); }
+});
+
+/** 场景：fd 透传边界——真实 fs 打开的非标准描述符（排除目录里的真实文件）mock 前后都照旧
+ * 读写，内存卷不追踪真实 fd；关闭后的真实 fd 按真实口径 EBADF；未 mock 时门面对真实文件
+ * 完全透传，标准流相关行为不变。 */
+test('fd 透传边界：非标准的未登记整数 fd 照旧走真实 fs', function test_fd_透传边界_非标准的未登记整数fd照旧走真实fs() {
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  let fd;
+  try {
+    // 输入：mock 下打开排除目录里的真实文件（透传），按返回的真实 fd 读写
+    fd = liteFs.openSync(selfFile, 'r');
+    assert.ok(Number.isInteger(fd) && fd > 2, '预期 1：排除目录打开返回真实 fd');
+    assert.match(liteFs.readFileSync(fd, 'utf8'), /fd 透传边界/, '预期 2：未登记的非标准 fd 仍透传真实 fs 可读');
+    liteFs.closeSync(fd);
+    assert.throws(() => liteFs.readFileSync(fd, 'utf8'), err => err.code === 'EBADF', '预期 3：关闭后的真实 fd 按真实口径 EBADF');
+    fd = undefined;
+    // 输入：mock 之前打开的真实 fd，mock 后仍透传
+    liteFs.t_unmock();
+    const before = liteFs.openSync(selfFile, 'r');
+    liteFs.t_mock({ exclude: [EXCLUDED] });
+    try {
+      assert.match(liteFs.readFileSync(before, 'utf8'), /fd 透传边界/, '预期 4：mock 前打开的真实 fd mock 后照旧可读');
+    } finally { liteFs.t_unmock(); liteFs.closeSync(before); }
+    // 输入：未 mock 读真实文件行为不变
+    assert.match(liteFs.readFileSync(selfFile, 'utf8'), /fd 透传边界/, '预期 5：未 mock 门面照常透传真实 fs');
+  } finally { if (fd !== undefined) liteFs.closeSync(fd); liteFs.t_unmock(); }
+});
+
 /** 场景：realpathSync 解析符号链接链（目录别名/文件链接/中间段），循环 ELOOP、缺失 ENOENT。 */
 test('realpathSync：软链解析与原生一致、循环 ELOOP、缺失 ENOENT', function test_realpathSync_软链解析与原生一致_循环_ELOOP_缺失_ENOENT() {
   liteFs.t_mock({ exclude: [EXCLUDED] });

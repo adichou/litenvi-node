@@ -4,7 +4,8 @@
 // 脚本经普通 import 在宿主内执行，不启动真实子进程，也不使用 VM 模块加载器。
 // AsyncLocalStorage 将 process、console、定时器及服务调用路由到当前虚拟命令；
 // 不包装原生 fs：自研脚本显式使用 lite-fs 访问内存卷，原生 fs 的方法与 ESM 导出保持不变。
-// spawn 输入运行期暂存为 fd 0（lite-fs 管道型记录），脚本内 liteFs.readFileSync(0) 同步可读。
+// spawn 输入运行期暂存为 fd 0（lite-fs 管道型记录，按本次运行令牌隔离——并发命令各读
+// 各的输入，结束释放只删自己的记录），脚本内 liteFs.readFileSync(0) 同步可读。
 // 入口 URL 带运行序号以重新执行入口，依赖保持原生 import 缓存与共享全局语义。
 // 文件存在性检查显式经 lite-fs；真实源码必须由调用方列入 exclude，运行数据继续留内存。
 // --test 使用独立 Worker 中的原生 node:test（isolation:none），支持显式文件、名称筛选、
@@ -46,7 +47,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
-import { i_stageStdin, i_releaseStdin, i_isMemoryPath, i_memoryToken } from './lite-fs.mjs';
+import { i_stageStdin, i_releaseStdin, i_bindStdinScope, i_isMemoryPath, i_memoryToken } from './lite-fs.mjs';
 import liteServer from './lite-server.mjs';
 import liteChildProcess from './lite-child_process.mjs';
 import mgr from './lite-cmd-mgr.mjs';
@@ -65,6 +66,12 @@ const f_currentRuntime = () => { const runtime = f_execution.getStore(); return 
 const f_hostProcess = process;
 const f_active = new Set();
 let f_restoreBoundaries, f_sequence = 0;
+// fd 0 暂存的作用域解析（包内协作）：lite-fs 在 fd 0 读面经此取得当前在途虚拟命令的运行
+// 令牌（运行结束即 undefined），stdin 暂存按命令隔离的查询侧由本模块持有——执行上下文在
+// lite-cmd-node，依赖倒置让 lite-fs 保持仅依赖 node:fs/node:path，不引 async_hooks。
+// 同一 AsyncLocalStorage 实例的上下文会传播进动态 import 的模块体，脚本内同步读 fd 0
+// 可正确归属到所在命令。
+i_bindStdinScope(f_currentRuntime);
 
 // 替换只在有脚本运行时保留；宿主调用以及其他异步上下文始终走原来的实现。
 // 私有方法：仅在本文件实现中使用，不导出。
@@ -296,8 +303,9 @@ function f_runNode(plan, ctx, child) {
     const runtime = { finished: false };
     // spawn 输入暂存为 fd 0：脚本内 liteFs.readFileSync(0) 同步读到 options.input 快照
     //（异步 spawn 经 ctx.options.input、同步命令经 ctx.input；流式 stdin 语义仍由
-    // child.stdin 承担，暂存不消费流）。
-    i_stageStdin(ctx.input ?? ctx.options?.input);
+    // child.stdin 承担，暂存不消费流）。暂存以本次运行令牌（runtime）隔离：并发命令各读
+    // 各的输入，结束释放只删自己的记录，不依赖「虚拟命令串行执行」的旧假定。
+    i_stageStdin(ctx.input ?? ctx.options?.input, runtime);
     let mainDone = false, importing = false, check;
     const stdout = child.stdout, stderr = child.stderr;
     const console = new Console({ stdout, stderr, colorMode: false });
@@ -331,7 +339,7 @@ function f_runNode(plan, ctx, child) {
     // 私有方法：仅在本文件实现中使用，不导出。
     const f_dispose = () => {
         runtime.finished = true;
-        i_releaseStdin(); // 释放 fd 0 暂存，防跨运行残留串读
+        i_releaseStdin(runtime); // 只释放自己的 fd 0 暂存，防跨运行残留串读（并发命令互不影响）
         f_hostTimers.clearImmediate(check);
         for (const handle of pending) { f_hostTimers.clearTimeout(handle); f_hostTimers.clearImmediate(handle); }
         pending.clear();

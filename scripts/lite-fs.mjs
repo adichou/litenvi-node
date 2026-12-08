@@ -24,8 +24,15 @@
 // 共享同一实例。utimesSync 更新卷内文件 mtimeMs（目录无时间面记为 no-op；时间参数接受
 // Date/毫秒数/日期字符串）。fd 0 支持管道型暂存记录（i_stageStdin，包内协作；测试经
 // t_stageStdin / t_releaseStdin 测试协作面装配与复位）：虚拟命令
-// 运行期 readFileSync(0)/readSync(0) 同步返回 spawnSync 输入快照，写侧 EBADF——stdin 协议类
-// 黑盒的同步读面。
+// 运行期 readFileSync(0)/readSync(0) 同步返回 spawn 输入快照，写侧 EBADF——stdin 协议类
+// 黑盒的同步读面。暂存按虚拟命令隔离：生产侧以命令运行令牌为键（lite-cmd-node 经
+// i_bindStdinScope 登记在途命令解析器——lite-fs 自身不依赖 async_hooks，保持
+// node:fs/node:path 依赖白名单），并发命令各读各的输入，一条命令结束只释放自己的记录；
+// 测试协作面不带令牌，仍写全局 0 号槽位，行为与旧版一致。mock 生效期未登记的标准描述符
+//（0/1/2）一律按 EBADF 拒绝（同步面与 promises/callback 异步 readFile/writeFile 同口径），
+// 不透传真实 stdio——透传会让丢暂存的读面阻塞在真实 stdin 上永不返回（挂死根因）；其余
+// 未登记的整数 fd（mock 前经真实 fs 打开、mock 后仍在使用的描述符等）保持透传，内存卷
+// 不追踪它们。
 // 包内 i_memoryToken 提供不透明卷身份，供安装入口在 unmock/mock 后失效；业务不操作此标识。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -212,10 +219,10 @@ const f_createMemoryFs = () => {
         },
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
         readFileSync(target, encoding) {
-            // 整型 fd：管道型暂存记录（i_stageStdin 登记的 fd 0）同步返回输入快照；
+            // 整型 fd：fd 0 取当前生效记录（在途命令暂存优先于测试槽位），其余查卷内登记；
             // 未登记或文件型记录缺 data 走 EBADF（与真实 stdio fd 未安装时的 Node 语义一致）。
             if (Number.isInteger(target)) {
-                const rec = fds.get(target);
+                const rec = target === 0 ? f_stdinRecord() : fds.get(target);
                 if (!rec || rec.data === undefined)
                     f_fail('EBADF', 'read', String(target));
                 const format = typeof encoding === 'object' ? encoding?.encoding : encoding;
@@ -432,7 +439,7 @@ const f_createMemoryFs = () => {
         // lite fd 不维护游标，position 缺省按 0 起；增量日志按字节偏移读即此口径）。
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
         readSync(fd, buffer, offset = 0, length = buffer.length - offset, position = null) {
-            const state = fds.get(fd);
+            const state = fd === 0 ? f_stdinRecord() : fds.get(fd);
             if (!state)
                 f_fail('EBADF', 'read', String(fd));
             const data = state.data !== undefined ? state.data : impl.readFileSync(state.file);
@@ -441,14 +448,31 @@ const f_createMemoryFs = () => {
             taken.copy(buffer, offset);
             return taken.length;
         },
+        // fd 登记查询：fd 0 看「在途命令暂存或测试槽位任一存在」，其余 fd 查卷内登记——
+        // 门面据此把整条操作落内存实现（未登记走透传或标准描述符 EBADF 门禁）。
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
-        f_fdInUse(fd) { return fds.has(fd); },
+        f_fdInUse(fd) {
+            if (fd === 0) {
+                const scope = f_stdinScope?.();
+                if (scope !== undefined && stagedStdins.has(scope)) return true;
+                return fds.has(0);
+            }
+            return fds.has(fd);
+        },
         // fd 0 管道型暂存（i_stageStdin 分派）：读侧经 readFileSync/readSync 整型分支消费，
-        // 写侧 EBADF（只读管道语义）。同一时刻只保留一份——虚拟命令串行执行下最后暂存生效。
+        // 写侧 EBADF（只读管道语义）。带运行令牌（scope）登记进按命令隔离的暂存表——并发
+        // 虚拟命令各存各的输入；不带令牌（测试协作面）写 fds 的 0 号槽位，最后暂存生效。
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
-        f_stageStdin(data) { fds.set(0, { data, flags: 'r' }); },
+        f_stageStdin(data, scope) {
+            if (scope === undefined) fds.set(0, { data, flags: 'r' });
+            else stagedStdins.set(scope, { data, flags: 'r' });
+        },
+        // 释放 fd 0 暂存：带令牌只释放自己的记录（并发命令互不影响），不带令牌清测试槽位。
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
-        f_releaseStdin() { fds.delete(0); },
+        f_releaseStdin(scope) {
+            if (scope === undefined) fds.delete(0);
+            else stagedStdins.delete(scope);
+        },
         // 最小读流（零依赖）：on/pipe 消费面，整体缓冲一跳推 data、再推 end——不背压不切片；
         // 不引 node:events，保持 lite-fs 仅依赖 node:fs/node:path（可进模块白名单受控环境）。
         // 私有实现：由本文件的公共门面或执行层分派，不单独导出。
@@ -562,6 +586,22 @@ const f_createMemoryFs = () => {
     };
     let fdSeq = 100;
     const fds = new Map();
+    // fd 0 的按命令暂存表（并发隔离）：键为虚拟命令运行令牌（lite-cmd-node 的运行对象，
+    // 不透明），登记与释放由 lite-cmd-node 经 i_stageStdin(data, scope) / i_releaseStdin(scope)
+    // 完成——旧实现全局只有一个 0 号槽位、依赖「虚拟命令串行执行」假定，并发时先行命令的
+    // 释放会让晚到命令读不到自己的输入（进而透传真实 stdin 挂死）。测试协作面
+    // t_stageStdin / t_releaseStdin 不带令牌，仍走 fds 的 0 号槽位。
+    const stagedStdins = new Map();
+    // fd 0 当前生效记录：在途命令自己的暂存优先（命令内读自己的输入），无在途命令或其
+    // 暂存缺失时回落测试槽位；都没有即未登记（EBADF）。
+    const f_stdinRecord = () => {
+        const scope = f_stdinScope?.();
+        if (scope !== undefined) {
+            const staged = stagedStdins.get(scope);
+            if (staged) return staged;
+        }
+        return fds.get(0);
+    };
     return {
         impl,
         // 从排除目录读取源码，产物仍写入内存卷；故障规则沿用 copyFileSync 的源路径口径。
@@ -612,17 +652,28 @@ const f_markPersistent = (root) => {
     f_persistentRoots.add(path.resolve(String(root)));
 };
 
-// 包内协作：把 spawn 输入暂存为 fd 0（管道型记录），供虚拟命令内 fs.readFileSync(0) 同步读取；
-// 仅 mock 生效期有意义，未 mock 时为 no-op。供 lite-cmd-node 等包内模块调用。
-export function i_stageStdin(data) {
-    if (!f_memory) return;
-    f_memory.impl.f_stageStdin(Buffer.from(data ?? Buffer.alloc(0)));
+// fd 0 在途作用域解析器：由 lite-cmd-node 导入时经 i_bindStdinScope 登记（包内协作，
+// 依赖倒置——解析器内部用虚拟命令执行上下文找出当前在途命令的运行令牌，lite-fs 保持
+// 仅依赖 node:fs/node:path 以进模块白名单受控环境，不引 node:async_hooks）。解析器在
+// fd 0 读面被调用，无在途命令时返回 undefined。
+let f_stdinScope = null;
+export function i_bindStdinScope(resolve) {
+    f_stdinScope = typeof resolve === 'function' ? resolve : null;
 }
 
-// 包内协作：释放 fd 0 暂存（虚拟命令结束时调用，防跨运行残留）；未 mock 时为 no-op。
-export function i_releaseStdin() {
+// 包内协作：把 spawn 输入暂存为 fd 0（管道型记录），供虚拟命令内 fs.readFileSync(0) 同步
+// 读取；scope 为命令运行令牌（按命令隔离，见 impl.f_stageStdin），省略时写全局测试槽位。
+// 仅 mock 生效期有意义，未 mock 时为 no-op。供 lite-cmd-node 等包内模块调用。
+export function i_stageStdin(data, scope) {
     if (!f_memory) return;
-    f_memory.impl.f_releaseStdin();
+    f_memory.impl.f_stageStdin(Buffer.from(data ?? Buffer.alloc(0)), scope);
+}
+
+// 包内协作：释放 fd 0 暂存（虚拟命令结束时带自己的运行令牌调用，只释放自己的记录，
+// 防跨运行残留且不影响其他在途命令）；省略 scope 清全局测试槽位；未 mock 时为 no-op。
+export function i_releaseStdin(scope) {
+    if (!f_memory) return;
+    f_memory.impl.f_releaseStdin(scope);
 }
 
 // 测试专用：fd 0 暂存与释放的测试协作面——测试直接装配虚拟命令输入、收尾复位用；生产代码
@@ -692,8 +743,36 @@ export function i_memoryToken() { return f_memory; }
 // 异步门面只对卷内读写应用等待规则，排除目录继续交给原生 fs。
 const f_asyncTarget = (target) => target instanceof URL && target.protocol === 'file:' ? fileURLToPath(target) : target;
 const f_asyncInMemory = (target) => f_memory && f_scoped(f_asyncTarget(target));
+// 私有：内存卷生效期，未登记的标准描述符（0/1/2）的 EBADF——文案与字段和内存实现 f_fail
+// 同口径（stdin 协议类黑盒是只读管道，标准流在 mock 世界没有对应物，一律不得透传真实
+// stdio：丢暂存的 readFileSync(0) 透传真实 stdin 会同步阻塞永不返回，测试进程挂死）。
+const f_ebadfStdio = (fd, syscall) => {
+    const error = new Error(`EBADF: ${syscall} 失败（lite-fs 内存卷）：${fd}`);
+    error.code = 'EBADF';
+    error.syscall = syscall;
+    error.path = String(fd);
+    throw error;
+};
+// 私有：fd 面的 syscall 标签（与内存实现既有口径一致）；未列出的按去掉 Sync 后缀取。
+const f_fdSyscallLabels = new Map([
+    ['readFileSync', 'read'], ['readSync', 'read'],
+    ['writeFileSync', 'write'], ['writeSync', 'write'], ['appendFileSync', 'write'],
+    ['closeSync', 'close'], ['fstatSync', 'fstat'], ['ftruncateSync', 'ftruncate'],
+    ['fsyncSync', 'fsync'], ['fdatasyncSync', 'fdatasync'], ['fchmodSync', 'fchmod'],
+    ['fchownSync', 'fchown'], ['futimesSync', 'futimes'], ['readvSync', 'readv'], ['writevSync', 'writev'],
+]);
+// 私有：mock 生效期整型首参是否为「未登记的标准描述符」。0/1/2 是进程级标准流，mock 世界
+// 没有对应物；其余未登记的整数 fd（mock 前经真实 fs 打开、mock 后仍在使用的描述符等）
+// 内存卷不追踪，保持透传——真实打开的文件读写照旧。
+const f_isUnregisteredStdio = (fd) => f_memory !== null
+    && Number.isInteger(fd) && (fd === 0 || fd === 1 || fd === 2)
+    && !f_memory.impl.f_fdInUse(fd);
 const f_asyncFile = async (op, target, ...args) => {
-    if (!f_asyncInMemory(target)) return fs.promises[op](target, ...args);
+    if (!f_asyncInMemory(target)) {
+        // 未登记标准描述符不落真实 fs（异步 readFile(0) 透传会让事件循环等真实 stdin 到 EOF）
+        if (f_isUnregisteredStdio(target)) f_ebadfStdio(target, op === 'readFile' ? 'read' : 'write');
+        return fs.promises[op](target, ...args);
+    }
     const { impl } = f_memory;
     const resolved = path.resolve(f_asyncTarget(target));
     const options = op === 'readFile' ? args[0] : args[1];
@@ -741,7 +820,11 @@ const facade = new Proxy({}, {
             return f_promises;
         if (f_asyncOperations.has(prop))
             return (...args) => {
-                if (!f_asyncInMemory(args[0])) return fs[prop](...args);
+                if (!f_asyncInMemory(args[0])) {
+                    // 与 promises 面同口径：mock 生效期未登记标准描述符不落真实 fs
+                    if (f_isUnregisteredStdio(args[0])) f_ebadfStdio(args[0], prop === 'readFile' ? 'read' : 'write');
+                    return fs[prop](...args);
+                }
                 const callback = args.pop();
                 if (typeof callback !== 'function') throw new TypeError('lite-fs 异步操作需要回调函数');
                 f_asyncFile(prop, ...args).then(value => {
@@ -770,13 +853,18 @@ const facade = new Proxy({}, {
             }
             // fd 首参操作（writeFileSync/closeSync 等以整型 fd 开头）：fd 在内存卷登记则整条
             // 操作落内存实现——否则数据载荷（字符串）会被误判为根外路径，透传真实 fs 拿
-            // 虚拟 fd 写出 EBADF；未登记的 fd（真实 stdio 等）按原样走真实 fs
+            // 虚拟 fd 写出 EBADF。未登记时按描述符分流：标准流 0/1/2 是进程级标准流，mock
+            // 世界没有对应物，一律 EBADF 拒绝（不透传真实 stdio——并发虚拟命令丢暂存的
+            // readFileSync(0) 若透传真实 stdin 会同步阻塞永不返回，挂死根因）；其余未登记
+            // 的整数 fd（mock 前经真实 fs 打开、mock 后仍在使用的描述符）内存卷不追踪，
+            // 按原样走真实 fs，真实打开的文件读写照旧
             if (Number.isInteger(args[0])) {
                 if (f_memory?.impl.f_fdInUse(args[0])) {
                     if (!memoryFn)
                         throw new Error(`lite-fs 内存实现未覆盖 fd 操作 fs.${String(prop)}——补充实现`);
                     return memoryFn(...args);
                 }
+                if (f_isUnregisteredStdio(args[0])) f_ebadfStdio(args[0], f_fdSyscallLabels.get(prop) ?? String(prop).replace(/Sync$/, ''));
                 return realFn ? realFn(...args) : fs[prop](...args);
             }
             // 作用域判定按首个路径参数：readFileSync 的 encoding、flags 等字符串载荷不是路径，

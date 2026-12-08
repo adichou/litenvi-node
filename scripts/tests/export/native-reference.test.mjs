@@ -3086,3 +3086,46 @@ test('幂等与恢复：重复 mock 保留规则、unmock 回真实实现', asyn
 
   } finally { liteHttp.t_unmock(); }
 });
+
+/** 场景：fd 0 读面边界对照真实子进程——未 mock 门面读真实 stdin（管道喂入后关闭）照常返回
+ * 管道数据；mock 生效期未登记的 fd 0 读面在子进程内直接 EBADF，不阻塞在真实 stdin（并发
+ * 虚拟命令丢暂存后透传真实 stdin 是测试进程挂死的根因）。子进程 stdin 由本用例全程受控
+ *（喂入后立即 end），两类探针都不会挂起。 */
+test('真实子进程对照：未 mock 读真实 stdin，mock 未登记 fd 0 报 EBADF', async function test_真实子进程对照_未mock读真实stdin_mock未登记fd0报EBADF() {
+  const liteFsEntry = pathToFileURL(fileURLToPath(new URL('../../lite-fs.mjs', import.meta.url))).href;
+  const temporary = realFs.mkdtempSync(path.join(os.tmpdir(), 'litenvi-fd0-probe-'));
+  const probe = path.join(temporary, 'fd0-probe.mjs');
+  try {
+    // 输入：探针脚本按模式读 fd 0——real 直读（未 mock），mock 在内存卷生效期读未登记 fd 0
+    realFs.writeFileSync(probe, `
+import liteFs from '${liteFsEntry}';
+const mode = process.argv[2];
+if (mode === 'real') {
+  process.stdout.write(liteFs.readFileSync(0, 'utf8'));
+} else {
+  liteFs.t_mock({ exclude: [import.meta.dirname] });
+  try {
+    liteFs.readFileSync(0, 'utf8');
+    process.stdout.write('NO-ERROR');
+  } catch (error) {
+    process.stdout.write('code:' + error.code);
+  }
+}
+`);
+    const f_probe = mode => new Promise((resolve, reject) => {
+      const child = nativeSpawn(process.execPath, [probe, mode], { stdio: ['pipe', 'pipe', 'pipe'], ...i_nativeReferenceEnv() });
+      let stdout = '', stderr = '';
+      child.stdout.on('data', chunk => { stdout += chunk; });
+      child.stderr.on('data', chunk => { stderr += chunk; });
+      child.stdin.end('stdin-payload\n'); // 喂入后立即关闭写侧：未 mock 读面即刻拿到 EOF 前数据
+      child.on('error', reject);
+      child.on('close', code => resolve({ code, stdout, stderr }));
+    });
+    // 预期 1：未 mock 门面透传真实 stdin——读到管道喂入的数据
+    const real = await f_probe('real');
+    assert.equal(real.stdout, 'stdin-payload\n', `未 mock 应读到真实 stdin 数据：${JSON.stringify(real)}`);
+    // 预期 2：mock 生效期未登记 fd 0 直接 EBADF——不透传真实 stdin（错误码可观测）
+    const mocked = await f_probe('mock');
+    assert.equal(mocked.stdout, 'code:EBADF', `mock 未登记 fd 0 应报 EBADF：${JSON.stringify(mocked)}`);
+  } finally { realFs.rmSync(temporary, { recursive: true, force: true }); }
+});
