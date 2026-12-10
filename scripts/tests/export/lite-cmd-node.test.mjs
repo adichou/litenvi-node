@@ -965,7 +965,7 @@ test('长驻任务：定时器保持存活，kill 后停止输出并关闭', asy
 });
 
 /** 场景：共享服务门面——入口使用调用方的 liteServer 环境，关闭监听后正常退出。 */
-test('共享服务门面：内存服务关闭后 Node 正常退出', async function test_共享服务门面_内存服务关闭后_Node_正常退出() {
+test('共享服务门面：内存服务关闭后 Node 正常退出', { timeout: 2000 }, async function test_共享服务门面_内存服务关闭后_Node_正常退出(t) {
   const done = f_setup();
   liteServer.t_mock();
   const serverUrl = new URL('../../lite-server.mjs', import.meta.url).href;
@@ -983,14 +983,15 @@ test('共享服务门面：内存服务关闭后 Node 正常退出', async funct
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     const closed = liteChildProcess.waitForClose(child);
-    const deadline = setTimeout(() => child.kill('SIGKILL'), 2000);
+    const stopChild = () => child.kill('SIGKILL');
+    t.signal.addEventListener('abort', stopChild, { once: true });
     try {
       // 预期 1：入口与服务均结束后正常退出
       assert.deepEqual(await closed, { code: 0, signal: null }, '关闭共享服务后应正常退出');
       // 预期 2：监听与关闭的回调均实际执行
       assert.equal(output, 'listening\nclosed\n', '服务回调的输出应进入子进程管道');
     } finally {
-      clearTimeout(deadline);
+      t.signal.removeEventListener('abort', stopChild);
     }
   } finally {
     done();

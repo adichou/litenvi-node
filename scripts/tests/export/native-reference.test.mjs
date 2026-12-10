@@ -1059,7 +1059,7 @@ test('真实 Node 对照：版本、脚本输出、argv/env、模块加载与退
       child.stdout.on('data', chunk => { stdout += chunk; });
       child.stderr.on('data', chunk => { stderr += chunk; });
       const closed = liteChildProcess.waitForClose(child);
-      const deadline = setTimeout(() => child.kill('SIGKILL'), 2000);
+      const deadline = liteSetTimeout(() => child.kill('SIGKILL'), 2000);
       try {
         const result = await closed;
         // 预期 1：所测有限命令应自行退出，不能靠测试超时终止
@@ -1067,7 +1067,7 @@ test('真实 Node 对照：版本、脚本输出、argv/env、模块加载与退
         responses.push({ code: result.code, signal: result.signal, stdout: normalize(stdout),
           stderr: normalize(errorOnly ? stderr.match(/(?:SyntaxError|TypeError|Error):[^\n]*/)?.[0] || stderr : stderr) });
       } finally {
-        clearTimeout(deadline);
+        liteClearTimeout(deadline);
       }
     };
     const node = memory ? 'node' : process.execPath;
@@ -1476,7 +1476,7 @@ test('真实 OS 对照：kill 探测、信号终止、失效 PID 与 exit 退出
     const target = liteChildProcess.spawn(memory ? 'node' : process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { env });
     const targetClosed = liteChildProcess.waitForClose(target);
     await new Promise(resolve => target.once('spawn', resolve));
-    const deadline = setTimeout(() => target.kill('SIGKILL'), 2000);
+    const deadline = liteSetTimeout(() => target.kill('SIGKILL'), 2000);
     const run = async (command, args) => {
       const executable = !memory && command === 'exit' ? '/bin/sh' : command;
       // exit 是 shell 内建，原生侧由 shell 解释，内存侧由命令条目执行。
@@ -1510,7 +1510,7 @@ test('真实 OS 对照：kill 探测、信号终止、失效 PID 与 exit 退出
       for (const code of ['0', '3', '255', '256', '-1']) await run('exit', [code]);
       return responses;
     } finally {
-      clearTimeout(deadline);
+      liteClearTimeout(deadline);
       if (target.exitCode === null && target.signalCode === null) target.kill('SIGKILL');
       await targetClosed;
     }
