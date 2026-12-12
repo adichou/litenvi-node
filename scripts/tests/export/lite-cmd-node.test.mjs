@@ -13,6 +13,7 @@ import mgr from '../../lite-cmd-mgr.mjs';
 // echo 等 OS 命令是嵌套 spawn 用例的对照载荷，一并安装
 import { t_commands, t_install } from '../../lite-cmd-node.mjs';
 import { t_install as t_installOsCommands } from '../../lite-cmd-os.mjs';
+import { t_stageStdin, t_releaseStdin } from '../../lite-fs.mjs';
 
 const NODE_COMMAND_PATH = '/mock-cmd/usr/local/bin/node';
 const selfFile = new URL(import.meta.url).pathname;
@@ -303,31 +304,162 @@ test('npm 全局安装拒绝档案和复制模式并说明原因', function test
   } finally { cleanup(); }
 });
 
-/** 场景：npm pack 同步和异步调用均明确报错，任何选项都不能生成打包产物。 */
-test('npm pack 明确拒绝且无文件副作用', async function test_npm_pack_明确拒绝且无文件副作用() {
+/** 场景：npm pack 按清单归集文件，快照保留打包时的原始字节。 */
+test('npm pack 返回文件清单并保存包快照', function test_npm_pack_返回文件清单并保存包快照() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    for (const dir of ['/pkg/bin', '/pkg/lib', '/pkg/node_modules/dep', '/out']) {
+      liteFs.mkdirSync(dir, { recursive: true });
+    }
+    const manifest = JSON.stringify({ name: '@demo/atb', version: '1.2.3', files: ['lib/*.mjs', 'lib/image.png', 'node_modules'], bin: { atb: 'bin/atb' } });
+    liteFs.writeFileSync('/pkg/package.json', manifest);
+    liteFs.writeFileSync('/pkg/.npmignore', 'lib/main.mjs');
+    liteFs.writeFileSync('/pkg/lib/.npmignore', 'secret.mjs');
+    liteFs.writeFileSync('/pkg/lib/main.mjs', 'export default 1;');
+    liteFs.writeFileSync('/pkg/lib/secret.mjs', '忽略文件');
+    liteFs.writeFileSync('/pkg/lib/other.txt', '不匹配收录模式');
+    liteFs.writeFileSync('/pkg/lib/image.png', Buffer.from([0, 255, 128]));
+    liteFs.writeFileSync('/pkg/node_modules/dep/index.js', '依赖不进包');
+    liteFs.writeFileSync('/pkg/bin/atb', '#!/usr/bin/env node');
+    liteFs.writeFileSync('/pkg/README.md', '用户文档');
+    liteFs.writeFileSync('/pkg/development.md', '开发文件');
+    liteFs.symlinkSync('/pkg/lib/main.mjs', '/pkg/lib/link.mjs');
+    const result = liteChildProcess.spawnSync('npm', ['pack', '--pack-destination', '/out', '--json'], { cwd: '/pkg', encoding: 'utf8' });
+    assert.equal(result.status, 0, '模拟打包应成功，诊断：' + result.stderr);
+    const [report] = JSON.parse(result.stdout);
+    assert.equal(report.filename, 'demo-atb-1.2.3.tgz', '作用域包名应转换为归档文件名');
+    assert.deepEqual(report.files.map(file => file.path), ['README.md', 'bin/atb', 'lib/image.png', 'lib/main.mjs', 'package.json'], '应按收录、忽略和自动收录规则列出文件');
+    liteFs.writeFileSync('/pkg/package.json', '{}');
+    const snapshot = JSON.parse(liteFs.readFileSync('/out/' + report.filename, 'utf8'));
+    assert.equal(snapshot.format, 'lite-npm-pack-v1', '包快照应可识别');
+    assert.equal(Buffer.from(snapshot.files['package.json'], 'base64').toString('utf8'), manifest, '快照应保留打包时的清单内容');
+    assert.deepEqual(Buffer.from(snapshot.files['lib/image.png'], 'base64'), Buffer.from([0, 255, 128]), '图片等二进制内容应逐字节保留');
+  } finally { cleanup(); }
+});
+
+/** 场景：异步预览遵守忽略规则，失败输入不会留下输出。 */
+test('npm pack 异步预览与无副作用失败', async function test_npm_pack_异步预览与无副作用失败() {
   liteChildProcess.t_unmock();
   liteFs.t_unmock();
   const cleanup = f_setup();
   try {
     liteFs.mkdirSync('/pkg');
-    liteFs.writeFileSync('/pkg/package.json', '无效内容，不应尝试解析');
-    for (const args of [['pack'], ['pack', '--dry-run', '--json'], ['pack', '/missing', '--pack-destination', '/output']]) {
-      const result = liteChildProcess.spawnSync('npm', args, { cwd: '/pkg', encoding: 'utf8' });
-      assert.equal(result.status, 1, `打包应非零退出：${args.join(' ')}`);
-      assert.equal(result.stdout, '', '拒绝打包不应输出成功结果');
-      assert.match(result.stderr, /不支持 npm pack/, '错误应明确指出不支持打包命令');
-      assert.match(result.stderr, /仅支持本地目录安装与卸载/, '错误应说明支持的范围');
-      assert.deepEqual(liteFs.readdirSync('/pkg'), ['package.json'], '拒绝打包不得生成安装包或修改源码');
-      assert.equal(liteFs.existsSync('/output'), false, '拒绝打包不得创建输出目录');
-    }
-    const child = liteChildProcess.spawn('npm', ['pack'], { cwd: '/pkg' });
-    let stderr = '';
-    child.stderr.on('data', chunk => { stderr += chunk; });
+    liteFs.mkdirSync('/out');
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ name: 'demo', version: '1.0.0' }));
+    liteFs.writeFileSync('/pkg/.gitignore', '*.txt');
+    liteFs.writeFileSync('/pkg/a.txt', '忽略内容');
+    liteFs.writeFileSync('/pkg/main.js', 'export default 1;');
+    const child = liteChildProcess.spawn('npm', ['pack', '/pkg', '--dry-run', '--pack-destination=/out', '--json'], { cwd: '/out' });
+    let stdout = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
     const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
-    assert.equal(code, 1, '异步打包也应非零退出');
-    assert.match(stderr, /不支持 npm pack/, '异步打包应给出相同的能力提示');
+    assert.equal(code, 0, '异步预览应成功');
+    assert.deepEqual(JSON.parse(stdout)[0].files.map(file => file.path), ['main.js', 'package.json'], '未配置 .npmignore 时应使用 .gitignore');
+    liteFs.writeFileSync('/pkg/package.json', '{');
+    const result = liteChildProcess.spawnSync('npm', ['pack', '--pack-destination=/out'], { cwd: '/pkg', encoding: 'utf8' });
+    assert.equal(result.status, 1, '无效清单应导致失败');
+    assert.match(result.stderr, /package\.json/, '失败应指向无效清单');
+    assert.deepEqual(liteFs.readdirSync('/out'), [], '预览和失败均不应生成文件');
   } finally { cleanup(); }
 });
+// 通过打包命令创建产物，供模拟仓库用例发布。
+function f_registryFixture(pkg = {}) {
+  liteFs.mkdirSync('/registry-fixture');
+  liteFs.writeFileSync('/registry-fixture/package.json', JSON.stringify({ name: '@demo/pkg', version: '1.2.3', ...pkg }));
+  const result = f_registryNpm(['pack', '--json']);
+  assert.equal(result.status, 0, '仓库测试夹具应生成包快照：' + result.stderr);
+  return './' + JSON.parse(result.stdout)[0].filename;
+}
+
+function f_registryNpm(args, env) {
+  return liteChildProcess.spawnSync('npm', args, { cwd: '/registry-fixture', encoding: 'utf8', ...(env && { env }) });
+}
+
+/** 场景：发布打包快照后仅目标仓库可查询该版本，重复提交失败。 */
+test('npm 从包快照发布并查询指定仓库的版本', async function test_npm_从包快照发布并查询指定仓库的版本() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    const registry = 'https://registry.example.test/packages';
+    const snapshot = f_registryFixture({ publishConfig: { registry } });
+    const query = ['view', '@demo/pkg@1.2.3', 'version', '--json'];
+    const before = f_registryNpm([...query, '--registry', registry]);
+    assert.equal(before.status, 1, '发布前版本不存在');
+    assert.match(before.stderr, /E404/, '缺失版本应能与权限及传输错误区分');
+    liteFs.writeFileSync('/registry-fixture/package.json', '{}');
+    const child = liteChildProcess.spawn('npm', ['publish', snapshot, '--json'], { cwd: '/registry-fixture' });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+    assert.equal(code, 0, '应发布快照里的版本而非当前源码：' + stderr);
+    assert.equal(JSON.parse(stdout).id, '@demo/pkg@1.2.3', '发布结果应返回包名与版本');
+    const found = f_registryNpm([...query, '--registry=' + registry + '/']);
+    assert.equal(found.status, 0, '目标仓库应能查询到已发布版本');
+    assert.equal(JSON.parse(found.stdout), '1.2.3', 'JSON 查询应返回准确版本');
+    assert.equal(f_registryNpm(query, { npm_config_registry: registry }).stdout, found.stdout, '环境变量应能指定查询仓库');
+    assert.match(f_registryNpm(query).stderr, /E404/, '默认仓库应与自定义仓库隔离');
+    const duplicate = f_registryNpm(['publish', snapshot, '--registry', registry]);
+    assert.equal(duplicate.status, 1, '重复版本应被拒绝');
+    assert.match(duplicate.stderr, /EPUBLISHCONFLICT/, '应区分重复版本和其他失败');
+  } finally { cleanup(); }
+});
+
+/** 场景：用命令故障注入区分提交前失败和提交后回执丢失，查询按实际发布状态返回。 */
+test('npm 发布失败可通过查询核对仓库状态', function test_npm_发布失败可通过查询核对仓库状态() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  const npm = mgr.command('/mock-cmd/usr/local/bin/npm');
+  try {
+    const registry = 'https://registry.example.test/';
+    const snapshot = f_registryFixture({ publishConfig: { registry: 'https://other.example.test/' } });
+    const publish = ['publish', snapshot, '--registry', registry];
+    const query = ['view', '@demo/pkg@1.2.3', 'version', '--registry', registry];
+    npm.t_inject({ exit: 1, stderr: 'npm error code E403', once: true });
+    assert.match(f_registryNpm(publish).stderr, /E403/, '权限错误应从命令边界透传');
+    assert.match(f_registryNpm(query).stderr, /E404/, '拒绝提交不得写入版本');
+    npm.t_onRun((_call, runBuiltin) => {
+      const result = runBuiltin();
+      assert.equal(result.status, 0, '模拟仓库应已经提交版本');
+      return { status: 1, stdout: '', stderr: 'npm error code ETIMEDOUT' };
+    });
+    assert.match(f_registryNpm(publish).stderr, /ETIMEDOUT/, '发布端应收到结果不明的错误');
+    npm.t_onRun(null);
+    assert.equal(f_registryNpm(query).stdout, '1.2.3\n', '回执丢失后应查询到已经提交的版本');
+    assert.match(f_registryNpm([...query.slice(0, -1), 'https://other.example.test/']).stderr, /E404/, '显式仓库应覆盖清单配置');
+  } finally {
+    npm.t_onRun(null);
+    cleanup();
+  }
+});
+
+/** 场景：无效快照及 private 包无法发布，重建内存卷后无法查询旧世界的包。 */
+test('npm 模拟仓库拒绝无效产物且随内存卷复位', function test_npm_模拟仓库拒绝无效产物且随内存卷复位() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    const snapshot = f_registryFixture({ private: true });
+    assert.match(f_registryNpm(['publish', snapshot]).stderr, /EPRIVATE/, 'private 包应明确拒绝');
+    liteFs.writeFileSync('/registry-fixture/invalid.tgz', '无效归档');
+    assert.match(f_registryNpm(['publish', './invalid.tgz']).stderr, /包快照/, '普通文件应作为无效快照拒绝');
+    const query = ['view', '@demo/pkg@1.2.3', 'version'];
+    assert.match(f_registryNpm(query).stderr, /E404/, '拒绝后仓库不应出现版本');
+    liteFs.writeFileSync('/registry-fixture/package.json', JSON.stringify({ name: '@demo/pkg', version: '1.2.3' }));
+    assert.equal(f_registryNpm(['pack']).status, 0, '应能重新打包可发布版本');
+    assert.equal(f_registryNpm(['publish', snapshot]).status, 0, '应能提交有效产物');
+    liteFs.t_unmock();
+    liteFs.t_mock({ exclude: [EXCLUDED] });
+    liteFs.mkdirSync('/registry-fixture');
+    assert.match(f_registryNpm(query).stderr, /E404/, '新内存卷应拥有空仓库');
+  } finally { cleanup(); }
+});
+
 // 逐用例装配：命令集安装（幂等）+ 内存卷（命令执行寻址依赖）+ spawn 边界
 function f_setup() {
   t_install();
@@ -833,7 +965,7 @@ test('长驻任务：定时器保持存活，kill 后停止输出并关闭', asy
 });
 
 /** 场景：共享服务门面——入口使用调用方的 liteServer 环境，关闭监听后正常退出。 */
-test('共享服务门面：内存服务关闭后 Node 正常退出', async function test_共享服务门面_内存服务关闭后_Node_正常退出() {
+test('共享服务门面：内存服务关闭后 Node 正常退出', { timeout: 2000 }, async function test_共享服务门面_内存服务关闭后_Node_正常退出(t) {
   const done = f_setup();
   liteServer.t_mock();
   const serverUrl = new URL('../../lite-server.mjs', import.meta.url).href;
@@ -851,14 +983,15 @@ test('共享服务门面：内存服务关闭后 Node 正常退出', async funct
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     const closed = liteChildProcess.waitForClose(child);
-    const deadline = setTimeout(() => child.kill('SIGKILL'), 2000);
+    const stopChild = () => child.kill('SIGKILL');
+    t.signal.addEventListener('abort', stopChild, { once: true });
     try {
       // 预期 1：入口与服务均结束后正常退出
       assert.deepEqual(await closed, { code: 0, signal: null }, '关闭共享服务后应正常退出');
       // 预期 2：监听与关闭的回调均实际执行
       assert.equal(output, 'listening\nclosed\n', '服务回调的输出应进入子进程管道');
     } finally {
-      clearTimeout(deadline);
+      t.signal.removeEventListener('abort', stopChild);
     }
   } finally {
     done();
@@ -1092,6 +1225,58 @@ test('stdin 暂存跨运行隔离：第二次运行不残留第一次输入', as
   } finally { done(); liteFs.rmSync(fixture, { force: true }); }
 });
 
+/** 场景：并发命令的 stdin 暂存按命令隔离——两条虚拟 node 并发执行各自读 fd 0，各读到自己的
+ * 输入；先结束命令的释放只删自己的记录，不影响后结束命令的暂存（旧实现全局只有一个 fd 0
+ * 槽位，先行命令结束会删掉其他在途命令的输入，晚到命令透传真实 stdin 直接挂死）。 */
+test('stdin 并发隔离：两条并发命令各读各的输入，先结束不影响后结束', async function test_stdin并发隔离_两条并发命令各读各的输入_先结束不影响后结束() {
+  const done = f_setup();
+  const fixture = f_writeFixture(`
+    setTimeout(() => { process.stdout.write(liteFs.readFileSync(0, 'utf8')); }, Number(process.argv[2]));
+  `);
+  const collect = (delay, input) => new Promise(resolve => {
+    const child = liteChildProcess.spawn('node', [fixture, String(delay)], { input });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.on('close', () => resolve({ stdout, stderr }));
+  });
+  try {
+    // 输入：两条命令同 tick 并发 spawn（先 A 后 B）；A 立即读（先结束），B 延迟 150ms 读——
+    // A 的释放发生在 B 的读之前
+    const [a, b] = await Promise.all([collect(0, 'input-A\n'), collect(150, 'input-B\n')]);
+    assert.equal(a.stdout, 'input-A\n', `预期 1：先结束的 A 读到 A 的输入：${JSON.stringify(a)}`);
+    assert.equal(b.stdout, 'input-B\n', `预期 2：A 释放后 B 仍读到 B 的输入：${JSON.stringify(b)}`);
+    // 输入：反向时序——B 立即读（先结束），A 延迟 150ms 读
+    const [lateA, earlyB] = await Promise.all([collect(150, 'late-A\n'), collect(0, 'early-B\n')]);
+    assert.equal(lateA.stdout, 'late-A\n', `预期 3：B 先结束释放后 A 仍读到 A 的输入：${JSON.stringify(lateA)}`);
+    assert.equal(earlyB.stdout, 'early-B\n', `预期 4：先结束的 B 读到 B 的输入：${JSON.stringify(earlyB)}`);
+  } finally { done(); liteFs.rmSync(fixture, { force: true }); }
+});
+
+/** 场景：t_stageStdin 测试槽位与在途命令并存——命令内读自己的输入（命令暂存优先），命令外
+ * 读测试槽位；命令结束不释放测试槽位，t_releaseStdin 才复位（t_ 协作面对外行为保持兼容）。 */
+test('stdin 测试槽位兼容：t_stageStdin 与在途命令并存互不干扰', async function test_stdin测试槽位兼容_t_stageStdin与在途命令并存互不干扰() {
+  const done = f_setup();
+  const fixture = f_writeFixture(`
+    setTimeout(() => { process.stdout.write(liteFs.readFileSync(0, 'utf8')); }, 10);
+  `);
+  t_stageStdin('host-slot');
+  try {
+    // 输入：命令带自己的 input，宿主同时持有 t_ 槽位
+    const childStdout = await new Promise(resolve => {
+      const child = liteChildProcess.spawn('node', [fixture], { input: 'cmd-input\n' });
+      let stdout = '';
+      child.stdout.on('data', chunk => { stdout += chunk; });
+      child.on('close', () => resolve(stdout));
+    });
+    assert.equal(childStdout, 'cmd-input\n', '预期 1：命令内读自己的输入（命令暂存优先于测试槽位）');
+    // 输入：命令结束后宿主（无在途命令）读 fd 0
+    assert.equal(liteFs.readFileSync(0, 'utf8'), 'host-slot', '预期 2：命令结束不释放测试槽位，宿主仍读到 t_ 装配');
+    t_releaseStdin();
+    assert.throws(() => liteFs.readFileSync(0, 'utf8'), err => err.code === 'EBADF', '预期 3：t_releaseStdin 复位后未登记读面 EBADF');
+  } finally { t_releaseStdin(); done(); liteFs.rmSync(fixture, { force: true }); }
+});
+
 /** 场景：包自引用 specifier 与相对导入共享同一单例——命令集无独立门面实例，以测试协作面
  * t_commands 的函数身份验证（业务经 litenvi-node/lite-cmd-node.mjs 导入须与库内部相对导入一致）。 */
 test('包自引用 specifier 与相对导入共享同一单例', async function test_包自引用_specifier_与相对导入共享同一单例() {
@@ -1192,4 +1377,33 @@ test('npm run：同步面限制与信号转发', async function test_npm_run_同
     assert.equal(closed.code, 3, 'SIGTERM 应转发嵌套命令并按脚本退出码结算');
     assert.ok(stdout.includes('term'), '信号处理输出应透传');
   } finally { done(); liteFs.unlinkSync(slowFixture); }
+});
+
+/** 场景：项目 install 和 ci 接受发布流程的选项，并验证准备好的依赖。 */
+test('npm 项目安装接受 --no-audit 与 --no-fund', function test_npm_项目安装选项() {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+  const cleanup = f_setup();
+  try {
+    liteFs.mkdirSync('/pkg/node_modules/demo', { recursive: true });
+    liteFs.writeFileSync('/pkg/package.json', JSON.stringify({ devDependencies: { demo: '1.0.0' } }));
+    liteFs.writeFileSync('/pkg/node_modules/demo/package.json', '{"name":"demo","version":"1.0.0"}');
+    const run = command => liteChildProcess.spawnSync('npm', [command, '--no-audit', '--no-fund'], { cwd: '/pkg', encoding: 'utf8' });
+    const noLock = run('ci');
+    assert.equal(noLock.status, 1, 'npm ci 缺锁文件时应失败');
+    assert.match(noLock.stderr, /需要 package-lock.json/, '应提示缺少锁文件');
+    liteFs.writeFileSync('/pkg/package-lock.json', '{"lockfileVersion":3,"packages":{}}');
+    for (const command of ['install', 'ci']) {
+      const result = run(command);
+      assert.equal(result.status, 0, `已准备依赖时 ${command} 应成功：${result.stderr}`);
+      assert.equal(liteFs.readFileSync('/pkg/node_modules/demo/package.json', 'utf8'),
+        '{"name":"demo","version":"1.0.0"}', '模拟安装应保留已准备的依赖');
+    }
+    liteFs.unlinkSync('/pkg/node_modules/demo/package.json');
+    for (const command of ['install', 'ci']) {
+      const result = run(command);
+      assert.equal(result.status, 1, `缺开发依赖时 ${command} 应失败`);
+      assert.match(result.stderr, /依赖未准备：demo/, '应指出缺少的依赖');
+    }
+  } finally { cleanup(); }
 });

@@ -19,8 +19,11 @@
 - [lite-http](#lite-http) — HTTP 客户端
 - [lite-server](#lite-server) — HTTP 服务端
 - [lite-timer](#lite-timer) — 虚拟时钟
-- [lite-browser](#lite-browser) — 浏览器承载
+- [lite-browser](#lite-browser) — 浏览器承载（含页面端门面驱动）
 - [lite-browser-timer](#lite-browser-timer) — 页面超时信号与周期定时
+- [lite-browser-clipboard](#lite-browser-clipboard) — 页面剪贴板门面
+- [lite-browser-events](#lite-browser-events) — 页面事件观察
+- [lite-ai-agent](#lite-ai-agent) — AI Agent 宿主钩子管线
 - [完整用例模板](#完整用例模板)
 - [方法隔离与接口清单](#方法隔离与接口清单)
 
@@ -67,7 +70,7 @@
 | 原生 `fs` 同名方法 | `liteFs.readFileSync` 等。未 mock 时透传；mock 后按路径作用域分派到内存实现或真实 fs |
 | `t_mock({ exclude: [...] })` | 进入内存世界。`exclude` 须为非空数组，声明保留真实访问的目录；重复调用幂等，复用当前卷 |
 | `t_unmock()` | 移除内存实现。卷与注入规则随实例丢弃，`markPersistent` 登记的持久根子树除外 |
-| `t_inject({ op?, path?, code })` | 向内存操作注入错误（如 `EACCES`），返回移除函数。`op` 省略匹配全部操作，`path` 精确匹配；须先 `t_mock()` |
+| `t_inject({ op?, path?, code?, error?, wait? })` | 对内存卷操作注入错误或挂起异步读写，返回移除函数。须先 `t_mock()`。 |
 | `t_isPassthrough(path)` | 查询路径是否位于真实透传域。不检查文件存在性，也不改变文件访问方式 |
 | `t_stageStdin(data)` / `t_releaseStdin()` | 装配 / 复位 fd 0 暂存，供 stdin 协议类用例的同步读面 |
 | `isMocked()` | 公开的状态查询：当前是否处于内存世界 |
@@ -77,10 +80,13 @@
 
 - **黑名单制作用域**：`exclude` 声明保留真实访问的源码或静态资源目录，目录本身及其子路径透传真实磁盘，其余路径全部落内存卷——测试世界的越界写不可能穿透真实磁盘。`t_mock()` 不传或传空 `exclude` 直接报错。
 - **作用域按首个路径参数判定**：`readFileSync` 的 encoding、flags 等字符串载荷不参与判定；`rename` 等多路径操作按首个路径定作用域。例外是 `symlinkSync`（按链接创建位置）与 `copyFileSync`（见下文）。`file:` URL 对象形态的路径参数统一归一为真实路径字符串。
+- **慢读写**：用 `t_inject({ op: 'readFile', path, wait: gate.promise })` 挂起匹配的异步读取，`writeFile` 同理。回调接口和 `liteFs.promises` 使用同一个操作名。单独传 `wait` 时，放行后才执行读写。搭配 `code` 或 `error` 时，放行后直接报错。闸门拒绝时传播拒绝原因。卸载内存卷会以 `ABORT_ERR` 取消仍在等待的调用。移除规则只影响后续调用。
+- **作用范围**：`op` 省略时不限方法，`path` 按绝对路径精确匹配。仅含 `wait` 的规则对同步操作无效，搭配错误时同步操作立即报错。内存异步读写支持路径、编码和取消信号，读取使用默认 `r`、写入使用默认 `w`。排除目录的异步读写仍走原生文件系统。
 - **错误语义对齐原生**：内存卷带真实 fs 错误码（`ENOENT/EEXIST/EISDIR/ENOTDIR/ENOTEMPTY/EBADF`）。
 - **未实现的操作面明确报错**：卷内触到未实现的 fs 面会抛出说明性错误，不静默落真实磁盘。
 - **持久根**：`markPersistent` 登记的目录在 `t_unmock` 时快照、下次 `t_mock` 建卷后恢复，其余内容清零。lite-fs 不认识任何具体根，命令系统卷由 `lite-cmd-mgr` 自行登记。
-- **fd 0 暂存**：虚拟命令运行期 `readFileSync(0)` / `readSync(0)` 同步返回 `spawnSync` 的输入快照，写侧报 `EBADF`。`spawn` 的 `input` 会在运行期自动暂存，一般无需手工装配；`t_stageStdin` / `t_releaseStdin` 供用例直接装配输入或收尾复位。
+- **fd 0 暂存**：虚拟命令运行期 `readFileSync(0)` / `readSync(0)` 同步返回 `spawn` 的输入快照，写侧报 `EBADF`。`spawn` 的 `input` 会在运行期自动暂存，一般无需手工装配；`t_stageStdin` / `t_releaseStdin` 供用例直接装配输入或收尾复位。暂存按虚拟命令隔离：并发的多条命令各读到自己的输入，一条命令结束只释放自己的记录，不影响其他在途命令；测试协作面装配仍走全局 0 号槽位，既有行为不变。
+- **标准描述符边界（防挂死）**：mock 生效期未登记的 fd 0 / 1 / 2 一律报 `EBADF`（同步面与 `promises` / callback 异步 `readFile` / `writeFile` 同口径），不再透传真实标准流——并发场景下丢暂存的 `readFileSync(0)` 若透传真实 stdin 会同步阻塞永不返回，整个测试进程挂死。其余未登记的整数 fd（如 mock 之前经真实 fs 打开、mock 后仍在使用的描述符）保持透传，真实文件读写照旧；未 mock 时全量透传，行为完全不变。
 
 ### 示例
 
@@ -194,6 +200,8 @@ console.log('符号链接与跨域复制示例通过');
 - `copyFileSync` 从排除目录复制到内存路径时读取真实源、只写入内存目标，可用 `COPYFILE_EXCL` 防止覆盖（卷内复制同样支持 EXCL 与 copyfile 口径错误）。
 - `utimesSync` 更新卷内文件的 `mtimeMs`（目录无时间面，记为 no-op；时间参数接受 `Date`、毫秒数或日期字符串）。
 - 包内安装命令通过内部作用域查询确认产物不会写进真实排除目录；业务测试通过 `t_isPassthrough` 观测作用域。
+- **fd 0 暂存按虚拟命令隔离**（修复：旧实现全局只有一个 0 号槽位，依赖「虚拟命令串行执行」假定——并发时先行命令结束会删掉其他在途命令的暂存，晚到命令读不到输入进而透传真实 stdin 挂死）。生产侧以命令运行令牌为键：`lite-cmd-node` 启动命令时以本次运行对象登记输入、结束时只释放自己的记录；`lite-fs` 经 `i_bindStdinScope` 查询「当前在途命令」（执行上下文由 lite-cmd-node 持有，lite-fs 不依赖 `node:async_hooks`，保持依赖白名单约束）。解析顺序：在途命令自己的暂存 → 测试槽位 → 未登记（`EBADF`）。
+- **mock 生效期未登记的标准描述符（0/1/2）按 `EBADF` 拒绝**，不透传真实 stdio：0/1/2 是进程级标准流，mock 世界没有对应物；错误文案与字段和内存实现同口径（`code` / `syscall` / `path`）。其余未登记的整数 fd 保持透传——内存卷不追踪真实打开的描述符，排除目录里的真实文件经 fd 读写照旧（mock 前打开的同样有效）。
 - 状态为模块级单例：同进程内经同一 specifier 导入共享同一实例。
 
 ## lite-os
@@ -373,7 +381,7 @@ console.log('lite-process-exit-error 示例通过');
 - **命令必须已登记**：内存子进程只执行已登记的命令，未登记命令按真实 Node 语义返回 `ENOENT`，不会转交宿主执行。命令集须显式安装（见 [lite-cmd-node](#lite-cmd-node)、[lite-cmd-os](#lite-cmd-os)、[lite-cmd-git](#lite-cmd-git)）。
 - **调用账本**：`spawn/spawnSync` 调用在边界处入账，先于命令解析——派发失败（命令未装卷、未注册）的调用同样在列。`t_reset()` 只清账本，不移除世界。
 - **异步接口返回子进程**：`exec` / `execFile` 支持超时、AbortSignal、maxBuffer 与 `promisify`（`Promise` 上有 `child`，成功值为 `{ stdout, stderr }`）。`spawn` 支持超时。
-- **spawn 的输入**：`options.input` 在运行期暂存为 fd 0，脚本内 `liteFs.readFileSync(0, 'utf8')` 同步读取；未给 input 时读到空串。
+- **spawn 的输入**：`options.input` 在运行期暂存为 fd 0，脚本内 `liteFs.readFileSync(0, 'utf8')` 同步读取；未给 input 时读到空串。暂存按命令隔离：并发多条命令各读各的输入，先结束命令的释放不影响其他在途命令。
 - **execFile** 按字面 argv 执行，默认以 UTF-8 字符串回调 `(error, stdout, stderr)`。
 - **同步接口**默认返回 Buffer（指定 `encoding` 返回字符串）。`execFileSync` / `execSync` 在非零退出或启动失败时抛出携带执行结果的错误（`status`、`signal`、`stdout`、`stderr`）；`spawnSync` 不抛出，以 `status` / `signal` / `error` 字段报告，并提供 `output`、`pid`。
 - **超时**：`spawn` 支持 `options.timeout`，到期以 `killSignal`（缺省 `SIGTERM`）终止，`exit`/`close` 带信号、不发 `error` 事件，提前退出时撤销定时器（对齐原生）。
@@ -490,7 +498,7 @@ console.log('子进程超时示例通过');
 
 ### 行为规格与边界
 
-- **exec 的内存 shell**：`exec` 使用内存 `/bin/sh -c`，解析复用 `shell-quote@1.12.0`（MIT）。当前支持普通引号、初始环境变量展开、`;`/`&&`/`||`、缓冲管道、`<`/`>`/`>>`、`1>&2`/`2>&1` 和局部 `cd`。直接传入脚本路径时，支持启动器所需的路径赋值、路径命令替换、符号链接循环和参数转发。其他命令替换、通配符和通用循环明确报错；mock 不启动真实 shell。
+- **exec 的内存 shell**：`exec` 使用内存 `/bin/sh -c`，解析复用 `shell-quote@1.12.0`（MIT）。当前支持普通引号、初始环境变量展开、`;`/`&&`/`||`、缓冲管道、`<`/`>`/`>>`、`1>&2`/`2>&1` 和局部 `cd`。直接传入脚本路径时，支持启动器所需的路径赋值、路径命令替换、符号链接循环和参数转发。其他命令替换、通配符和通用循环明确报错；mock 不启动真实 shell。独立且无重定向的命令在退出前直接转发 stdout/stderr，可供会话轮询；管道中间结果仍缓冲。
 - **AbortSignal 与 maxBuffer**：`exec` / `execFile` 的行为对齐原生——信号中止时以 `killSignal` 终止并回调 `AbortError`（`code: 'ABORT_ERR'`，`cause` 为信号的 reason）；输出超过 `maxBuffer`（缺省 1 MiB）时回调 `RangeError`（`code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'`）。
 - **`spawn` 尚未实现 `options.signal`**：传入不生效，也不校验（原生 `spawn` 会在信号中止时终止子进程并发出 `AbortError`）。需要取消语义时用 `child.kill()`、`options.timeout`，或改用 `execFile` + `signal`。
 - **node 脚本的同步执行限制**：`spawnSync('node', 脚本)` 只支持版本探测，执行脚本一律用 `spawn` + `waitForClose`。`fork/IPC` 尚未提供。
@@ -669,7 +677,7 @@ console.log('用户级临时命令示例通过');
 - **虚拟 Node 脚本**：脚本经普通 import 在宿主内执行，不启动真实子进程，也不使用 VM 模块加载器。`process`、`console`、定时器及服务调用被路由到当前虚拟命令，输出、argv、env、退出码都是子进程口径。
 - **脚本访问内存卷须显式用 lite-fs**：自研脚本显式 import `litenvi-node/lite-fs.mjs`；原生 `fs` 调用保持原生行为。
 - **入口须是真实文件**：入口存在性检查经 lite-fs，真实入口及其代码资源须由调用方在 `exclude` 中明确登记，运行数据继续留内存。纯内存源码不能由原生模块加载器执行。
-- **stdin**：`spawn` 输入运行期暂存为 fd 0，脚本内 `liteFs.readFileSync(0)` 同步可读。
+- **stdin**：`spawn` 输入运行期暂存为 fd 0，脚本内 `liteFs.readFileSync(0)` 同步可读。暂存以本次运行令牌隔离（`i_bindStdinScope` 提供在途命令查询）：并发的多条虚拟命令各读各的输入，命令结束只释放自己的暂存。
 - **重复执行**：入口 URL 带运行序号以重新执行入口，依赖保持原生 import 缓存与共享全局语义。
 - **同步面限制**：`node` 的同步执行仅支持版本探测（`--version` / `-v`）；执行脚本或 `-e` 代码请用 `spawn` / `execFile`。
 - **内置 `node --test` 运行器**：`node --test <文件…>` 在独立 Worker 中调用原生 `node:test`（`isolation: 'none'`），输出真实 TAP 与实际 V8 覆盖率，失败退出 1，每次运行独立模块缓存，不启动 OS 子进程；终止或取消同步回收 Worker。支持 `--test-name-pattern <表达式>`／`--test-name-pattern=<表达式>`、`--experimental-test-coverage` 及覆盖率范围旗标 `--test-coverage-include`／`--test-coverage-exclude`（空格与等号取值均可、可重复，语义与原生命令一致——显式 include 会覆盖 node_modules 默认排除），以及 `--` 后的字面文件路径。
@@ -760,7 +768,13 @@ try {
   assert.match(npm(['run', 'not-declared']).stderr, /Missing script/, '未声明的脚本应明确报错');
   // 未实现的面明确报错，不静默偏差
   assert.match(npm(['test']).stderr, /别名未实现/, 'npm test 别名应明确报错');
-  assert.match(npm(['pack']).stderr, /不支持 npm pack/, 'npm pack 应明确拒绝');
+  const packed = npm(['pack', '--json']);
+  assert.equal(packed.status, 0, 'npm pack 应返回模拟打包结果');
+  const [report] = JSON.parse(packed.stdout);
+  assert.equal(report.filename, 'demo-1.0.0.tgz', '返回模拟产物文件名');
+  const snapshot = JSON.parse(liteFs.readFileSync('/proj/' + report.filename, 'utf8'));
+  const manifest = Buffer.from(snapshot.files['package.json'], 'base64').toString('utf8');
+  assert.equal(JSON.parse(manifest).version, '1.0.0', '可以检查入包清单内容');
 } finally {
   liteChildProcess.t_unmock();
   liteFs.t_unmock();
@@ -775,16 +789,33 @@ console.log('node / npm 命令集示例通过');
 - **`npm run` 的未实现面**：pre/post 生命周期钩子、`npm test`／`start` 等别名、`node_modules/.bin` PATH 前缀与 `npm_*` 环境变量注入未实现，调用即明确报错。脚本含操作符／管道／重定向等 shell 语法时明确报错，不回退真实 shell；未登记命令报 127，仅异步的命令（如 node 脚本）按其自身限制或 127 明确失败。
 - 未开启 mock 时继续透传真实命令。
 
-### 本地 npm 安装与卸载
+### 模拟 npm 仓库
+
+在已装配的内存卷中，可用命令门面发布包快照并查询指定版本。每个内存卷从空仓库开始，测试可以先发布一个样例包来准备仓库状态。不同仓库地址各自维护版本记录，不发送网络请求。
+
+| 命令 | 行为 |
+| --- | --- |
+| `npm publish <包快照.tgz> [--registry URL] [--json]` | 读取模拟打包得到的产物，以快照内的 `package.json` 确定包名和版本。成功时记录版本并输出包名和版本。同仓库重复提交同一版本报 `EPUBLISHCONFLICT`，私有包报 `EPRIVATE`。 |
+| `npm view <包名>@<精确版本> version [--registry URL] [--json]` | 返回指定仓库中已发布的版本。普通输出是一行版本号，JSON 输出是版本字符串。不存在时报 `E404`。 |
+
+- 地址优先使用显式 `--registry`。发布随后读取快照清单中的 `publishConfig.registry`。两条命令都可使用 `npm_config_registry` 或 `NPM_CONFIG_REGISTRY`，默认采用 npm 公共仓库地址作为模拟标识。
+- 发布只接受内存卷中的模拟包快照，查询只支持精确版本。凭据、标签、版本范围、生命周期脚本和下载包不在模拟范围内。未开启 mock 时命令继续透传原生 npm。
+- 用命令句柄的 `t_inject` 模拟权限或提交前传输失败。也可在 `t_onRun` 中先调用 `runBuiltin()`，再返回超时错误来模拟提交成功但调用方没收到回执。随后查询版本即可区分这两种情况。
+
+### 本地 npm 打包、安装与卸载
 
 先装配 lite-fs 与 lite-child_process 的 mock，并显式调用 `t_install()`，即可通过 `spawn`、`spawnSync`、`execFile` 等门面执行以下命令。安装目录和命令链接只写内存域，源码可以读取 `exclude` 中的真实目录。
 
 | 命令 | 当前行为 |
 |---|---|
-| `npm pack`（包括 `--dry-run` / `--json` 等选项） | 非零退出，明确提示模拟环境仅支持本地目录安装与卸载，不实现打包和解包；不生成任何文件 |
+| `npm pack [本地目录] [--pack-destination 目录] [--json] [--dry-run]` | 默认打包当前目录，输出到当前目录或指定的已存在内存目录。文本输出为文件名，JSON 输出包含包名、版本、文件名和文件清单。`--dry-run` 只预览，兼容同步和异步命令入口。 |
+| `npm install --no-audit --no-fund` / `npm ci --no-audit --no-fund` | 验证当前项目已准备的生产、开发和必需 peer 依赖。两个选项均可省略，模拟不会审计或查询资助信息。`ci` 还要求可读取且版本受支持的锁文件。两者均不下载依赖、重建安装树或验证锁文件与清单的一致性。 |
 | `npm install -g [本地源码目录] --prefix /prefix` | 默认来源为 cwd；检查已准备的必需依赖，在 `/prefix/lib/node_modules/<包名>` 建立源码链接，按照 bin 对象或字符串生成并登记 `/prefix/bin/<命令名>` |
 | `npm uninstall -g <包名> --prefix /prefix` | 删除包链接和仍归该包所有的命令链接，同时注销入口；保留被用户替换的命令及源码，重复卸载成功 |
 
+- **包快照**：模拟产物沿用 `.tgz` 文件名，文件内容是 JSON，含 `format: "lite-npm-pack-v1"`、`name`、`version` 和 `files`。其中 `files` 的键是包内相对路径，值是打包时的 Base64 字节。命令的 JSON 输出是数组，条目中的 `files` 包含每个文件的 `path` 和 `size`。真实压缩归档由原生 npm 处理。
+- **打包选文件**：支持根清单的 `files` 路径与 glob，目录包含子文件。没有 `files` 时按根目录的 `.npmignore` 或 `.gitignore` 过滤，前者优先。逐级读取子目录的忽略文件。根清单、README、LICENSE、COPYING 和清单声明的入口会自动收录。跳过 Git 元数据、`node_modules`、npm 配置、根锁文件以及符号链接。
+- **打包边界**：支持单个本地包。捆绑依赖、工作区选项和联网打包会明确报错。声明了打包相关生命周期脚本时，须传 `--ignore-scripts`。模拟产物只允许写入内存卷，文件读取或参数验证失败时没有新产物。
 - **选项**：全局模式也接受 `--global`；prefix 支持 `--prefix=/prefix` 和子进程环境的 `npm_config_prefix`，缺省 `/usr/local`（仍在内存卷）。仅实现 Unix 目录布局，每次一个包。全局安装/卸载也接受 `--dry-run` 和简化的 `--json` 计数输出。
 - **仅接受本地源码目录**：`.tgz`/`.tar.gz` 及其他文件安装直接非零退出，不读取、解包或写入安装树——当前 Node 模块加载器只能读取真实磁盘，无法运行解包到纯内存目录的 ESM 应用。`--install-links` 复制模式因同样的内存加载限制被拒绝；dry-run 也不能把这些未支持能力报告为成功。目录安装不处理 `files`、`.npmignore` 或 `.gitignore`，源码保持原样。
 - **依赖须由调用方准备**：安装不会下载、复制、升级或修改依赖。声明生产或 peer 依赖时沿源码目录及其父级 `node_modules` 查找必需包的 `package.json`，找不到时明确报「依赖未准备」，并在写入安装树前结束。仅提供子路径 exports 的包也能识别；缺失的可选依赖及标为 optional 的 peer 不阻止链接安装。这只检查包是否可定位，不验证版本范围、锁文件或完整依赖图；真实运行时由 Node 按源码位置加载依赖。
@@ -1060,7 +1091,9 @@ console.log('Git 索引锁与检查点示例通过');
 - `mgr.command('git').t_onRun` 只负责配置脚本钩子；异步执行由子进程门面复用同步命令实现。
 - 分支切换会更新工作树并检查覆盖冲突；标签、reset、revert、cherry-pick、merge、stash 与 worktree 更新对应状态。面向用户的输出文案对齐真实 Git（如 switch/checkout 的 `Switched` 行、merge 冲突提示）。
 - `git worktree list --porcelain -z` 可从仓库的任一工作树查询，先输出主工作树，再输出登记的独立工作树。每条记录包含路径、HEAD 和分支或 `detached`，字段以 NUL 分隔，记录以额外的 NUL 结束。尚无首笔提交时，HEAD 为 40 个零。暂不提供其他 `worktree list` 格式及锁定、待清理标记。
-- `git update-ref -d refs/heads/<分支> <旧 SHA>` 按完整旧 SHA 删除分支引用。旧值不符时保留引用并返回错误；全零 SHA 表示不比较旧值。暂不提供普通引用更新和批量模式。
+- `git update-ref -d refs/heads/<分支> <旧 SHA>` 按完整旧 SHA 删除分支引用及引用历史。旧值不符时保留引用并返回错误；全零 SHA 表示不比较旧值。暂不提供普通引用更新和批量模式。
+- `git reflog show --date=unix --format=%H|%gD refs/heads/dev` 以最新记录在前返回本地分支的历史。每行包含新分支头的完整 SHA 和形如 `refs/heads/dev@{1764201600}` 的引用更新时间，单位为 Unix 秒。`%gd` 使用短分支名。省略 `--date=unix` 时选择器使用从 0 开始的序号。可用 `-n N`、`-N` 或 `--max-count=N` 限制条数。
+- 模拟引用更新和提交使用同一个 `lite-timer` 时钟。先在功能分支提交，再推进时钟并快进合入，目标分支的 `%gD` 会显示合入时刻，`%ct` 仍显示原提交时刻。没推进分支头的操作不会新增记录。链接工作树共享本地分支历史。本模块支持本地分支查询，`HEAD` 切换历史、远端引用和 reflog 写入或过期子命令暂无模拟。
 - 无远端时 `fetch --all` 成功，不可访问远端的传输命令失败。
 - `diff --no-index` 免仓库门禁，输出与真实 git 逐字节对照锚定（`diff --git` 头、index 7 位 blob 缩写、`@@` 折叠、`\ No newline at end of file` 注记等）。
 - **内部存储是测试环境的私有格式，不是原生 Git 磁盘格式**：`.git/HEAD`、`refs/heads/*`、`refs/tags/*` 为文本引用；`.git/objects/<sha1>` 为类型行加 blob 原文或 tree/commit JSON；`.git/index.json` 为 path → blobSha 的暂存映射；`.git/worktrees/*` 共享对象与引用，各工作树独立维护 HEAD 和暂存区。不要让业务代码依赖这些路径的内部形态。
@@ -1356,20 +1389,38 @@ console.log('lite-timer 示例通过');
 
 ### 接口
 
+全部接口都是 `t_` 测试专用方法（只有测试代码调用，页面生产代码不导入本文件）：
+
 | 接口 | 说明 |
 |---|---|
-| `open({ locale, permissions, headless })` | 启动或复用共享浏览器。`headless` 缺省 `true`；`locale` 透传 `newContext`，不传用浏览器默认 |
-| `page()` | 共享页（进程级单例） |
-| `context()` | 共享浏览器上下文（弹层用例 `waitForEvent('page')` 等） |
-| `close()` | 关停并清空单例 |
+| `t_open({ locale, permissions, headless })` | 启动或复用共享浏览器。`headless` 缺省 `true`；`locale` 透传 `newContext`，不传用浏览器默认 |
+| `t_page()` | 共享页（进程级单例） |
+| `t_context()` | 共享浏览器上下文（弹层用例 `waitForEvent('page')` 等） |
+| `t_close()` | 关停并清空单例 |
+| `t_clipboard` | 页面端剪贴板门面驱动：`t_readText()` / `t_writeText(text)` 与 `t_mock(options)` / `t_unmock()` / `t_calls()` / `t_reset()` / `t_pendingWrites()` / `t_releaseWrites()` |
+| `t_events` | 页面端事件观察驱动：`t_watch(types)` / `t_unwatch()` / `t_calls()` / `t_reset()` |
+| `t_timer` | 页面端定时门面驱动：`t_mock(options)` / `t_unmock()` / `t_tickIntervals()` / `t_fireSingalTimeout()` |
 
 ### 使用说明
 
-- **无 mock 开关**：浏览器承载只有 `open` / `close`。
+- **无 mock 开关**：浏览器承载只有 `t_open` / `t_close`。
 - **幂等复用**：首个调用启动共享浏览器，后续调用直接复用既有实例——多用例共享同一 chrome 实例与页面，无须每例重建。
-- **模式只由显式参数决定**：默认无头。`open({ headless: false })` 显式启用有头模式，供特定排查场景在调用处按需开启，不提供全局开关。单例在既有实例上收到异模式请求时关停重建（控制台告警提示），同模式保持幂等复用；实例对象携带生效模式（`shared.headless`）。
+- **模式只由显式参数决定**：默认无头。`t_open({ headless: false })` 显式启用有头模式，供特定排查场景在调用处按需开启，不提供全局开关。单例在既有实例上收到异模式请求时关停重建（控制台告警提示），同模式保持幂等复用；实例对象携带生效模式（`shared.headless`）。
 - **纯承载**：不感知服务端口、不做请求拦截。服务由 `lite-server` 提供，调用方自行 `page.goto` 导航到实际绑定端口。
 - **使用约定**：每例断言前先导航回首页，DOM 从已知起点出发、选择器可精确定位。`pageerror` / `console` 等监听由用例侧自行挂接。
+- **页面端门面驱动**：`t_clipboard` / `t_events` / `t_timer` 三个子对象供测试在 Node 侧操作页面内门面（页面生产代码经同一模块实例使用剪贴板、定时等能力），测试不再自己写 `page.evaluate("import('litenvi-node/…')")` 字符串。前置条件：先 `t_open()` 且页面已导航到注册了 import map、由同源依赖资源服务提供对应模块的页面；未 `t_open()` 时沿 `t_page()` 口径报错，页面无法解析模块时报可定位的失败（含子对象名与模块路径），页面端方法自身的报错原样透出。入参原样透传，语义与返回见各页面端模块；页面端返回门面自身的方法（`t_mock` / `t_watch` 等）在 Node 侧得到 `undefined`。
+- **每条用例结束必须清理**（浏览器与页面是多条用例共享的单例，残留会漏给下一条用例）：观察与替身先归位再关浏览器，标准收尾顺序——
+
+  ```js
+  t.after(async () => {
+    await liteBrowser.t_events.t_unwatch();   // 停止观察并清空账本
+    await liteBrowser.t_clipboard.t_unmock(); // 卸载内存剪贴板并清空账本、终止挂起写入
+    await liteBrowser.t_timer.t_unmock();     // 丢弃 gate 周期并以 AbortError 清理挂起信号
+    await liteBrowser.t_close();              // 关停并清空共享浏览器单例
+  });
+  ```
+
+  对应的装配↔清理配对：`t_clipboard.t_mock` ↔ `t_clipboard.t_unmock`（writeWait 挂起闸门由 `t_mock({ writeWait: true })` 开启，放行用 `t_releaseWrites`、终止用 `t_unmock`）；`t_events.t_watch` ↔ `t_events.t_unwatch`；`t_timer.t_mock` ↔ `t_timer.t_unmock`。
 
 ### 示例
 
@@ -1377,36 +1428,75 @@ console.log('lite-timer 示例通过');
 
 ```js
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import liteFs from 'litenvi-node/lite-fs.mjs';
 import liteHttp from 'litenvi-node/lite-http.mjs';
 import liteServer from 'litenvi-node/lite-server.mjs';
 import browser from 'litenvi-node/lite-browser.mjs';
 
+// 页面生产经同源依赖资源服务加载剪贴板门面（这里由本地服务提供模块源码，未 mock 时 lite-fs 透传）
+const moduleFile = new URL(import.meta.resolve('litenvi-node/lite-browser-clipboard.mjs'));
+liteFs.t_unmock();
 liteHttp.t_unmock();
 liteServer.t_unmock();
 liteHttp.t_mock();
 liteServer.t_mock();
 try {
-  // lite-browser 只承载页面：服务由 lite-server 提供，调用方自行导航到实际绑定端口
   const server = liteServer.createServer((req, res) => {
-    if (req.url === '/') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end('<!doctype html><title>壳</title><h1>首页</h1>');
+    if (req.url === '/vendor/litenvi-node/lite-browser-clipboard.mjs') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript' });
+      res.end(liteFs.readFileSync(moduleFile)); // 同源依赖资源服务：把包内模块源码发给浏览器
       return;
     }
-    res.writeHead(404);
-    res.end();
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<!doctype html><script type="importmap">'
+      + '{"imports":{"litenvi-node/lite-browser-clipboard.mjs":"/vendor/litenvi-node/lite-browser-clipboard.mjs"}}'
+      + '</script><button id="copy">复制</button><div id="copied">0</div><div id="ready">pending</div>'
+      + '<script type="module">\n'
+      + "import clipboard from 'litenvi-node/lite-browser-clipboard.mjs';\n"
+      + "document.getElementById('ready').textContent = 'ready';\n"
+      + "document.getElementById('copy').addEventListener('click', async () => {\n"
+      + "  await clipboard.writeText('页面写入');\n"
+      + "  document.getElementById('copied').textContent = String(Number(document.getElementById('copied').textContent || 0) + 1);\n"
+      + '});\n'
+      + '</script>');
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
-  await browser.open({ locale: 'zh-CN' }); // 启动共享单例（默认无头）；再次调用幂等复用
-  const page = browser.page();
+  await browser.t_open({ permissions: ['clipboard-read', 'clipboard-write'] }); // 透传用例需授予剪贴板权限
+  const page = browser.t_page();
   await page.goto(`http://127.0.0.1:${server.port}/`);
-  assert.equal(await page.title(), '壳', '页面内容应来自 lite-server 的回环服务');
-  assert.equal(await page.locator('h1').textContent(), '首页', 'DOM 断言应命中真实回包');
+  await page.waitForFunction(() => document.querySelector('#ready')?.textContent === 'ready');
+
+  // 页面生产点击复制：透传命中真实剪贴板，Node 侧经驱动透传读回
+  await page.click('#copy');
+  await page.waitForFunction(() => document.querySelector('#copied')?.textContent === '1');
+  assert.equal(await browser.t_clipboard.t_readText(), '页面写入', '页面生产的透传写入应命中真实剪贴板');
+
+  // t_mock 内存剪贴板：页面生产的写入被记录，真实剪贴板不被动到
+  await browser.t_clipboard.t_mock({ text: '预置内容' });
+  await page.click('#copy');
+  await page.waitForFunction(() => document.querySelector('#copied')?.textContent === '2');
+  assert.deepEqual(await browser.t_clipboard.t_calls(), [
+    { method: 'writeText', text: '页面写入' },
+  ], '页面经门面的写入应入账并从 Node 侧读到');
+  assert.equal(await browser.t_clipboard.t_readText(), '页面写入', '内存剪贴板应返回最新写入内容');
+
+  // writeWait 闸门：写入挂起在途，放行后按序完成
+  await browser.t_clipboard.t_mock({ text: '预置', writeWait: true });
+  await page.click('#copy'); // 页面写入挂起在途（页面完成计数不前进）
+  assert.deepEqual(await browser.t_clipboard.t_calls(), [{ method: 'writeText', text: '页面写入' }], '挂起写入应在调用时入账');
+  assert.equal(await browser.t_clipboard.t_pendingWrites(), 1, '挂起中的写入应可计数');
+  assert.equal(await browser.t_clipboard.t_releaseWrites(), 1, '放行应完成挂起批次并返回条数');
+  await page.waitForFunction(() => document.querySelector('#copied')?.textContent === '3');
+  assert.equal(await browser.t_clipboard.t_readText(), '页面写入', '放行后内容应为最后一条写入');
 } finally {
-  await browser.close(); // 关停并清空单例
+  // 标准收尾：先归位替身与观察，再关停共享浏览器
+  await browser.t_clipboard.t_unmock(); // 卸载内存剪贴板并清空账本、终止挂起写入
+  await browser.t_close();              // 关停并清空共享浏览器单例
   liteServer.t_unmock();
   liteHttp.t_unmock();
+  liteFs.t_unmock();
 }
 console.log('lite-browser 示例通过');
 ```
@@ -1466,8 +1556,8 @@ try {
       + '</script>');
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  await browser.open();
-  const page = browser.page();
+  await browser.t_open();
+  const page = browser.t_page();
   await page.goto(`http://127.0.0.1:${server.port}/`);
   await page.waitForFunction(() => !!window.app);
 
@@ -1495,7 +1585,7 @@ try {
   });
   assert.equal(ticks, 2, '周期定时应随 t_tickIntervals 推进');
 } finally {
-  await browser.close();
+  await browser.t_close();
   liteServer.t_unmock();
   liteHttp.t_unmock();
   liteFs.t_unmock();
@@ -1508,6 +1598,273 @@ console.log('lite-browser-timer 页面示例通过');
 - `t_unmock()` 丢弃挂起周期，之后的新调用恢复原生，不自动重启旧周期。
 - 不依赖 addInitScript，不改写 `AbortSignal` 全局。
 - 旧的浏览器信号控制入口已移除。
+
+## lite-browser-clipboard
+
+`litenvi-node/lite-browser-clipboard.mjs` 是浏览器端剪贴板门面：页面业务显式导入它代替直接使用 `navigator.clipboard`，不改写页面全局。纯浏览器模块，不引入任何 Node 模块（页面的同源依赖资源服务把源码原样发给浏览器）。
+
+### 接口
+
+| 接口 | 说明 |
+|---|---|
+| `writeText(text)` | 写剪贴板。默认透传 `navigator.clipboard.writeText`；`t_mock()` 后写内存并按发生顺序入账 |
+| `readText()` | 读剪贴板。默认透传 `navigator.clipboard.readText`；`t_mock()` 后读内存并入账 |
+| `t_mock({ text?, writeError?, readError?, writeWait? })` | 切到内存剪贴板，返回门面自身。`text` 预置内容（缺省 `''`）；`writeError` / `readError` 注入对应方向的失败（拒绝值原样透出，通常为 Error）；`writeWait: true` 开启写入挂起闸门。重复调用是全新的内存剪贴板，不继承上一轮的预置、账本、注入与挂起 |
+| `t_unmock()` | 丢弃内存实现与调用账本，回到透传；挂起中的写入以 AbortError 明确结束 |
+| `t_calls()` | 调用账本（须先 `t_mock()`）：按发生顺序的独立副本，条目 `{ method, text }` |
+| `t_reset()` | 清空调用账本与内存内容（须先 `t_mock()`）；失败注入与挂起中的写入保留 |
+| `t_pendingWrites()` | 当前挂起条数（须先 `t_mock()`，只读） |
+| `t_releaseWrites()` | 放行当前挂起批次并关闭闸门（须先 `t_mock()`）：按调用顺序完成并返回条数，无挂起时为 0 |
+
+### 使用说明
+
+- **公共方法与测试方法的区分**：无前缀的 `writeText` / `readText` 是给页面生产代码用的公共方法；`t_mock` / `t_unmock` / `t_calls` / `t_reset` / `t_pendingWrites` / `t_releaseWrites` 是仅测试代码可用的测试专用方法。
+- **默认透传**：页面业务导入 `liteBrowserClipboard.writeText(text)` / `readText()`，原样转给 `navigator.clipboard`，保留原生 Promise 语义与报错。非安全上下文没有 `navigator.clipboard` 时，报错与页面直写 `navigator` 一致。
+- **门面不做页面业务**：`execCommand` 降级这类页面既定行为留在页面侧，门面只接管经它进来的调用；页面自己的能力探测（`if (navigator.clipboard)`）仍看真实全局。
+- **`t_mock()` 后为内存剪贴板**：不碰真实剪贴板（测试期间真实剪贴板保持原样），用例之间不串内容；写入按 `String(text)` 收敛（与原生 DOMString 语义一致），内存内容始终是字符串，未预置或 `t_reset()` 后为 `''`。重复 `t_mock()` 是全新的内存剪贴板（不继承预置、账本、注入与挂起，跨用例防残留）；`t_unmock()` 丢弃一切回到透传，挂起中的写入以 AbortError 明确结束。
+- **writeWait 闸门（写入挂起与放行）**：`t_mock({ writeWait: true })` 后 writeText 调用时即入账并返回挂起的 Promise（内容不更新，`t_pendingWrites()` 可查条数）；`t_releaseWrites()` 按调用顺序放行当前批次并关闭闸门——成功批次把内容更新为最后一条写入的文本，注入 `writeError` 时整批按失败语义拒绝（内容不更新）；放行后写入立即完成，要再挂起一批须重复 `t_mock({ writeWait: true })`。在途确认不靠真实睡眠：挂起期间 `t_calls()` 已入账、`t_pendingWrites()` 计数、`readText()` 内容未更新即可断言「未完成」；页面里 `await writeText` 的续体在放行前不会执行，放行后用页面状态断言「恰好发生一次」。
+- **观察接口只在 mock 后可用**：`t_calls()` / `t_reset()` / `t_pendingWrites()` / `t_releaseWrites()` 未 `t_mock()` 时明确拒绝。`t_calls()` 返回独立副本（改写副本不影响账本）：`writeText` 条目的 `text` 是尝试写入的文本（注入失败仍入账），`readText` 条目的 `text` 是返回内容（注入失败时为 `undefined`）。
+- **每条用例结束必须卸载**：`t_unmock()` 清空预置、账本、注入并终止挂起写入（详见 [lite-browser](#lite-browser) 的清理段）。
+- **测试驱动**：测试通常不经页面内 evaluate，而是用 `lite-browser` 的 `t_clipboard` 子对象在 Node 侧驱动同一实例（预置内容、读账本、注入失败、挂起与放行），见 [lite-browser](#lite-browser)。
+
+### 示例
+
+需真实浏览器（Playwright Chromium）——示例约定的例外。页面经同源依赖资源服务（import map + 本地模块源码）加载同一模块，页面业务经门面复制，测试在 Node 侧驱动同一实例（预置、账本、挂起与放行）：
+
+```js
+import assert from 'node:assert/strict';
+import liteFs from 'litenvi-node/lite-fs.mjs';
+import liteHttp from 'litenvi-node/lite-http.mjs';
+import liteServer from 'litenvi-node/lite-server.mjs';
+import browser from 'litenvi-node/lite-browser.mjs';
+
+// 页面必须经正常 ESM URL 加载该模块；这里由本地服务提供模块源码（未 mock 时 lite-fs 透传原生实现）
+const moduleFile = new URL(import.meta.resolve('litenvi-node/lite-browser-clipboard.mjs'));
+liteFs.t_unmock();
+liteHttp.t_unmock();
+liteServer.t_unmock();
+liteHttp.t_mock();
+liteServer.t_mock();
+try {
+  const server = liteServer.createServer((req, res) => {
+    if (req.url === '/vendor/litenvi-node/lite-browser-clipboard.mjs') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript' });
+      res.end(liteFs.readFileSync(moduleFile)); // 同源依赖资源服务：把包内模块源码发给浏览器
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<!doctype html><script type="importmap">'
+      + '{"imports":{"litenvi-node/lite-browser-clipboard.mjs":"/vendor/litenvi-node/lite-browser-clipboard.mjs"}}'
+      + '</script><button id="copy">复制</button><div id="copied">0</div><div id="ready">pending</div>'
+      + '<script type="module">\n'
+      + "import clipboard from 'litenvi-node/lite-browser-clipboard.mjs';\n"
+      + "document.getElementById('ready').textContent = 'ready';\n"
+      + "document.getElementById('copy').addEventListener('click', async () => {\n"
+      + "  await clipboard.writeText('页面写入');\n"
+      + "  document.getElementById('copied').textContent = String(Number(document.getElementById('copied').textContent || 0) + 1);\n"
+      + '});\n'
+      + '</script>');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await browser.t_open({ permissions: ['clipboard-read', 'clipboard-write'] }); // 透传用例需授予剪贴板权限
+  const page = browser.t_page();
+  await page.goto(`http://127.0.0.1:${server.port}/`);
+  await page.waitForFunction(() => document.querySelector('#ready')?.textContent === 'ready');
+
+  // t_mock 内存剪贴板：页面生产的写入被记录，真实剪贴板不被动到
+  await browser.t_clipboard.t_mock({ text: '预置内容' });
+  await page.click('#copy');
+  await page.waitForFunction(() => document.querySelector('#copied')?.textContent === '1');
+  assert.deepEqual(await browser.t_clipboard.t_calls(), [
+    { method: 'writeText', text: '页面写入' },
+  ], '页面经门面的写入应入账并从 Node 侧读到');
+  assert.equal(await browser.t_clipboard.t_readText(), '页面写入', '内存剪贴板应返回最新写入内容');
+
+  // writeWait 闸门：写入挂起在途，放行后按序完成
+  await browser.t_clipboard.t_mock({ text: '预置', writeWait: true });
+  await page.click('#copy'); // 页面写入挂起在途（页面完成计数不前进）
+  assert.deepEqual(await browser.t_clipboard.t_calls(), [{ method: 'writeText', text: '页面写入' }], '挂起写入应在调用时入账');
+  assert.equal(await browser.t_clipboard.t_pendingWrites(), 1, '挂起中的写入应可计数');
+  assert.equal(await browser.t_clipboard.t_releaseWrites(), 1, '放行应完成挂起批次并返回条数');
+  await page.waitForFunction(() => document.querySelector('#copied')?.textContent === '2');
+  assert.equal(await browser.t_clipboard.t_readText(), '页面写入', '放行后内容应为最后一条写入');
+
+  // t_unmock 后回到透传：写入命中真实剪贴板（页面授予了剪贴板权限）
+  await browser.t_clipboard.t_unmock();
+  await page.click('#copy');
+  await page.waitForFunction(() => document.querySelector('#copied')?.textContent === '3');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '页面写入', '透传写入应命中真实剪贴板');
+} finally {
+  // 标准收尾：先卸载内存剪贴板，再关停共享浏览器
+  await browser.t_clipboard.t_unmock(); // 卸载内存剪贴板并清空账本、终止挂起写入
+  await browser.t_close();              // 关停并清空共享浏览器单例
+  liteServer.t_unmock();
+  liteHttp.t_unmock();
+  liteFs.t_unmock();
+}
+console.log('lite-browser-clipboard 页面示例通过');
+```
+
+### 行为规格与边界
+
+- **未覆盖面**：不模拟「Document is not focused」等原生剪贴板的环境性失败（失败注入只支持 `writeError` / `readError` 固定值与 `writeWait` 挂起，读取方向无挂起闸门）；不提供选区、粘贴事件等其他剪贴板相关面。
+- **与 `lite-browser` 的分工**：页面端模块只管剪贴板本身；Node 侧驱动、共享页承载与前置报错在 `lite-browser`。
+- **模块级单例**：页面内同一 specifier（含动态 `import()`）共享同一实例；页面导航得到新实例，全部状态随之复位。
+
+## lite-browser-events
+
+`litenvi-node/lite-browser-events.mjs` 是浏览器端事件观察门面：在 `window` 上挂监听并按发生顺序入账，供测试确认「页面有没有拦掉浏览器默认行为」等传播结果。只观察：不改事件传播、不 `preventDefault`、不往 `window` 挂任何属性。纯浏览器模块，不引入任何 Node 模块。
+
+### 接口
+
+| 接口 | 说明 |
+|---|---|
+| `t_watch(types)` | 开始观察一组事件类型（`types` 须为非空字符串数组），在 `window` 冒泡阶段挂监听，返回门面自身。重复调用换一组类型（先摘旧监听再装新监听），已有账本保留 |
+| `t_unwatch()` | 摘除全部监听、停止记录并清空账本（读结果须在 `t_unwatch()` 之前取）；未观察时静默 no-op |
+| `t_calls()` | 调用账本（须先 `t_watch()` 过）：按发生顺序的独立副本，每条 `{ type, defaultPrevented }` |
+| `t_reset()` | 清空账本，不影响观察状态 |
+
+### 使用说明
+
+- **监听挂 `window` 冒泡阶段**：`document` 等页面处理器先跑，`window` 冒泡监听后跑，读到的 `defaultPrevented` 即页面处理结果——捕获阶段会早于页面处理器，读到的恒是处理前的值。代价是不冒泡的事件类型（如 `focus`）不会到达 `window` 冒泡阶段，因此不被观察到。
+- **观察从 `t_watch()` 起生效**：之前发生的事件不入账，测试先 `t_watch()` 再触发交互。被验证的交互用真实用户输入（如 Playwright 的 `mouse.click(x, y, { button: 'right' })`），不用合成事件。
+- **`t_calls()` 未观察过时明确拒绝**：防止漏装监听后误读空账本；`t_unwatch()` 会清空账本——共享浏览器实例跨用例复用，卸载不留残留，需要读结果的测试先 `t_calls()` 再 `t_unwatch()`。`t_calls()` 返回独立副本，`defaultPrevented` 是记录时的快照。
+- **每条用例结束必须卸载**：`t_unwatch()` 摘除监听并清空账本（详见 [lite-browser](#lite-browser) 的清理段）。
+- **测试驱动**：测试通常用 `lite-browser` 的 `t_events` 子对象在 Node 侧开始观察并读账本，见 [lite-browser](#lite-browser)。
+
+### 示例
+
+需真实浏览器（Playwright Chromium）——示例约定的例外。页面在 document 冒泡阶段拦掉右键默认菜单（页面业务形态），测试经 Node 侧驱动观察拦截结果：
+
+```js
+import assert from 'node:assert/strict';
+import liteFs from 'litenvi-node/lite-fs.mjs';
+import liteHttp from 'litenvi-node/lite-http.mjs';
+import liteServer from 'litenvi-node/lite-server.mjs';
+import browser from 'litenvi-node/lite-browser.mjs';
+
+const moduleFile = new URL(import.meta.resolve('litenvi-node/lite-browser-events.mjs'));
+liteFs.t_unmock();
+liteHttp.t_unmock();
+liteServer.t_unmock();
+liteHttp.t_mock();
+liteServer.t_mock();
+try {
+  const server = liteServer.createServer((req, res) => {
+    if (req.url === '/vendor/litenvi-node/lite-browser-events.mjs') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript' });
+      res.end(liteFs.readFileSync(moduleFile));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end('<!doctype html><script type="importmap">'
+      + '{"imports":{"litenvi-node/lite-browser-events.mjs":"/vendor/litenvi-node/lite-browser-events.mjs"}}'
+      + '</script><script>document.addEventListener(\'contextmenu\', (event) => event.preventDefault());</script>');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await browser.t_open();
+  const page = browser.t_page();
+  await page.goto(`http://127.0.0.1:${server.port}/`);
+
+  // 测试在 Node 侧开始观察，用真实右键触发页面业务，读拦截结果
+  await browser.t_events.t_watch(['contextmenu']);
+  await page.mouse.click(10, 10, { button: 'right' });
+  assert.deepEqual(await browser.t_events.t_calls(), [
+    { type: 'contextmenu', defaultPrevented: true },
+  ], '页面拦掉的右键应记录 defaultPrevented=true');
+  await browser.t_events.t_unwatch();
+  await browser.t_events.t_reset();
+} finally {
+  await browser.t_close();
+  liteServer.t_unmock();
+  liteHttp.t_unmock();
+  liteFs.t_unmock();
+}
+console.log('lite-browser-events 页面示例通过');
+```
+
+### 行为规格与边界
+
+- **未覆盖面**：不记录事件的其他字段（坐标、目标元素等），不观察不冒泡的事件类型，不提供捕获阶段监听；需要这些时在用例内用浏览器公开接口自行补充。
+- **与 `lite-browser` 的分工**：页面端模块只管事件账本；Node 侧驱动、共享页承载与前置报错在 `lite-browser`。
+- **模块级单例**：页面内同一 specifier（含动态 `import()`）共享同一实例；页面导航得到新实例，监听与账本随之消失。
+
+## lite-ai-agent
+
+`litenvi-node/lite-ai-agent.mjs` 模拟 Agent 宿主与应用交互：调用工具时，适配器自行运行执行前钩子、工具效果和执行后钩子。它不调用模型，也不启动真实 Agent 客户端。文件、命令和钩子全部经过 lite 门面，未 mock 时会产生真实 I/O。
+
+### 初始化与工具接口
+
+工具与补丁实现位于 `scripts/lib/i-ai-agent-tools.mjs` 和 `scripts/lib/i-ai-agent-patch.mjs`，由门面注入文件、进程和时钟依赖。公开工具方法显式定义在 `lite-ai-agent.mjs`，内部模块只提供 `i_` 协作方法，不将内部对象展开为公开接口。它们随包发布，但没有公开子路径；包名导入受 `exports` 限制，直接磁盘路径访问不属于公开接口。
+
+唯一模块入口为 `initAdapter({ protocol = 'zcode', hooks?, pluginRoot?, cwd?, env? })`。每次调用创建独立实例，配置、文件读取状态和命令会话互不共享；不再公开协议登记表、配置加载、宿主构建或事件分发方法。
+
+`hooks` 可省略；给出时是完整的 `{ hooks: { PreToolUse: [...] } }` 配置对象或 JSON 文件路径。初始化会读取、校验并快照配置。`cwd` 缺省为初始化时的当前目录，须为绝对路径。`env` 为字符串环境增量，`pluginRoot` 提供 `PLUGIN_ROOT` 和 `ZCODE_PLUGIN_ROOT`。工具成功结果直接返回，不附加统一的 `value`、`blocked` 包装。
+
+| 宿主 | 工具 | 当前支持的调用面 |
+|---|---|---|
+| codex | `exec_command({ cmd, workdir?, yield_time_ms? })` | 执行命令，返回 `{ output, exit_code, wall_time_seconds, session_id? }`。未结束时 `exit_code` 为 null，带会话号；非零退出仍返回结果 |
+| codex | `write_stdin({ session_id, chars?, yield_time_ms? })` | 向当前实例的会话写输入或轮询增量输出。单独的 Ctrl-C 字符发送 SIGINT；完成后删除会话，不重复运行完成钩子 |
+| codex | `apply_patch(patchText)` | 接受 freeform 补丁字符串，返回成功说明文本 |
+| zcode | `Bash({ command, timeout?, description? })` | 前台命令，超时单位毫秒，返回 `stdout`、`stderr`、`status`、`exitCode?`、`signal?`、`timedOut`、`interrupted` |
+| zcode | `Read({ file_path, offset?, limit? })` | UTF-8 文本读取，返回 `type: 'text'`、`filePath`、`content`、`numLines`、`startLine`、`totalLines`；当前 offset 从 1 开始 |
+| zcode | `Write({ file_path, content })` | 创建或覆盖文件，返回 `type: 'create'|'update'`、`filePath`、`content`、`structuredPatch`、`originalFile` |
+| zcode | `Edit({ file_path, old_string, new_string, replace_all? })` | 精确替换，返回 `filePath`、`oldString`、`newString`、`originalFile`、`structuredPatch`、`userModified`、`replaceAll` |
+| zcode | `apply_patch({ patch_text })` | 返回 `files`、`structuredPatch`、`summary`，保留 ZCode 的对象入参和返回形状 |
+
+文件工具的 `file_path` 须为绝对路径。覆盖或编辑既有文件前，同一实例须先 Read；读取后被外部修改则须重读。自身 Write/Edit 会更新已知文件内容。Edit 的旧文本须存在，多处匹配须显式 `replace_all: true`。
+
+### hooks 行为
+
+- ZCode 保留工具名及原始入参。Codex 的 `exec_command` 在 hooks 中映射为 `Bash` 和 `{ command }`，`workdir` 同时决定钩子及命令目录；`write_stdin` 延续原命令，不创建新的终端调用事件。
+- Codex 补丁的规范名是 `apply_patch`，输入 `{ command: patchText }`，matcher 也可以用 `Edit` 或 `Write` 别名；ZCode 补丁输入仍为 `{ patch_text }`。通过终端写文件只触发终端工具事件。
+- 工具执行前触发 PreToolUse，完成后触发 PostToolUse，后者包含 `tool_response`。非零命令退出仍是命令结果。ZCode 工具抛错触发 PostToolUseFailure，载荷包含 `error`，随后保留原异常抛出。
+- `process` handler 使用 command/args、`${ZCODE_PLUGIN_ROOT}` 字面占位符与毫秒 `timeoutMs`；`command` handler 使用 shell-quote 拆分命令串、变量展开与秒 `timeout`。钩子命令串不支持管道、重定向、通配等 Shell 语法；工具执行的命令串则交由 lite-child_process 的 Shell 能力处理。
+- ZCode matcher 自动整词锚定；Codex matcher 直接作为正则。命中条目的全部 handler 先校验，再依配置顺序执行。
+- 退出码 2、结构化 `permissionDecision: 'deny'` 或 `decision: 'block'` 拒绝工具调用，Promise 抛出带 `code: 'HOOK_BLOCKED'` 的错误。执行前拒绝不执行工具；执行后拒绝不能撤销已经产生的效果。结构化 `updatedInput` 用于随后的工具执行，执行阶段再次校验参数。
+- 钩子其他非零退出、信号或超时为非阻断错误；无法启动属于装配错误，直接抛出。钩子超时采用 lite-child_process 的时钟，可注入 lite-timer。
+
+### 基线与明确边界
+
+契约核对日期：2026-11-30。本机 Codex App 内置 CLI `0.171.0-alpha.13.2`；ZCode `4.0.0`，其工具输入和结构化输出核对自安装包 `Contents/Resources/glm/zcode.cjs` 的工具 schema。Codex 工具与 hook 名称映射另参照 [官方 hooks 文档](https://learn.chatgpt.com/docs/hooks)。这是宿主工具的可测试子集，不保证所有客户端版本的完整结果相同。
+
+当前不模拟：模型循环、权限审批 UI、完整 session/transcript/审计上下文、MCP 或其他远程工具、PTY、Shell/login 选择、按模型 token 截断、ZCode 后台命令、图片/PDF/编码转换、模糊编辑匹配、后台钩子、交互式 ask 与 continue:false。相关参数明确报错。没有 `runCmd`、`remoteCall` 或 `destroyAdapter`。长时间命令由调用方完成轮询或发送 Ctrl-C，卸载内存子进程世界会清理在途命令。
+
+补丁支持 Add/Update/Delete/Move、顺序上下文块和 End of File 标记；按完整行精确匹配，不实现宿主的空白容错和模糊匹配。全部目标先校验再写入，重复目标或上下文错误不会留下此前文件的部分修改；不保证真实文件系统写入失败时的事务回滚。结构化差异复用 npm `diff@9.0.0`（BSD-3-Clause），不复制其源码。
+
+### 示例
+
+```js
+import assert from 'node:assert/strict';
+import liteFs from 'litenvi-node/lite-fs.mjs';
+import liteChildProcess from 'litenvi-node/lite-child_process.mjs';
+import { t_install as t_installOs } from 'litenvi-node/lite-cmd-os.mjs';
+import { initAdapter } from 'litenvi-node/lite-ai-agent.mjs';
+
+liteChildProcess.t_unmock();
+liteFs.t_unmock();
+liteFs.t_mock({ exclude: ['/usr'] });
+liteChildProcess.t_mock();
+t_installOs();
+try {
+  liteFs.mkdirSync('/mock/project', { recursive: true });
+  const codex = initAdapter({ protocol: 'codex', cwd: '/mock/project' });
+  const result = await codex.exec_command({ cmd: 'echo hello' });
+  assert.equal(result.output, 'hello\n');
+  assert.equal(result.exit_code, 0);
+
+  const zcode = initAdapter({ protocol: 'zcode', cwd: '/mock/project' });
+  const created = await zcode.Write({ file_path: '/mock/project/a.txt', content: 'before' });
+  assert.equal(created.type, 'create');
+  await zcode.Edit({ file_path: '/mock/project/a.txt', old_string: 'before', new_string: 'after' });
+  assert.equal(liteFs.readFileSync('/mock/project/a.txt', 'utf8'), 'after');
+} finally {
+  liteChildProcess.t_unmock();
+  liteFs.t_unmock();
+}
+```
+
+旧调用方需要迁移：`createHost/dispatchToolCall/invokeTool/runHooks/registerAdapter/getAdapter/loadHookConfig` 已移除。应用应按所模拟宿主调用具体工具，不能把仅执行守卫的旧 helper 直接改名后当成完整工具调用。
 
 ## 完整用例模板
 
@@ -1602,6 +1959,6 @@ test('报告器：读取内存任务并输出汇总', async function testReportR
 
 **测试专用接口**：`t_mock/t_unmock/t_inject`、`lite-fs` 的 `t_isPassthrough` 与 `t_stageStdin/t_releaseStdin`、子进程的 `t_calls/t_reset`、服务端的 `t_port/t_requests/t_resetRequests`、进程的 `t_exitCodes`、Node 时钟的 `t_advanceMs`、浏览器时钟的 `t_fireSingalTimeout/t_tickIntervals`、命令管理器的 `t_defineUserCommand/t_defined`、命令集的 `t_install/t_commands`，以及命令句柄的 `t_inject/t_onRun/t_impl`。不保留旧的无前缀别名；时钟具名导出也使用新名称。原生 API 和请求/响应数据字段保持原名。
 
-**内部接口**（调用方不应触碰）：`mgr.i_defineCommand/i_resolve`、命令条目的 `i_takeFault/i_runSync`、`liteProcess` 模块的 `i_commandContext`、`liteChildProcess.i_signal`、`lite-fs` 的 `i_stageStdin/i_releaseStdin/i_isMemoryPath/i_memoryToken`，以及 `i-http-transport.mjs` 的所有 `i_` 接口。HTTP 服务路由由服务端向 transport 登记，客户端和 socket 前端通过同一管线分派。`lite-cmd-node/-os` 只导出测试专用的 `t_install()` 与 `t_commands()`，命令表与 Node 路径常量不对外导出；`lite-cmd-git` 只导出测试专用的 `t_install()`，仅显式调用后安装命令，不导出原始命令条目。`f_installArgv`、`f_liveRequests` 与 exec/shell 辅助方法保持文件内私有；`lite-cmd-mgr` 的 `f_install()` 仅在本文件内使用，不挂到默认导出对象。
+**内部接口**（调用方不应触碰）：`mgr.i_defineCommand/i_resolve`、命令条目的 `i_takeFault/i_runSync`、`liteProcess` 模块的 `i_commandContext`、`liteChildProcess.i_signal`、`lite-fs` 的 `i_bindStdinScope/i_stageStdin/i_releaseStdin/i_isMemoryPath/i_memoryToken`，以及 `i-http-transport.mjs` 的所有 `i_` 接口。HTTP 服务路由由服务端向 transport 登记，客户端和 socket 前端通过同一管线分派。`lite-cmd-node/-os` 只导出测试专用的 `t_install()` 与 `t_commands()`，命令表与 Node 路径常量不对外导出；`lite-cmd-git` 只导出测试专用的 `t_install()`，仅显式调用后安装命令，不导出原始命令条目。`f_installArgv`、`f_liveRequests` 与 exec/shell 辅助方法保持文件内私有；`lite-cmd-mgr` 的 `f_install()` 仅在本文件内使用，不挂到默认导出对象。
 
-**公共接口的边界**：`t_mock()` 返回公共门面，私有运行态不作为返回值暴露。`isMocked()` 是公开的状态查询；`liteFs.markPersistent()` 是公开的持久目录配置，均允许测试使用。命令实现（含 `t_defineUserCommand` 的实现对象）统一声明 `i_run/i_runSync`，仅供包内执行层分派，不保留 `run/runSync` 别名。外部调用方使用 `child_process` 的 `spawn/spawnSync`、`exec/execSync` 或 `execFile/execFileSync` 执行命令；`mgr.command(...)` 同时供包内执行层查询命令；测试通过该句柄配置 `t_inject/t_onRun`。
+**公共接口的边界**：`t_mock()` 返回公共门面，私有运行态不作为返回值暴露。`isMocked()` 是公开的状态查询；`liteFs.markPersistent()` 是公开的持久目录配置，均允许测试使用。命令实现（含 `t_defineUserCommand` 的实现对象）统一声明 `i_run/i_runSync`，仅供包内执行层分派，不保留 `run/runSync` 别名。外部调用方使用 `child_process` 的 `spawn/spawnSync`、`exec/execSync` 或 `execFile/execFileSync` 执行命令；`mgr.command(...)` 同时供包内执行层查询命令；测试通过该句柄配置 `t_inject/t_onRun`。`lite-ai-agent` 只导出公共接口（没有 `t_` 与 `i_` 接口）：工具结果对象是普通数据，不继承接口访问级别，仅 `initAdapter` 为模块入口，具体工具随宿主返回；配置加载与事件分发不公开。

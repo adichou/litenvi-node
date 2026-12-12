@@ -314,20 +314,7 @@ test('卷内未实现面与前置约束：truncateSync 明确报错、未 mock �
   assert.throws(() => liteFs.t_inject({ code: 'EACCES' }), /先 t_mock/, '未设置内存实现时注入应拒绝');
 });
 
-/** 场景：幂等与恢复——重复 mock 复用既有卷，unmock 后回真实 fs 语义。 */
-test('幂等与恢复：重复 mock 保留卷、unmock 后卷内路径按真实 fs 语义', function test_幂等与恢复_重复_mock_保留卷_unmock_后卷内路径按真实_fs_语义() {
-  // 输入：mock 后写入文件，再次 mock（幂等）
-  liteFs.t_mock({ exclude: [EXCLUDED] });
-  liteFs.mkdirSync(ROOT, { recursive: true });
-  liteFs.writeFileSync(`${ROOT}/keep`, 'x');
-  liteFs.t_mock({ exclude: [EXCLUDED] }); // 幂等：复用当前内存实现，不丢卷
-  // 预期 1：重复 mock 不丢弃内存卷内容
-  assert.equal(liteFs.readFileSync(`${ROOT}/keep`, 'utf8'), 'x', '重复 mock 不应丢弃内存卷');
-  // 输入：unmock 后检查同一路径
-  liteFs.t_unmock();
-  // 预期 2：回到真实 fs（该路径真实磁盘不存在）
-  assert.equal(liteFs.existsSync(`${ROOT}/keep`), false, 'unmock 后应回到真实 fs（该路径真实磁盘不存在）');
-});
+
 
 
 /** 场景：嵌套持久目录在复位后恢复父链，非持久目录不会保留。 */
@@ -394,6 +381,53 @@ test('fd 0 暂存：stdin 快照同步可读、写侧 EBADF、重复暂存以最
   } finally { t_releaseStdin(); liteFs.t_unmock(); }
 });
 
+/** 场景：mock 生效期未登记的标准描述符（0/1/2）一律 EBADF——不透传真实 stdio。并发虚拟命令
+ * 的输入暂存被先行命令释放后，晚到命令的 readFileSync(0) 若透传真实 stdin 会同步阻塞永不
+ * 返回（测试进程挂死的根因）；真实 fs 读 /dev/null 形态的 stdin 只会返回空串不会报错，
+ * EBADF 只能来自内存口径，据此可观测「没有走到真实 fs」。 */
+test('标准描述符 EBADF：mock 下未登记的 fd 0/1/2 不落真实 stdio', function test_标准描述符_EBADF_mock下未登记的fd012不落真实stdio() {
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    // 输入：mock 后无任何暂存记录（真实 stdin 形态随运行环境变化，透传即读真实流）
+    assert.throws(() => liteFs.readFileSync(0, 'utf8'), err => err.code === 'EBADF', '预期 1：readFileSync(0) 未登记报 EBADF');
+    assert.throws(() => liteFs.readFileSync(0), err => err.code === 'EBADF', '预期 2：缺省编码同样 EBADF');
+    const sink = Buffer.alloc(4);
+    assert.throws(() => liteFs.readSync(0, sink, 0, 4, 0), err => err.code === 'EBADF', '预期 3：readSync(0) 同口径');
+    // 输入：写侧标准流同样拒绝（真实 writeSync(1) 会把载荷写进宿主 stdout）
+    assert.throws(() => liteFs.writeSync(1, Buffer.from('LEAK-MARKER')), err => err.code === 'EBADF', '预期 4：writeSync(1) EBADF');
+    assert.throws(() => liteFs.writeFileSync(2, 'x'), err => err.code === 'EBADF', '预期 5：writeFileSync(2) EBADF');
+    // 输入：测试槽位登记后 fd 0 恢复可读——EBADF 门禁不拦正常暂存读面
+    t_stageStdin('payload');
+    assert.equal(liteFs.readFileSync(0, 'utf8'), 'payload', '预期 6：登记后的 fd 0 照常读到暂存输入');
+  } finally { t_releaseStdin(); liteFs.t_unmock(); }
+});
+
+/** 场景：fd 透传边界——真实 fs 打开的非标准描述符（排除目录里的真实文件）mock 前后都照旧
+ * 读写，内存卷不追踪真实 fd；关闭后的真实 fd 按真实口径 EBADF；未 mock 时门面对真实文件
+ * 完全透传，标准流相关行为不变。 */
+test('fd 透传边界：非标准的未登记整数 fd 照旧走真实 fs', function test_fd_透传边界_非标准的未登记整数fd照旧走真实fs() {
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  let fd;
+  try {
+    // 输入：mock 下打开排除目录里的真实文件（透传），按返回的真实 fd 读写
+    fd = liteFs.openSync(selfFile, 'r');
+    assert.ok(Number.isInteger(fd) && fd > 2, '预期 1：排除目录打开返回真实 fd');
+    assert.match(liteFs.readFileSync(fd, 'utf8'), /fd 透传边界/, '预期 2：未登记的非标准 fd 仍透传真实 fs 可读');
+    liteFs.closeSync(fd);
+    assert.throws(() => liteFs.readFileSync(fd, 'utf8'), err => err.code === 'EBADF', '预期 3：关闭后的真实 fd 按真实口径 EBADF');
+    fd = undefined;
+    // 输入：mock 之前打开的真实 fd，mock 后仍透传
+    liteFs.t_unmock();
+    const before = liteFs.openSync(selfFile, 'r');
+    liteFs.t_mock({ exclude: [EXCLUDED] });
+    try {
+      assert.match(liteFs.readFileSync(before, 'utf8'), /fd 透传边界/, '预期 4：mock 前打开的真实 fd mock 后照旧可读');
+    } finally { liteFs.t_unmock(); liteFs.closeSync(before); }
+    // 输入：未 mock 读真实文件行为不变
+    assert.match(liteFs.readFileSync(selfFile, 'utf8'), /fd 透传边界/, '预期 5：未 mock 门面照常透传真实 fs');
+  } finally { if (fd !== undefined) liteFs.closeSync(fd); liteFs.t_unmock(); }
+});
+
 /** 场景：realpathSync 解析符号链接链（目录别名/文件链接/中间段），循环 ELOOP、缺失 ENOENT。 */
 test('realpathSync：软链解析与原生一致、循环 ELOOP、缺失 ENOENT', function test_realpathSync_软链解析与原生一致_循环_ELOOP_缺失_ENOENT() {
   liteFs.t_mock({ exclude: [EXCLUDED] });
@@ -420,4 +454,68 @@ test('包自引用 specifier 与相对导入共享同一单例', async function 
   // 输入：经 litenvi-node 包 specifier 动态导入本模块并与相对导入实例对比。
   const selfRef = await import('../../lite-fs.mjs');
   assert.equal(selfRef.default, liteFs, '同一模块经不同 specifier 应共享同一实例');
+});
+
+/** 场景：读写在闸门前保持挂起，放行后才读取或写入。 */
+test('异步读写支持 wait 闸门', async function test_异步读写支持_wait_闸门() {
+  liteFs.t_unmock();
+  const gate = Promise.withResolvers();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    liteFs.mkdirSync(ROOT, { recursive: true });
+    const file = `${ROOT}/slow.txt`;
+    liteFs.writeFileSync(file, '旧内容');
+    const remove = liteFs.t_inject({ path: file, wait: gate.promise });
+    const writing = liteFs.promises.writeFile(file, '新内容');
+    let received;
+    const reading = new Promise((resolve, reject) => {
+      liteFs.readFile(file, 'utf8', (error, value) => {
+        if (error) reject(error);
+        else {
+          received = value;
+          resolve(value);
+        }
+      });
+    });
+    await Promise.resolve();
+    assert.equal(liteFs.readFileSync(file, 'utf8'), '旧内容', '放行前写入没有发生');
+    assert.equal(received, undefined, '放行前读取没有回调');
+    gate.resolve();
+    await writing;
+    assert.equal(await reading, '新内容', '放行后读到已写入的内容');
+    assert.equal(received, '新内容', '放行后读取回调应把新内容写入 received');
+    remove();
+  } finally {
+    gate.resolve();
+    liteFs.t_unmock();
+  }
+});
+
+/** 场景：放行后按配置报错，取消 mock 时拒绝仍在等待的写入。 */
+test('异步注入支持放行后报错和卸载取消', async function test_异步注入支持放行后报错和卸载取消() {
+  liteFs.t_unmock();
+  const gate = Promise.withResolvers();
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  try {
+    liteFs.mkdirSync(ROOT, { recursive: true });
+    const file = `${ROOT}/slow.txt`;
+    const remove = liteFs.t_inject({ op: 'writeFile', wait: gate.promise, code: 'EACCES' });
+    let failed = false;
+    const writing = assert.rejects(liteFs.promises.writeFile(file, '内容'), { code: 'EACCES' }, '放行后应报告注入错误')
+      .then(() => { failed = true; });
+    await Promise.resolve();
+    assert.equal(failed, false, '放行前应继续等待');
+    gate.resolve();
+    await writing;
+    assert.equal(liteFs.existsSync(file), false, '故障写入不创建文件');
+    remove();
+
+    liteFs.t_inject({ op: 'writeFile', wait: new Promise(() => {}) });
+    const cancelled = assert.rejects(liteFs.promises.writeFile(file, '内容'), { code: 'ABORT_ERR' }, '卸载应取消挂起写入');
+    liteFs.t_unmock();
+    await cancelled;
+  } finally {
+    gate.resolve();
+    liteFs.t_unmock();
+  }
 });

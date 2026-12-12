@@ -4,7 +4,8 @@
 // 脚本经普通 import 在宿主内执行，不启动真实子进程，也不使用 VM 模块加载器。
 // AsyncLocalStorage 将 process、console、定时器及服务调用路由到当前虚拟命令；
 // 不包装原生 fs：自研脚本显式使用 lite-fs 访问内存卷，原生 fs 的方法与 ESM 导出保持不变。
-// spawn 输入运行期暂存为 fd 0（lite-fs 管道型记录），脚本内 liteFs.readFileSync(0) 同步可读。
+// spawn 输入运行期暂存为 fd 0（lite-fs 管道型记录，按本次运行令牌隔离——并发命令各读
+// 各的输入，结束释放只删自己的记录），脚本内 liteFs.readFileSync(0) 同步可读。
 // 入口 URL 带运行序号以重新执行入口，依赖保持原生 import 缓存与共享全局语义。
 // 文件存在性检查显式经 lite-fs；真实源码必须由调用方列入 exclude，运行数据继续留内存。
 // --test 使用独立 Worker 中的原生 node:test（isolation:none），支持显式文件、名称筛选、
@@ -20,7 +21,13 @@
 // 码透传，未登记命令报 127；-- 之后的参数原样追加到脚本 argv。同步面要求嵌套命令提供同步
 // 实现，仅异步的命令（如 node 脚本）报 127。不实现 pre/post 生命周期钩子、npm test/start 等
 // 别名、node_modules/.bin PATH 前缀与 npm_* 环境变量——这些面明确报错，防止静默偏差。
-// 本地 npm 命令在本文件实现：npm pack 明确报错；install -g 链接本地源码目录并创建 bin
+// npm pack 为本地包生成可读取的内存快照，支持 --pack-destination、--json、--dry-run
+// 和 --ignore-scripts；快照文件名沿用 .tgz，文件内容为带 Base64 字节的 JSON，不执行打包脚本。
+// npm publish 提交包快照到当前内存卷的模拟仓库；npm view 查询指定包的精确版本。
+// 仓库依地址隔离，不触网；权限和传输故障由命令注入驱动。
+// 项目 install/ci 支持 --no-audit、--no-fund，仅校验已准备的依赖；ci 还要求有效锁文件。
+// 不执行审计、不清理 node_modules、不下载依赖。
+// install -g 链接本地源码目录并创建 bin
 // 链接；uninstall -g 清理包和仍归本包所有的链接。仅 Unix 布局，所有写入落内存域；
 // 不联网、不安装依赖、不执行生命周期；已准备的必需依赖检查通过后，将 bin 登记为当前卷的
 // 命令。标准 Node shebang 转调虚拟 Node，真实源码须在 exclude；#!/bin/sh 转调虚拟 Shell，
@@ -40,12 +47,13 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
-import { i_stageStdin, i_releaseStdin, i_isMemoryPath } from './lite-fs.mjs';
+import { i_stageStdin, i_releaseStdin, i_bindStdinScope, i_isMemoryPath, i_memoryToken } from './lite-fs.mjs';
 import liteServer from './lite-server.mjs';
 import liteChildProcess from './lite-child_process.mjs';
 import mgr from './lite-cmd-mgr.mjs';
 import { ProcessExitError } from './lite-process-exit-error.mjs';
 import { promisify, inspect } from 'node:util';
+import { i_npmPackFiles } from './lib/i-npm-pack-files.mjs';
 
 // 私有：node 命令注册路径——登记表键与安装幂等判定用；进程门面的 execPath 视图经 mgr
 // 通用寻址取命令条目的 execPath 接口，不再依赖本常量导出。
@@ -58,6 +66,12 @@ const f_currentRuntime = () => { const runtime = f_execution.getStore(); return 
 const f_hostProcess = process;
 const f_active = new Set();
 let f_restoreBoundaries, f_sequence = 0;
+// fd 0 暂存的作用域解析（包内协作）：lite-fs 在 fd 0 读面经此取得当前在途虚拟命令的运行
+// 令牌（运行结束即 undefined），stdin 暂存按命令隔离的查询侧由本模块持有——执行上下文在
+// lite-cmd-node，依赖倒置让 lite-fs 保持仅依赖 node:fs/node:path，不引 async_hooks。
+// 同一 AsyncLocalStorage 实例的上下文会传播进动态 import 的模块体，脚本内同步读 fd 0
+// 可正确归属到所在命令。
+i_bindStdinScope(f_currentRuntime);
 
 // 替换只在有脚本运行时保留；宿主调用以及其他异步上下文始终走原来的实现。
 // 私有方法：仅在本文件实现中使用，不导出。
@@ -289,8 +303,9 @@ function f_runNode(plan, ctx, child) {
     const runtime = { finished: false };
     // spawn 输入暂存为 fd 0：脚本内 liteFs.readFileSync(0) 同步读到 options.input 快照
     //（异步 spawn 经 ctx.options.input、同步命令经 ctx.input；流式 stdin 语义仍由
-    // child.stdin 承担，暂存不消费流）。
-    i_stageStdin(ctx.input ?? ctx.options?.input);
+    // child.stdin 承担，暂存不消费流）。暂存以本次运行令牌（runtime）隔离：并发命令各读
+    // 各的输入，结束释放只删自己的记录，不依赖「虚拟命令串行执行」的旧假定。
+    i_stageStdin(ctx.input ?? ctx.options?.input, runtime);
     let mainDone = false, importing = false, check;
     const stdout = child.stdout, stderr = child.stderr;
     const console = new Console({ stdout, stderr, colorMode: false });
@@ -324,7 +339,7 @@ function f_runNode(plan, ctx, child) {
     // 私有方法：仅在本文件实现中使用，不导出。
     const f_dispose = () => {
         runtime.finished = true;
-        i_releaseStdin(); // 释放 fd 0 暂存，防跨运行残留串读
+        i_releaseStdin(runtime); // 只释放自己的 fd 0 暂存，防跨运行残留串读（并发命令互不影响）
         f_hostTimers.clearImmediate(check);
         for (const handle of pending) { f_hostTimers.clearTimeout(handle); f_hostTimers.clearImmediate(handle); }
         pending.clear();
@@ -640,6 +655,7 @@ function f_npmOptions(argv, ctx) {
         else if (arg === '--json') out.json = true;
         else if (arg === '--dry-run') out.dryRun = true;
         else if (arg === '--ignore-scripts') out.ignoreScripts = true;
+        else if (['install', 'ci'].includes(out.command) && ['--no-audit', '--no-fund'].includes(arg)) continue;
         else if (arg === '--install-links') out.installLinks = true;
         else if (arg === '--prefix') {
             if (!argv[i + 1] || argv[i + 1].startsWith('-')) throw new Error(`${arg} 需要路径`);
@@ -821,17 +837,174 @@ function f_npmUninstall(options) {
     return 'removed 1 package\n';
 }
 
-// 私有：npm 本地命令统一处理，未匹配返回 undefined，失败转换为非零命令结果。
-function f_npmLocalResult(argv, ctx) {
-    if (!['pack', 'install', 'uninstall'].includes(argv[0])) return undefined;
+// 私有：解析打包参数，按目标包的清单归集文件后一次性写入内存快照。
+function f_npmPack(argv, ctx) {
+    let source;
+    let destination = ctx.cwd();
+    let dryRun = false;
+    let json = false;
+    let ignoreScripts = false;
+    for (let i = 1; i < argv.length; i++) {
+        const arg = argv[i];
+        if (arg === '--dry-run') dryRun = true;
+        else if (arg === '--json') json = true;
+        else if (arg === '--ignore-scripts') ignoreScripts = true;
+        else if (arg === '--pack-destination' || arg.startsWith('--pack-destination=')) {
+            destination = arg === '--pack-destination' ? argv[++i] : arg.slice('--pack-destination='.length);
+            if (!destination || destination.startsWith('-')) throw new Error('--pack-destination 需要路径');
+        } else if (arg.startsWith('-')) throw new Error('pack 选项未实现：' + arg);
+        else if (source !== undefined) throw new Error('npm pack 每次只支持一个本地包目录');
+        else source = arg;
+    }
+
+    const root = f_npmSource(source, ctx.cwd());
+    let pkg;
+    let bins;
     try {
-        if (argv[0] === 'pack') throw new Error('不支持 npm pack：当前模拟环境仅支持本地目录安装与卸载，不实现打包和解包。请使用 npm install -g <本地源码目录>');
+        const manifest = path.join(root, 'package.json');
+        if (!liteFs.lstatSync(manifest).isFile()) throw new Error('需要普通文件');
+        ({ pkg, bins } = f_npmManifest(liteFs.readFileSync(manifest, 'utf8')));
+    } catch (error) {
+        throw new Error('无法读取 package.json：' + error.message, { cause: error });
+    }
+    const bundled = pkg.bundleDependencies ?? pkg.bundledDependencies;
+    if (bundled === true || bundled?.length) throw new Error('npm pack 未实现捆绑依赖');
+    if (!ignoreScripts && ['prepack', 'prepare', 'postpack'].some(name => pkg.scripts?.[name]))
+        throw new Error('npm pack 未实现生命周期脚本，请显式使用 --ignore-scripts');
+
+    const filename = pkg.name.replace(/^@/, '').replace('/', '-') + '-' + pkg.version + '.tgz';
+    const target = path.resolve(ctx.cwd(), destination, filename);
+    const collected = i_npmPackFiles(liteFs, root, pkg, bins, target);
+    const paths = [...collected.keys()].sort();
+    const files = paths.map(name => ({ path: name, size: collected.get(name).length }));
+    const summary = {
+        id: pkg.name + '@' + pkg.version, name: pkg.name, version: pkg.version, filename,
+        files, entryCount: files.length, unpackedSize: files.reduce((total, file) => total + file.size, 0),
+    };
+    if (!dryRun) {
+        f_npmRequireMemory(target);
+        const snapshot = Object.fromEntries(paths.map(name => [name, collected.get(name).toString('base64')]));
+        liteFs.writeFileSync(target, JSON.stringify({ format: 'lite-npm-pack-v1', name: pkg.name, version: pkg.version, files: snapshot }));
+    }
+    return (json ? JSON.stringify([summary], null, 2) : filename) + '\n';
+}
+
+// 私有：模拟仓库随内存卷隔离和回收，可通过正常发布命令预置版本。
+const f_npmRegistryWorlds = new WeakMap();
+const f_npmExactVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9a-z-]+(?:\.[0-9a-z-]+)*)?(?:\+[0-9a-z-]+(?:\.[0-9a-z-]+)*)?$/i;
+
+function f_npmRegistryOptions(argv) {
+    const options = { args: [] };
+    for (let i = 1; i < argv.length; i++) {
+        const arg = argv[i];
+        if (arg === '--json') options.json = true;
+        else if (arg === '--registry' || arg.startsWith('--registry=')) {
+            options.registry = arg === '--registry' ? argv[++i] : arg.slice('--registry='.length);
+            if (!options.registry || options.registry.startsWith('-')) throw new Error('--registry 需要仓库地址');
+        } else if (arg.startsWith('-')) throw new Error(argv[0] + ' 选项未实现：' + arg);
+        else options.args.push(arg);
+    }
+    return options;
+}
+
+function f_npmRegistryUrl(value) {
+    let url;
+    try { url = new URL(value); } catch { throw new Error('npm 仓库地址无效，需要 HTTP(S) URL'); }
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash)
+        throw new Error('npm 仓库地址需要不含凭据、查询和片段的 HTTP(S) URL');
+    return url.href.replace(/\/+$/, '') + '/';
+}
+
+function f_npmPublishSnapshot(source, ctx) {
+    if (!source?.endsWith('.tgz')) throw new Error('npm publish 需要由模拟打包生成的本地 .tgz 包快照');
+    const file = f_npmSource(source, ctx.cwd());
+    if (!i_isMemoryPath(file)) throw new Error('npm publish 只读取内存卷中的包快照');
+    try {
+        if (!liteFs.lstatSync(file).isFile()) throw new Error('需要普通文件');
+        const snapshot = JSON.parse(liteFs.readFileSync(file, 'utf8'));
+        const manifest = snapshot?.files?.['package.json'];
+        if (snapshot?.format !== 'lite-npm-pack-v1' || typeof manifest !== 'string')
+            throw new Error('缺少模拟打包格式或 package.json');
+        const { pkg } = f_npmManifest(Buffer.from(manifest, 'base64').toString('utf8'));
+        if (pkg.name !== snapshot.name || pkg.version !== snapshot.version || !f_npmExactVersion.test(pkg.version))
+            throw new Error('包名或版本与 package.json 不一致或无效');
+        return pkg;
+    } catch (error) {
+        throw new Error('无效包快照：' + error.message, { cause: error });
+    }
+}
+
+function f_npmRegistryCommand(argv, ctx) {
+    const world = i_memoryToken();
+    if (!world) throw new Error('npm 模拟仓库需要启用 lite-fs 内存卷');
+    const options = f_npmRegistryOptions(argv);
+    const env = ctx.options?.env ?? ctx.env;
+    let pkg;
+    let name;
+    let version;
+    if (argv[0] === 'publish') {
+        if (options.args.length !== 1) throw new Error('用法：npm publish <包快照.tgz>');
+        pkg = f_npmPublishSnapshot(options.args[0], ctx);
+        if (pkg.private === true) throw Object.assign(new Error('不能发布 private 包'), { code: 'EPRIVATE' });
+        ({ name, version } = pkg);
+    } else {
+        const [spec, field] = options.args;
+        const separator = spec?.lastIndexOf('@') ?? -1;
+        if (options.args.length !== 2 || field !== 'version' || separator <= 0)
+            throw new Error('用法：npm view <包名>@<精确版本> version');
+        name = f_npmPackageName(spec.slice(0, separator));
+        version = spec.slice(separator + 1);
+        if (!f_npmExactVersion.test(version)) throw new Error('npm view 仅支持精确版本查询');
+    }
+    const registry = f_npmRegistryUrl(options.registry ?? pkg?.publishConfig?.registry ??
+        env.npm_config_registry ?? env.NPM_CONFIG_REGISTRY ?? 'https://registry.npmjs.org/');
+    const key = name + '@' + version;
+    const registries = f_npmRegistryWorlds.get(world) ?? new Map();
+    const versions = registries.get(registry);
+
+    if (argv[0] === 'view') {
+        if (!versions?.has(key)) throw Object.assign(new Error('找不到版本 ' + key), { code: 'E404' });
+        return (options.json ? JSON.stringify(version) : version) + '\n';
+    }
+    if (versions?.has(key)) throw Object.assign(new Error('版本已发布：' + key), { code: 'EPUBLISHCONFLICT' });
+    if (versions) versions.add(key);
+    else registries.set(registry, new Set([key]));
+    f_npmRegistryWorlds.set(world, registries);
+    return (options.json ? JSON.stringify({ id: key, name, version }) : '+ ' + key) + '\n';
+}
+
+// 私有：项目安装只验证已准备的环境，不改写依赖树或锁文件。
+function f_npmProjectInstall(options, ctx) {
+    if (options.sources.length || options.installLinks) throw new Error('项目安装仅支持当前目录已准备的依赖');
+    const source = ctx.cwd();
+    const pkg = JSON.parse(liteFs.readFileSync(path.join(source, 'package.json'), 'utf8'));
+    if (options.command === 'ci') {
+        const lockPath = ['package-lock.json', 'npm-shrinkwrap.json']
+            .map(name => path.join(source, name)).find(file => liteFs.existsSync(file));
+        if (!lockPath) throw new Error('npm ci 需要 package-lock.json 或 npm-shrinkwrap.json');
+        const lock = JSON.parse(liteFs.readFileSync(lockPath, 'utf8'));
+        if (![1, 2, 3].includes(lock?.lockfileVersion)) throw new Error('npm ci 锁文件版本无效或未支持');
+    }
+    f_npmCheckPrepared({ ...pkg, dependencies: { ...pkg.devDependencies, ...pkg.dependencies } }, options, source);
+    return { status: 0, stdout: options.json ? '{"added":0,"removed":0}\n' : 'up to date\n', stderr: '' };
+}
+
+// 私有：npm 模拟命令统一处理，未匹配返回 undefined，失败转换为非零命令结果。
+function f_npmLocalResult(argv, ctx) {
+    const registryCommand = argv[0] === 'publish' || argv[0] === 'view';
+    if (!registryCommand && !['pack', 'install', 'ci', 'uninstall'].includes(argv[0])) return undefined;
+    try {
+        if (registryCommand) return { status: 0, stdout: f_npmRegistryCommand(argv, ctx), stderr: '' };
+        if (argv[0] === 'pack') return { status: 0, stdout: f_npmPack(argv, ctx), stderr: '' };
         const options = f_npmOptions(argv, ctx);
-        if (!options.global) throw new Error('本轮仅支持 install -g / uninstall -g');
+        if (!options.global && options.command !== 'uninstall') return f_npmProjectInstall(options, ctx);
+        if (options.command === 'ci' || !options.global) throw new Error('仅支持项目 ci 和全局 uninstall');
         let stdout = options.command === 'install' ? f_npmInstall(options, ctx) : f_npmUninstall(options);
         if (options.json) stdout = JSON.stringify({ added: options.command === 'install' ? 1 : 0, removed: options.command === 'uninstall' ? 1 : 0 }) + '\n';
         return { status: 0, stdout, stderr: '' };
     } catch (error) {
+        if (registryCommand && error.code)
+            return { status: 1, stdout: '', stderr: 'npm error code ' + error.code + '\nnpm error ' + error.message + '\n' };
         return { status: 1, stdout: '', stderr: `lite-cmd-node：npm ${error.code || ''} ${error.message}\n` };
     }
 }

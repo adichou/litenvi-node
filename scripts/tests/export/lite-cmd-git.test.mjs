@@ -20,6 +20,7 @@ import { t_install as t_installOsCommands } from '../../lite-cmd-os.mjs';
 import mgr from '../../lite-cmd-mgr.mjs';
 import liteFs from '../../lite-fs.mjs';
 import os from 'litenvi-node/lite-os.mjs';
+import { t_mock as t_mockTimer, t_unmock as t_unmockTimer, t_advanceMs } from '../../lite-timer.mjs';
 
 // 逐用例装配：mock 内存卷 + spawn 边界（git 执行唯一入口——新架构执行寻址须卷内 /mock-cmd
 // 系统卷）；收尾卸载子进程运行态并摘除钩子。卷排除本仓库根（真实文件不落卷）
@@ -1333,6 +1334,86 @@ test('worktree list --porcelain -z 列出当前登记的工作树', function tes
   } finally {
     done();
   }
+});
+
+// 夹具提交经普通 Git 命令生成，返回实际创建的提交号。
+function f_reflogCommit(root, git, name) {
+  f_write(root, name + '.md', name);
+  assert.equal(git(['add', name + '.md']).status, 0, '夹具文件应加入暂存区');
+  assert.equal(git(['commit', '-m', name]).status, 0, '夹具应产生提交');
+  return git(['rev-parse', 'HEAD']).stdout.trim();
+}
+
+/** 场景：集成分支 fast-forward 后，引用历史保留旧分支头及独立的实际更新时间。 */
+test('reflog 区分分支合入时刻和提交时间', async function test_reflog_区分分支合入时刻和提交时间() {
+  const cleanup = f_setup();
+  const root = '/mock/project';
+  const git = f_volumeGit(root);
+  const start = Date.parse('2026-11-27T00:00:00Z');
+  t_mockTimer({ now: start });
+  try {
+    assert.equal(git(['init', '-b', 'dev']).status, 0, '应初始化集成分支');
+    const baseline = f_reflogCommit(root, git, 'baseline');
+    await t_advanceMs(1000);
+    assert.equal(git(['switch', '-c', 'feature/topic']).status, 0, '应创建功能分支');
+    const feature = f_reflogCommit(root, git, 'feature');
+    await t_advanceMs(86400_000);
+    assert.equal(git(['switch', 'dev']).status, 0, '应切回集成分支');
+    assert.equal(git(['merge', '--ff-only', 'feature/topic']).status, 0, '应实际推进 dev 引用');
+    assert.equal(git(['merge', '--ff-only', 'feature/topic']).status, 0, '再次合入没有新变更');
+    const result = git(['reflog', 'show', '--date=unix', '--format=%H|%gD|%ct', 'refs/heads/dev']);
+    assert.equal(result.status, 0, '应能读取分支引用历史：' + result.stderr);
+    assert.deepEqual(result.stdout.trimEnd().split('\n'), [
+      feature + '|refs/heads/dev@{' + (start / 1000 + 86401) + '}|' + (start / 1000 + 1),
+      baseline + '|refs/heads/dev@{' + (start / 1000) + '}|' + (start / 1000),
+    ], '应按更新顺序倒序输出，fast-forward 时更新时刻和提交时间不同');
+    const topic = git(['reflog', 'show', '--format=%H|%gd', '-n', '1', 'feature/topic']);
+    assert.equal(topic.stdout, feature + '|feature/topic@{0}\n', '功能分支应有独立历史并支持索引和条数限制');
+  } finally {
+    t_unmockTimer();
+    cleanup();
+  }
+});
+
+/** 场景：链接工作树共享分支历史；引用删除后，重建同名分支只带新历史。 */
+test('reflog 随分支引用共享和清理', function test_reflog_随分支引用共享和清理() {
+  const cleanup = f_setup();
+  const git = f_volumeGit('/mock/project');
+  try {
+    assert.equal(git(['init', '-b', 'dev']).status, 0, '应初始化仓库');
+    const baseline = f_reflogCommit('/mock/project', git, 'base');
+    assert.equal(git(['branch', 'topic']).status, 0, '应创建功能分支');
+    assert.equal(git(['worktree', 'add', '/mock/topic-wt', 'topic']).status, 0, '应登记独立工作树');
+    const linked = f_volumeGit('/mock/topic-wt');
+    const tip = f_reflogCommit('/mock/topic-wt', linked, 'topic');
+    const query = ['reflog', 'show', '--format=%H', 'topic'];
+    assert.equal(git(query).stdout, tip + '\n' + baseline + '\n', '主工作树应看到链接工作树的分支更新');
+    assert.equal(git(['update-ref', '-d', 'refs/heads/topic', tip]).status, 0, '删除引用应成功');
+    assert.notEqual(git(query).status, 0, '已删除分支的历史不能查询');
+    assert.equal(git(['branch', 'topic']).status, 0, '应能重建同名分支');
+    assert.equal(git(query).stdout, baseline + '\n', '重建不得复用已删除分支的历史');
+  } finally { cleanup(); }
+});
+
+/** 场景：引用历史无法写入时拒绝推进分支，修正后可重试。 */
+test('reflog 写入失败保留原分支引用和历史', function test_reflog_写入失败保留原分支引用和历史() {
+  const cleanup = f_setup();
+  const git = f_volumeGit('/mock/project');
+  try {
+    assert.equal(git(['init', '-b', 'dev']).status, 0, '应初始化仓库');
+    const baseline = f_reflogCommit('/mock/project', git, 'base');
+    f_write('/mock/project', 'next.md', 'next');
+    assert.equal(git(['add', 'next.md']).status, 0, '应暂存待提交文件');
+    const removeFault = liteFs.t_inject({ op: 'appendFileSync', path: '/mock/project/.git/logs/refs/heads/dev', code: 'EACCES' });
+    try {
+      assert.notEqual(git(['commit', '-m', 'next']).status, 0, '历史写失败应导致命令失败');
+      assert.equal(git(['rev-parse', 'HEAD']).stdout.trim(), baseline, '失败不能推进分支');
+      assert.equal(git(['reflog', 'show', '--format=%H', 'dev']).stdout, baseline + '\n', '失败不能留下虚假的历史记录');
+    } finally { removeFault(); }
+    assert.equal(git(['commit', '-m', 'next']).status, 0, '清除故障后可用原暂存内容重试');
+    const tip = git(['rev-parse', 'HEAD']).stdout.trim();
+    assert.equal(git(['reflog', 'show', '--format=%H', 'dev']).stdout, tip + '\n' + baseline + '\n', '仅成功重试应进入历史');
+  } finally { cleanup(); }
 });
 
 /** 场景：仅在当前值等于预期提交时删除已经解除检出的分支引用。 */

@@ -7,7 +7,8 @@
 // 信号退出均移除 PID。
 // t_onRun 在内置执行前拦截异步命令，可返回原始结果或 Promise；undefined 回落内置。
 // runBuiltin() 惰性且仅执行一次：异步实现返回聚合输出的 Promise，同步实现仍返回结果对象。
-// 无钩子时保持原有流式执行。
+// 无钩子时保持原有流式执行。内存 Shell 的独立无重定向命令直接转发输出，供执行会话轮询；
+// 管道与重定向仍按缓冲结果处理，不提前把中间输出发给外部。
 // t_mock({ timers }) 可注入仅控制 timeout 的独立时钟，默认原生，不修改宿主全局。
 // 故障优先于钩子；取消或卸载世界后丢弃迟到回包与错误。
 // 命令实现通过 lite-process 的 i_commandContext 获取进程能力；不在命令模块维护子进程账本。
@@ -486,14 +487,14 @@ const f_shellCommand = {
         child.once('exit', f_stop);
         ctx.onDispose?.(f_stop);
         // 私有方法：仅在本文件实现中使用，不导出。
-        const f_execute = (program, inheritedInput) => new Promise(resolve => {
+        const f_execute = (program, inheritedInput, streamOutput) => new Promise(resolve => {
             const [file, ...args] = program.words;
             current = liteChildProcess.spawn(file, args, f_shellExecutionOptions(state));
             const running = current;
             const stdout = [], stderr = [];
             let error;
-            current.stdout.on('data', chunk => stdout.push(chunk));
-            current.stderr.on('data', chunk => stderr.push(chunk));
+            current.stdout.on('data', chunk => { if (!cancelled) { if (streamOutput) child.stdout.write(chunk); else stdout.push(chunk); } });
+            current.stderr.on('data', chunk => { if (!cancelled) { if (streamOutput) child.stderr.write(chunk); else stderr.push(chunk); } });
             current.on('error', failure => { error = failure; });
             current.once('close', (code, signal) => {
                 inheritedInput?.unpipe(running.stdin);
@@ -521,7 +522,7 @@ const f_shellCommand = {
                         input = f_shellInputFor(program, state, input);
                         // 私有方法：仅在本文件实现中使用，不导出。
                         const source = index === 0 && !program.redirects.some(redirect => redirect.op === '<') ? child.stdin : null;
-                        const result = f_shellRedirected(program, state, f_shellBuiltin(program, state) || await f_execute(program, source));
+                        const result = f_shellRedirected(program, state, f_shellBuiltin(program, state) || await f_execute(program, source, group.programs.length === 1 && program.redirects.length === 0));
                         if (cancelled) return;
                         status = result.status;
                         if (result.stderr.length) child.stderr.write(result.stderr);

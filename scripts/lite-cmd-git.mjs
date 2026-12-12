@@ -9,7 +9,9 @@
 // 系统 Git。分支切换会更新工作树并检查覆盖冲突；标签、reset、revert、cherry-pick、merge、
 // stash 与 worktree 更新对应状态。worktree list --porcelain -z 按登记状态输出主工作树和
 // 独立工作树，每个字段及记录之间用 NUL 分隔。其他 worktree list 输出格式暂未支持。
-// update-ref -d 支持按完整旧 SHA 校验后删除 refs/heads/ 分支引用。
+// update-ref -d 支持按完整旧 SHA 校验后删除 refs/heads/ 分支引用及其历史。
+// reflog show 读取本地分支头的变动记录。--date=unix 配合 %gD 或 %gd 读取引用更新时间，
+// %ct 仍是提交时间。时间取自 lite-timer，记录保存在共享仓库的 logs/refs/heads/ 内。
 // 无远端 fetch --all 成功，不可访问远端的传输命令失败。
 // 面向用户的输出文案对齐真实 Git：switch/checkout 非 quiet 的 Switched 行（stderr）、merge
 // 冲突的 Auto-merging/CONFLICT (content)/Automatic merge failed 行、ls-files --error-unmatch
@@ -24,6 +26,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import mgr from './lite-cmd-mgr.mjs';
 import fs from './lite-fs.mjs';
+import { Date } from './lite-timer.mjs';
 
 const f_statusObservers = new Set();
 
@@ -157,13 +160,33 @@ function f_cmdUpdateRef(repo, args) {
         const reason = current ? `is at ${current} but expected ${old}` : `unable to resolve reference '${ref}'`;
         return { status: 1, stdout: '', stderr: `error: cannot lock ref '${ref}': ${reason}\n` };
     }
-    if (current) fs.unlinkSync(path.join(repo.gitDir, ref));
+    if (current) {
+        fs.unlinkSync(path.join(repo.gitDir, ref));
+        try {
+            fs.rmSync(path.join(repo.gitDir, 'logs', ref), { force: true });
+        } catch (error) {
+            repo.f_write(ref, current + '\n');
+            throw error;
+        }
+    }
     return f_ok();
 }
 
-// 私有方法：仅在本文件实现中使用，不导出。
+// 私有：分支引用与其历史同步更新，日志写入失败时恢复原引用。
 function f_writeRef(repo, branch, hash) {
-    repo.f_write(`refs/heads/${branch}`, `${hash}\n`);
+    const prior = f_readRef(repo, branch);
+    if (prior === hash) return;
+    const ref = `refs/heads/${branch}`;
+    const log = path.join(repo.gitDir, 'logs', ref);
+    fs.mkdirSync(path.dirname(log), { recursive: true });
+    repo.f_write(ref, hash + '\n');
+    try {
+        fs.appendFileSync(log, JSON.stringify({ hash, at: Math.floor(Date.now() / 1000) }) + '\n');
+    } catch (error) {
+        if (prior) repo.f_write(ref, prior + '\n');
+        else fs.unlinkSync(path.join(repo.gitDir, ref));
+        throw error;
+    }
 }
 
 // 私有方法：仅在本文件实现中使用，不导出。
@@ -427,10 +450,9 @@ function f_isoStrict(at) {
         + `${sign}${f_pad(Math.floor(om / 60))}:${f_pad(om % 60)}`;
 }
 
-// --format 占位符引擎（%H %h %P %p %an %aN %ae %aI %cn %ce %cI %s %B %b %n %% %xNN；
-// an/ae/aI/cn/ce/cI 为双字符占位符，先于单字符判定）
+// --format 支持提交信息与可选的 reflog 选择器。双字符占位符先于单字符判定。
 // 私有方法：仅在本文件实现中使用，不导出。
-function f_expandFormat(fmt, sha, commit) {
+function f_expandFormat(fmt, sha, commit, reflog) {
     const message = String(commit.message || '');
     const subject = message.split('\n')[0];
     const out = [];
@@ -444,6 +466,12 @@ function f_expandFormat(fmt, sha, commit) {
         if (two === 'cn') { out.push(commit.committer?.name || ''); i += 2; continue; }
         if (two === 'ce') { out.push(commit.committer?.email || ''); i += 2; continue; }
         if (two === 'cI') { out.push(f_isoStrict(commit.at)); i += 2; continue; }
+        if (two === 'ct') { out.push(String(Math.floor(Date.parse(commit.at) / 1000))); i += 2; continue; }
+        if (two === 'gD' || two === 'gd') {
+            if (reflog) out.push((two === 'gD' ? reflog.ref : reflog.branch) + '@{' + reflog.selector + '}');
+            i += 2;
+            continue;
+        }
         const ph = fmt[++i];
         if (ph === 'H') out.push(sha);
         else if (ph === 'h') out.push(sha.slice(0, 7));
@@ -797,6 +825,44 @@ function f_cmdLog(repo, args) {
         }
     });
     return f_ok(out.length ? `${out.join('\n')}\n` : '');
+}
+
+// 私有：读取本地分支的引用变动记录，默认显示序号，可用 Unix 秒显示更新时间。
+function f_cmdReflog(repo, args) {
+    if (args[0] === 'show') args = args.slice(1);
+    let format = '%h %gd';
+    let dateUnix = false;
+    let limit = Infinity;
+    let ref;
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (arg.startsWith('--format=')) format = arg.slice('--format='.length);
+        else if (arg === '--date=unix') dateUnix = true;
+        else if (arg === '-n' || arg.startsWith('--max-count=') || /^-\d+$/.test(arg)) {
+            const count = arg === '-n' ? args[++i] : arg.startsWith('--max-count=') ? arg.slice('--max-count='.length) : arg.slice(1);
+            if (!/^\d+$/.test(count)) return f_fatal('invalid reflog entry count');
+            limit = Number(count);
+        } else if (arg.startsWith('-') || ref !== undefined) return f_fatal('unsupported reflog argument: ' + arg);
+        else ref = arg;
+    }
+    const branch = ref?.replace(/^refs\/heads\//, '');
+    if (!f_validRefName(branch) || ref === 'HEAD' || !f_readRef(repo, branch))
+        return f_fatal("unknown local branch for reflog: '" + (ref ?? 'HEAD') + "'");
+
+    let text;
+    try { text = fs.readFileSync(path.join(repo.gitDir, 'logs', 'refs', 'heads', branch), 'utf8'); }
+    catch (error) {
+        if (error.code === 'ENOENT') return f_ok();
+        throw error;
+    }
+    const records = text.trimEnd().split('\n').filter(Boolean).reverse().slice(0, limit);
+    const lines = records.map((line, index) => {
+        const { hash, at } = JSON.parse(line);
+        const commit = f_readObject(repo, hash, 'commit');
+        if (!commit) throw new Error('reflog object not found: ' + hash);
+        return f_expandFormat(format, hash, commit, { ref, branch, selector: dateUnix ? at : index });
+    });
+    return f_ok(lines.length ? lines.join('\n') + '\n' : '');
 }
 
 // rev-parse：--is-inside-work-tree / --show-toplevel / [--verify [--quiet]] <rev> / --abbrev-ref
@@ -1664,6 +1730,7 @@ const f_runGit = (argv, options, ctx) => {
                     : scan({ lockPath: path.join(repo.localDir, 'index.lock'), lockAcquired: false });
             }
             case 'log': return f_cmdLog(repo, args);
+            case 'reflog': return f_cmdReflog(repo, args);
             case 'rev-parse': return f_cmdRevParse(repo, args);
             case 'rev-list': return f_cmdRevList(repo, args);
             case 'branch': return f_cmdBranch(repo, args);

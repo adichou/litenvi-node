@@ -1,6 +1,6 @@
 {
   "name": "litenvi-node",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "description": "可切换的 Node 与浏览器环境门面：文件系统、进程、Git、HTTP、时钟和 Playwright，测试通过 lite-* 组件装配内存环境。",
   "type": "module",
   "exports": {
@@ -25,12 +25,15 @@
   },
   "dependencies": {
     "@sinonjs/fake-timers": "15.4.0",
+    "diff": "9.0.0",
+    "ignore": "5.3.2",
+    "minimatch": "3.1.5",
     "playwright": "^1.64.1",
     "shell-quote": "1.12.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
-    "atb-eslint-plugin": "file:../atb-eslint-plugin",
+    "atb-eslint-plugin": "1.1.0",
     "eslint": "9.39.4"
   }
 }

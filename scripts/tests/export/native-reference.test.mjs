@@ -35,6 +35,7 @@ import { t_install as t_installGit } from '../../lite-cmd-git.mjs';
 import liteHttp from '../../lite-http.mjs';
 import liteServer from '../../lite-server.mjs';
 import liteTimer, { setTimeout as liteSetTimeout, clearTimeout as liteClearTimeout, setInterval as liteSetInterval, clearInterval as liteClearInterval } from '../../lite-timer.mjs';
+import liteAiAgent from '../../lite-ai-agent.mjs';
 
 // 共享常量：系统本体文件与排除目录（真实磁盘）——各来源文件的 EXCLUDED 口径同值同名
 const selfFile = new URL(import.meta.url).pathname;
@@ -1058,7 +1059,7 @@ test('真实 Node 对照：版本、脚本输出、argv/env、模块加载与退
       child.stdout.on('data', chunk => { stdout += chunk; });
       child.stderr.on('data', chunk => { stderr += chunk; });
       const closed = liteChildProcess.waitForClose(child);
-      const deadline = setTimeout(() => child.kill('SIGKILL'), 2000);
+      const deadline = liteSetTimeout(() => child.kill('SIGKILL'), 2000);
       try {
         const result = await closed;
         // 预期 1：所测有限命令应自行退出，不能靠测试超时终止
@@ -1066,7 +1067,7 @@ test('真实 Node 对照：版本、脚本输出、argv/env、模块加载与退
         responses.push({ code: result.code, signal: result.signal, stdout: normalize(stdout),
           stderr: normalize(errorOnly ? stderr.match(/(?:SyntaxError|TypeError|Error):[^\n]*/)?.[0] || stderr : stderr) });
       } finally {
-        clearTimeout(deadline);
+        liteClearTimeout(deadline);
       }
     };
     const node = memory ? 'node' : process.execPath;
@@ -1475,7 +1476,7 @@ test('真实 OS 对照：kill 探测、信号终止、失效 PID 与 exit 退出
     const target = liteChildProcess.spawn(memory ? 'node' : process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { env });
     const targetClosed = liteChildProcess.waitForClose(target);
     await new Promise(resolve => target.once('spawn', resolve));
-    const deadline = setTimeout(() => target.kill('SIGKILL'), 2000);
+    const deadline = liteSetTimeout(() => target.kill('SIGKILL'), 2000);
     const run = async (command, args) => {
       const executable = !memory && command === 'exit' ? '/bin/sh' : command;
       // exit 是 shell 内建，原生侧由 shell 解释，内存侧由命令条目执行。
@@ -1509,7 +1510,7 @@ test('真实 OS 对照：kill 探测、信号终止、失效 PID 与 exit 退出
       for (const code of ['0', '3', '255', '256', '-1']) await run('exit', [code]);
       return responses;
     } finally {
-      clearTimeout(deadline);
+      liteClearTimeout(deadline);
       if (target.exitCode === null && target.signalCode === null) target.kill('SIGKILL');
       await targetClosed;
     }
@@ -2968,4 +2969,163 @@ test('异步 handler 失败：拒绝转为 500，后续请求仍成功', async f
     assert.equal(healthy.status, 200, '后续请求应正常响应');
     assert.equal(healthy.body, 'healthy', '后续回包应来自 handler');
   });
+});
+
+/** 场景：lite-ai-agent 门面未 mock 时钩子是真实子进程——载荷经 stdin 管道送达真实脚本，退出码 2 拦截、0 放行。 */
+test('真实 lite-ai-agent 对照：未 mock 时钩子为真实子进程并按退出码判定', async function test_真实_lite_ai_agent_对照_未_mock_时钩子为真实子进程并按退出码判定() {
+  liteFs.t_unmock();
+  liteChildProcess.t_unmock();
+  // 输入：zcode 配置指向真实磁盘上的钩子样本（不给 trace 文件，不落任何数据），pluginRoot 为其所在目录，cwd 为仓库根
+  const handler = { type: 'process', command: 'node', args: ['${ZCODE_PLUGIN_ROOT}/guard.mjs', 'real-guard'], timeoutMs: 10000 };
+  const hooks = { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [handler] }] } };
+  const base = { protocol: 'zcode', hooks, pluginRoot: new URL('../fixtures/ai-agent/', import.meta.url).pathname, cwd: REAL_ROOT };
+  const denied = liteAiAgent.initAdapter({ ...base, env: { HOOK_DENY: 'real-guard' } });
+  await assert.rejects(() => denied.Bash({ command: 'echo denied' }), { code: 'HOOK_BLOCKED', message: 'blocked by real-guard\n' }, '真实钩子以 2 退出应拦截并带回 stderr');
+  const allowed = await liteAiAgent.initAdapter(base).Bash({ command: 'printf allowed' });
+  assert.deepEqual([allowed.stdout, allowed.exitCode, allowed.interrupted], ['allowed', 0, false], '真实钩子放行后执行真实工具');
+});
+
+
+/** 场景：未 mock 时五个绑定原样转发——真实计时、原生 Date 面，advanceMs 明确拒绝。 */
+test('默认透传：真实定时器、原生 Date、advanceMs 拒绝', async function test_默认透传_真实定时器_原生_Date_advanceMs_拒绝() {
+  const NativeDate = globalThis.Date;
+  const Date = liteTimer.Date;
+  const setTimeout = liteSetTimeout, clearTimeout = liteClearTimeout;
+  try {
+  // 输入：未 mock 时注册真实定时器并调用 advanceMs。
+  liteTimer.t_unmock();
+  const before = NativeDate.now();
+  assert.ok(Math.abs(liteTimer.now() - before) < 1_000, '未 mock 的 now() 应为真实当前时刻');
+  assert.ok(Math.abs(Date.now() - before) < 1_000, '遮蔽 Date.now 未 mock 应转发原生');
+  const fired = await new Promise(resolve => setTimeout(() => resolve('ran'), 5));
+  assert.equal(fired, 'ran', '未 mock 的 setTimeout 应按真实时间触发');
+  assert.equal(new Date(0).toISOString(), '1970-01-01T00:00:00.000Z', '带参构造应透传原生');
+  assert.equal(Date.parse('2026-01-02T03:04:05.000Z'), NativeDate.parse('2026-01-02T03:04:05.000Z'), 'parse 应透传原生');
+  await assert.rejects(() => liteTimer.t_advanceMs(1), /需要 t_mock/, '未 mock 时推进应明确拒绝');
+  assert.equal(typeof clearTimeout(NativeDate.now()), 'undefined', 'clearTimeout 未 mock 应转发原生');
+
+  } finally { liteTimer.t_unmock(); }
+});
+
+
+/** 场景：unmock 丢弃未触发定时器并恢复原生——此后真实计时与真实 Date 生效。 */
+test('unmock：在途定时器丢弃、原生计时恢复', async function test_unmock_在途定时器丢弃_原生计时恢复() {
+  const NativeDate = globalThis.Date;
+  const Date = liteTimer.Date;
+  const setTimeout = liteSetTimeout;
+  try {
+  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
+  liteTimer.t_unmock();
+  liteTimer.t_mock({ now: 0 });
+  const ghost = [];
+  const leaked = Promise.withResolvers();
+  setTimeout(() => { ghost.push('fired'); leaked.resolve(); }, 100);
+  liteTimer.t_unmock();
+  liteTimer.t_unmock();
+  await assert.rejects(() => liteTimer.t_advanceMs(1), /需要 t_mock/, '卸载后推进应明确拒绝');
+  const realFired = await new Promise(resolve => setTimeout(() => resolve('ran'), 5));
+  assert.equal(realFired, 'ran', '卸载后 setTimeout 应恢复真实计时');
+  const at = NativeDate.now();
+  assert.ok(Math.abs(Date.now() - at) < 1_000, '卸载后 Date.now 应恢复原生');
+  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
+  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
+  assert.deepEqual(ghost, [], '被丢弃的虚拟定时器不得再触发');
+
+  } finally { liteTimer.t_unmock(); }
+});
+
+
+/** 场景：前置约束——未 mock 时 calls() 拒绝，内部信号原语不作为公共入口。 */
+test('前置约束：未 mock 即 calls() 拒绝，信号原语不作为公共入口', async function test_前置约束_未_mock_即_calls_拒绝_信号原语不作为公共入口() {
+  try {
+  // 输入：未 mock 状态下查询调用账本
+  // 预期 1：拒绝并提示先 mock
+  assert.throws(() => liteChildProcess.t_calls(), /先 t_mock/, '未设置内存实现时查询调用应拒绝');
+  // 输入：未 mock 状态下按 pid 投递信号
+  // 预期 2：拒绝并提示先 mock
+  assert.equal(liteChildProcess.signal, undefined, '信号投递原语不应作为公共方法暴露');
+
+  } finally { liteChildProcess.t_unmock(); }
+});
+
+
+/** 场景：幂等与恢复——重复 mock 复用既有卷，unmock 后回真实 fs 语义。 */
+test('幂等与恢复：重复 mock 保留卷、unmock 后卷内路径按真实 fs 语义', function test_幂等与恢复_重复_mock_保留卷_unmock_后卷内路径按真实_fs_语义() {
+  try {
+  // 输入：mock 后写入文件，再次 mock（幂等）
+  liteFs.t_mock({ exclude: [EXCLUDED] });
+  liteFs.mkdirSync(ROOT, { recursive: true });
+  liteFs.writeFileSync(`${ROOT}/keep`, 'x');
+  liteFs.t_mock({ exclude: [EXCLUDED] }); // 幂等：复用当前内存实现，不丢卷
+  // 预期 1：重复 mock 不丢弃内存卷内容
+  assert.equal(liteFs.readFileSync(`${ROOT}/keep`, 'utf8'), 'x', '重复 mock 不应丢弃内存卷');
+  // 输入：unmock 后检查同一路径
+  liteFs.t_unmock();
+  // 预期 2：回到真实 fs（该路径真实磁盘不存在）
+  assert.equal(liteFs.existsSync(`${ROOT}/keep`), false, 'unmock 后应回到真实 fs（该路径真实磁盘不存在）');
+
+  } finally { liteFs.t_unmock(); }
+});
+
+
+/** 场景：幂等与恢复——重复 mock 复用既有规则，unmock 回真实 node:http。 */
+test('幂等与恢复：重复 mock 保留规则、unmock 回真实实现', async function test_幂等与恢复_重复_mock_保留规则_unmock_回真实实现() {
+  try {
+  // 输入：注入规则后重复 mock（幂等）、再 unmock 探活
+  liteHttp.t_mock();
+  const removeFault = liteHttp.t_inject({ path: '/api/health', status: 500 });
+  liteHttp.t_mock(); // 幂等：复用当前内存实现，不丢规则
+  // 预期 1：重复 mock 不丢弃已注入规则
+  assert.equal((await f_probe(8888)).status, 500, '重复 mock 不应丢弃已注入规则');
+  // 输入：unmock 后探活无人监听端口
+  removeFault();
+  liteHttp.t_unmock();
+  const refused = await f_probe(1);
+  // 预期 2：回到真实 node:http connect 语义
+  assert.equal(refused.code, 'ECONNREFUSED', 'unmock 后应回到真实 node:http connect 语义');
+
+  } finally { liteHttp.t_unmock(); }
+});
+
+/** 场景：fd 0 读面边界对照真实子进程——未 mock 门面读真实 stdin（管道喂入后关闭）照常返回
+ * 管道数据；mock 生效期未登记的 fd 0 读面在子进程内直接 EBADF，不阻塞在真实 stdin（并发
+ * 虚拟命令丢暂存后透传真实 stdin 是测试进程挂死的根因）。子进程 stdin 由本用例全程受控
+ *（喂入后立即 end），两类探针都不会挂起。 */
+test('真实子进程对照：未 mock 读真实 stdin，mock 未登记 fd 0 报 EBADF', async function test_真实子进程对照_未mock读真实stdin_mock未登记fd0报EBADF() {
+  const liteFsEntry = pathToFileURL(fileURLToPath(new URL('../../lite-fs.mjs', import.meta.url))).href;
+  const temporary = realFs.mkdtempSync(path.join(os.tmpdir(), 'litenvi-fd0-probe-'));
+  const probe = path.join(temporary, 'fd0-probe.mjs');
+  try {
+    // 输入：探针脚本按模式读 fd 0——real 直读（未 mock），mock 在内存卷生效期读未登记 fd 0
+    realFs.writeFileSync(probe, `
+import liteFs from '${liteFsEntry}';
+const mode = process.argv[2];
+if (mode === 'real') {
+  process.stdout.write(liteFs.readFileSync(0, 'utf8'));
+} else {
+  liteFs.t_mock({ exclude: [import.meta.dirname] });
+  try {
+    liteFs.readFileSync(0, 'utf8');
+    process.stdout.write('NO-ERROR');
+  } catch (error) {
+    process.stdout.write('code:' + error.code);
+  }
+}
+`);
+    const f_probe = mode => new Promise((resolve, reject) => {
+      const child = nativeSpawn(process.execPath, [probe, mode], { stdio: ['pipe', 'pipe', 'pipe'], ...i_nativeReferenceEnv() });
+      let stdout = '', stderr = '';
+      child.stdout.on('data', chunk => { stdout += chunk; });
+      child.stderr.on('data', chunk => { stderr += chunk; });
+      child.stdin.end('stdin-payload\n'); // 喂入后立即关闭写侧：未 mock 读面即刻拿到 EOF 前数据
+      child.on('error', reject);
+      child.on('close', code => resolve({ code, stdout, stderr }));
+    });
+    // 预期 1：未 mock 门面透传真实 stdin——读到管道喂入的数据
+    const real = await f_probe('real');
+    assert.equal(real.stdout, 'stdin-payload\n', `未 mock 应读到真实 stdin 数据：${JSON.stringify(real)}`);
+    // 预期 2：mock 生效期未登记 fd 0 直接 EBADF——不透传真实 stdin（错误码可观测）
+    const mocked = await f_probe('mock');
+    assert.equal(mocked.stdout, 'code:EBADF', `mock 未登记 fd 0 应报 EBADF：${JSON.stringify(mocked)}`);
+  } finally { realFs.rmSync(temporary, { recursive: true, force: true }); }
 });
