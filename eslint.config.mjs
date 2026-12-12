@@ -12,11 +12,15 @@ export default [
   ...createConfig({
     // 纯库无 UI 面：uiTest 关闭，保留 bin/export/config 分区。
     uiTest: { enabled: false },
-    // 本仓库的浏览器门面用例（lite-browser 及页面端模块的测试）跑真实页面，page.evaluate 回调
-    // 里要读写 document / window 等浏览器内置全局，而文件本身跑在 Node 里：关闭 uiTest 的纯库
-    // 项目需要显式打开这项，测试目录才会额外拿到浏览器全局，否则这类回调会被 no-undef 误报。
-    browserGlobalsInTest: true,
   }),
+  {
+    files: ['scripts/tests/export/lite-browser.test.mjs', 'scripts/tests/export/lite-browser-clipboard.test.mjs'],
+    languageOptions: { globals: { document: 'readonly' } },
+  },
+  {
+    files: ['scripts/tests/export/lite-browser-events.test.mjs'],
+    languageOptions: { globals: { document: 'readonly', window: 'readonly' } },
+  },
   {
     // 内部库保持独立，避免依赖库目录外的本地模块。
     files: ['scripts/lib/**/*.{js,mjs,cjs}'],

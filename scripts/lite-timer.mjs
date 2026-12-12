@@ -13,8 +13,7 @@
 // 不持真实事件循环句柄。
 // 与 @sinonjs/fake-timers 的关系：复用其 createClock 独立时钟（与 VM 链 environment.mjs
 // 同源），不使用 install——不触碰宿主全局，lite 链单进程内共存成为可能。
-// 与 lite-browser-timer 的分工：那是页面端 AbortSignal.timeout 的 gate 门面（页面 bundle
-// 显式导入）；本模块面向 Node 侧普通定时器与 Date 读取，两端互不感知。
+// 本模块只负责 Node 时钟。浏览器测试通过 Playwright 的 page.clock 控制页面时钟。
 // 未覆盖面（如实声明）：process.hrtime、performance、queueMicrotask 与真实 I/O 的到达
 // 时刻不经本门面；setInterval 到期同样依赖 t_advanceMs 推进，不随真实时间自走。
 // t_unmock 丢弃时钟与未触发定时器（不补触发——何时推进由测试决定，泄漏定时器随世界丢弃）。

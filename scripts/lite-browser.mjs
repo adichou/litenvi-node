@@ -4,13 +4,13 @@
 // 浏览器经真实 loopback socket 访问服务，故障/观测管线在进程内一处回灌），调用方自行
 // page.goto 导航到目标 origin。
 // 本模块的全部接口都只被测试代码调用（页面业务不导入本文件），故统一 t_ 前缀：承载入口
-// t_open / t_page / t_context / t_close，页面端门面驱动子对象 t_clipboard / t_events / t_timer。
+// t_open / t_page / t_context / t_close，页面端门面驱动子对象 t_clipboard / t_events。
 // t_open({ locale, permissions, headless = true }) 幂等：首个调用启动共享浏览器（locale 透传
 // newContext，不传用浏览器默认；headless 显式传 false 启用有头——有头只服务特定排查场景，
 // 由调用处按需开启，不做全局开关）；后续调用直接复用既有实例——多用例共享同一 chrome 实例
 // 与页面，无须每例重建。显式异模式请求重启换实例（确定性生效，不静默忽略），同模式保持幂等。
 // 使用约定：每例断言前先导航回首页，DOM 从已知起点出发、选择器可精确定位。t_close() 关停并清空单例。
-// 页面端门面驱动（测试接口）：t_clipboard / t_events / t_timer 三个子对象把「测试代替操作页面内
+// 页面端门面驱动（测试接口）：t_clipboard / t_events 两个子对象把「测试代替操作页面内
 // 门面」的动作收口到本模块——经共享页 evaluate 动态导入页面端门面（litenvi-node/lite-browser-*.mjs，
 // 由页面的同源依赖资源服务按 import map 提供）并调用同名方法。页面端模块是模块级单例：页面与
 // 驱动按同一 specifier 解析到同一 URL 即同一实例。前置条件：先 t_open() 且页面已导航到注册了
@@ -21,7 +21,6 @@
 //   t.after(async () => {
 //     await liteBrowser.t_events.t_unwatch();   // 停止观察并清空账本
 //     await liteBrowser.t_clipboard.t_unmock(); // 卸载内存剪贴板并清空账本、终止挂起写入
-//     await liteBrowser.t_timer.t_unmock();     // 丢弃 gate 周期并以 AbortError 清理挂起信号
 //     await liteBrowser.t_close();              // 关停并清空共享浏览器单例
 //   });
 import { chromium } from 'playwright';
@@ -107,7 +106,6 @@ async function f_drive(driver, method, args) {
 const f_PAGE_FACADES = {
   t_clipboard: 'litenvi-node/lite-browser-clipboard.mjs',
   t_events: 'litenvi-node/lite-browser-events.mjs',
-  t_timer: 'litenvi-node/lite-browser-timer.mjs',
 };
 
 // 外部子对象（测试专用）：页面端剪贴板门面驱动——t_readText / t_writeText 透传模式下操作页面
@@ -134,13 +132,4 @@ const f_eventsDriver = {
   t_reset() { return f_drive('t_events', 't_reset', []); },
 };
 
-// 外部子对象（测试专用）：页面端定时门面驱动——t_mock / t_unmock / t_tickIntervals /
-// t_fireSingalTimeout 对应 lite-browser-timer 默认导出上的同名测试接口。
-const f_timerDriver = {
-  t_mock(options = {}) { return f_drive('t_timer', 't_mock', [options]); },
-  t_unmock() { return f_drive('t_timer', 't_unmock', []); },
-  t_tickIntervals() { return f_drive('t_timer', 't_tickIntervals', []); },
-  t_fireSingalTimeout() { return f_drive('t_timer', 't_fireSingalTimeout', []); },
-};
-
-export default { t_open, t_page, t_context, t_close, t_clipboard: f_clipboardDriver, t_events: f_eventsDriver, t_timer: f_timerDriver };
+export default { t_open, t_page, t_context, t_close, t_clipboard: f_clipboardDriver, t_events: f_eventsDriver };

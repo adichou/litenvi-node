@@ -42,7 +42,7 @@
 | `lite-http` | `node:http` / `node:https` 客户端 | 内存传输：不外联，按注入规则应答 |
 | `lite-server` | `http.createServer` 服务端 | 多服务内存 listen（含 virtual 域名端口） |
 | `lite-timer` | 定时器与 `Date`（按模块遮蔽注入） | 冻结时钟，只在 `t_advanceMs` 推进时派发 |
-| `lite-browser` / `lite-browser-timer` | Playwright 浏览器 / 页面定时 | 共享单例浏览器；页面超时信号与周期定时 gate |
+| `lite-browser` | Playwright 浏览器 | 共享单例浏览器，页面时钟由 `page.clock` 控制 |
 
 ### 2.2 三条铁律（先记住再动手）
 
@@ -601,7 +601,7 @@ try {
 }
 ```
 
-页面侧定时控制走 `lite-browser-timer`：页面经正常 ESM URL / import map 加载该模块，**测试控制代码也必须在页面内导入同一 URL**（Node 端状态不跨进程传入页面）；`timer.t_mock()` 后用 `t_fireSingalTimeout()` 触发挂起的超时信号、`await t_tickIntervals()` 手动推进周期定时一轮。页面导航会得到新模块实例，须在新页面重新启用 gate。
+页面代码使用原生定时器。浏览器测试在启动页面定时器前调用 `await page.clock.install()`，再用 `await page.clock.runFor(ms)` 推进页面时钟。
 
 ## 4. Agent 须知
 
