@@ -151,7 +151,7 @@ test('包自引用 specifier 与相对导入共享同一单例', async function 
 // —— 页面端门面驱动（clipboard / events / timer）用例 ——
 
 const DRIVER_VENDOR_PATH = '/vendor/litenvi-node/';
-const DRIVER_MODULES = ['lite-browser-clipboard.mjs', 'lite-browser-events.mjs', 'lite-browser-timer.mjs'];
+const DRIVER_MODULES = ['lite-browser-clipboard.mjs', 'lite-browser-events.mjs'];
 
 // 夹具：同源依赖资源服务按 ATB 口径提供 /vendor/litenvi-node/lite-browser-*.mjs 源码，页面用
 // import map 按包名映射并持有页面端门面实例；页面在 document 冒泡阶段拦掉右键默认菜单
@@ -176,28 +176,17 @@ async function f_withDriverPage(run) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(`<!doctype html><script type="importmap">{"imports":{
       "litenvi-node/lite-browser-clipboard.mjs":"${DRIVER_VENDOR_PATH}lite-browser-clipboard.mjs",
-      "litenvi-node/lite-browser-events.mjs":"${DRIVER_VENDOR_PATH}lite-browser-events.mjs",
-      "litenvi-node/lite-browser-timer.mjs":"${DRIVER_VENDOR_PATH}lite-browser-timer.mjs"}}</script>
+      "litenvi-node/lite-browser-events.mjs":"${DRIVER_VENDOR_PATH}lite-browser-events.mjs"}}</script>
       <div id="ready">pending</div>
-      <button id="copy">复制</button><button id="native">注册周期</button><button id="armSignal">挂起信号</button>
-      <div id="copied">0</div><div id="ticks">0</div><div id="signal"></div><div id="nativeTicks"></div>
+      <button id="copy">复制</button>
+      <div id="copied">0</div>
       <script>document.addEventListener('contextmenu', (event) => event.preventDefault());</script>
       <script type="module">
         import clipboard from 'litenvi-node/lite-browser-clipboard.mjs';
-        import timer from 'litenvi-node/lite-browser-timer.mjs';
         document.getElementById('ready').textContent = 'ready';
         document.getElementById('copy').addEventListener('click', async () => {
           await clipboard.writeText('页面写入');
           document.getElementById('copied').textContent = String(Number(document.getElementById('copied').textContent || 0) + 1);
-        });
-        let ticks = 0;
-        timer.setInterval(() => { ticks += 1; document.getElementById('ticks').textContent = String(ticks); }, 1000);
-        document.getElementById('armSignal').addEventListener('click', () => {
-          const signal = timer.AbortSignal.timeout(60_000); // t_mock 之后创建：信号进入挂起批次
-          signal.addEventListener('abort', () => { document.getElementById('signal').textContent = signal.reason.name; });
-        });
-        document.getElementById('native').addEventListener('click', () => {
-          const id = timer.setInterval(() => { document.getElementById('nativeTicks').textContent = 'native'; timer.clearInterval(id); }, 10);
         });
       </script>`);
   });
@@ -213,37 +202,10 @@ async function f_withDriverPage(run) {
     // 标准收尾：先卸载各页面端门面（清账本、终止挂起），再关停共享浏览器——页面是多条用例共享的单例
     await liteBrowser.t_clipboard.t_unmock();
     await liteBrowser.t_events.t_unwatch();
-    await liteBrowser.t_timer.t_unmock();
     await liteBrowser.t_close();
     liteServer.t_unmock(); liteHttp.t_unmock(); fs.t_unmock();
   }
 }
-
-/** 场景：timer 驱动——Node 侧 gate 接管页面内同一实例的周期与信号；unmock 后恢复原生计时。
- * 页面生产在模块加载时经门面注册周期与超时信号并把结果渲染进 DOM，测试用真实点击触发。 */
-test('timer 驱动：Node 侧 gate 接管页面内同一实例的周期与信号', async function test_timer_驱动_Node_侧_gate_接管页面内同一实例的周期与信号() {
-  await f_withDriverPage(async (origin) => {
-    const page = liteBrowser.t_page();
-    // 输入：Node 侧启用 gate（接管页面生产已注册的周期与信号）。
-    await liteBrowser.t_timer.t_mock();
-    // 输入：Node 侧推进一轮并触发挂起信号。
-    await liteBrowser.t_timer.t_tickIntervals();
-    // 预期 1：推进命中页面内同一实例的周期（DOM 渲染 ticks=1）
-    await page.waitForFunction(() => document.querySelector('#ticks')?.textContent === '1');
-    assert.equal(await page.locator('#ticks').textContent(), '1', 't_tickIntervals 应推进页面内同一实例的周期');
-    // 输入：页面生产经门面创建超时信号（gate 中，进入挂起批次）。
-    await page.click('#armSignal');
-    liteBrowser.t_timer.t_fireSingalTimeout();
-    // 预期 2：信号触发命中页面内同一实例的挂起信号
-    await page.waitForFunction(() => document.querySelector('#signal')?.textContent === 'TimeoutError');
-    assert.equal(await page.locator('#signal').textContent(), 'TimeoutError', 't_fireSingalTimeout 应触发页面内同一实例的挂起信号');
-    // 输入：unmock 后经页面生产按钮注册新周期（真实时钟确认自走）。
-    await liteBrowser.t_timer.t_unmock();
-    await page.click('#native');
-    await page.waitForFunction(() => document.querySelector('#nativeTicks')?.textContent === 'native');
-    assert.equal(await page.locator('#nativeTicks').textContent(), 'native', 't_unmock 后经门面注册的周期应恢复原生计时');
-  });
-});
 
 /** 场景：clipboard 驱动——t_mock 后 Node 侧预置/账本与页面内同一实例互通；unmock 后透传读写真实剪贴板。 */
 test('clipboard 驱动：预置与账本经页面内同一实例互通、透传读写真实剪贴板', async function test_clipboard_驱动_预置与账本经页面内同一实例互通_透传读写真实剪贴板() {
@@ -297,23 +259,19 @@ test('events 驱动：Node 侧观察页面右键与页面拦截结果', async fu
   });
 });
 
-/** 场景：驱动前置——未 open 时三个子对象明确报错；页面缺模块映射时给出可定位的失败信息。 */
+/** 场景：驱动前置——未 open 时两个子对象明确报错；页面缺模块映射时给出可定位的失败信息。 */
 test('驱动前置：未 open 时明确报错、页面缺模块映射时报可定位的失败', async function test_驱动前置_未_open_时明确报错_页面缺模块映射时报可定位的失败() {
-  // 输入：未 open 状态（上一用例已 close 清空单例）下调用三个子对象。
+  // 输入：未 open 状态（上一用例已 close 清空单例）下调用两个子对象。
   // 预期 1：clipboard 驱动拒绝并提示先 open
   await assert.rejects(() => liteBrowser.t_clipboard.t_readText(), /需先 t_open/, '未 open 时 clipboard 驱动应拒绝');
   // 预期 2：events 驱动拒绝并提示先 open
   await assert.rejects(() => liteBrowser.t_events.t_calls(), /需先 t_open/, '未 open 时 events 驱动应拒绝');
-  // 预期 3：timer 驱动拒绝并提示先 open
-  await assert.rejects(() => liteBrowser.t_timer.t_tickIntervals(), /需先 t_open/, '未 open 时 timer 驱动应拒绝');
   // 输入：在夹具内导航到无 import map 的普通页再驱动，随后导航回映射页（夹具标准收尾需要页面端门面在位）。
   await f_withDriverPage(async (origin) => {
     const page = liteBrowser.t_page();
     await page.goto(`${origin}/plain`);
-    // 预期 4：模块无法解析时报可定位的失败（含子对象名与模块路径）
+    // 预期 3：模块无法解析时报可定位的失败（含子对象名与模块路径）
     await assert.rejects(() => liteBrowser.t_clipboard.t_readText(), /liteBrowser\.t_clipboard 驱动页面端门面失败.*lite-browser-clipboard\.mjs/, '页面缺模块映射时应报可定位的失败');
-    // 预期 5：timer 驱动同样报可定位的失败
-    await assert.rejects(() => liteBrowser.t_timer.t_tickIntervals(), /liteBrowser\.t_timer 驱动页面端门面失败/, 'timer 驱动在缺映射页应报可定位的失败');
     await page.goto(origin);
   });
 });

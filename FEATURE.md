@@ -20,7 +20,6 @@
 - [lite-server](#lite-server) — HTTP 服务端
 - [lite-timer](#lite-timer) — 虚拟时钟
 - [lite-browser](#lite-browser) — 浏览器承载（含页面端门面驱动）
-- [lite-browser-timer](#lite-browser-timer) — 页面超时信号与周期定时
 - [lite-browser-clipboard](#lite-browser-clipboard) — 页面剪贴板门面
 - [lite-browser-events](#lite-browser-events) — 页面事件观察
 - [lite-ai-agent](#lite-ai-agent) — AI Agent 宿主钩子管线
@@ -1380,7 +1379,7 @@ console.log('lite-timer 示例通过');
 ### 行为规格与边界
 
 - **未覆盖面**：`process.hrtime`、`performance`、`queueMicrotask` 与真实 I/O 的到达时刻不经本门面；`setInterval` 到期同样依赖 `t_advanceMs` 推进，不随真实时间自走。
-- **与 `lite-browser-timer` 的分工**：那是页面端超时信号与周期定时的 gate 门面，本模块面向 Node 侧普通定时器与 Date 读取，两端互不感知。
+- **页面时钟**：页面使用原生定时器，浏览器测试通过 Playwright 的 `page.clock` 控制。
 - 依赖方向（无环）：仅 `@sinonjs/fake-timers`，不依赖其他 lite-* 模块。
 
 ## lite-browser
@@ -1399,7 +1398,6 @@ console.log('lite-timer 示例通过');
 | `t_close()` | 关停并清空单例 |
 | `t_clipboard` | 页面端剪贴板门面驱动：`t_readText()` / `t_writeText(text)` 与 `t_mock(options)` / `t_unmock()` / `t_calls()` / `t_reset()` / `t_pendingWrites()` / `t_releaseWrites()` |
 | `t_events` | 页面端事件观察驱动：`t_watch(types)` / `t_unwatch()` / `t_calls()` / `t_reset()` |
-| `t_timer` | 页面端定时门面驱动：`t_mock(options)` / `t_unmock()` / `t_tickIntervals()` / `t_fireSingalTimeout()` |
 
 ### 使用说明
 
@@ -1408,19 +1406,18 @@ console.log('lite-timer 示例通过');
 - **模式只由显式参数决定**：默认无头。`t_open({ headless: false })` 显式启用有头模式，供特定排查场景在调用处按需开启，不提供全局开关。单例在既有实例上收到异模式请求时关停重建（控制台告警提示），同模式保持幂等复用；实例对象携带生效模式（`shared.headless`）。
 - **纯承载**：不感知服务端口、不做请求拦截。服务由 `lite-server` 提供，调用方自行 `page.goto` 导航到实际绑定端口。
 - **使用约定**：每例断言前先导航回首页，DOM 从已知起点出发、选择器可精确定位。`pageerror` / `console` 等监听由用例侧自行挂接。
-- **页面端门面驱动**：`t_clipboard` / `t_events` / `t_timer` 三个子对象供测试在 Node 侧操作页面内门面（页面生产代码经同一模块实例使用剪贴板、定时等能力），测试不再自己写 `page.evaluate("import('litenvi-node/…')")` 字符串。前置条件：先 `t_open()` 且页面已导航到注册了 import map、由同源依赖资源服务提供对应模块的页面；未 `t_open()` 时沿 `t_page()` 口径报错，页面无法解析模块时报可定位的失败（含子对象名与模块路径），页面端方法自身的报错原样透出。入参原样透传，语义与返回见各页面端模块；页面端返回门面自身的方法（`t_mock` / `t_watch` 等）在 Node 侧得到 `undefined`。
+- **页面端门面驱动**：`t_clipboard` / `t_events` 两个子对象供测试在 Node 侧操作页面内门面（页面生产代码经同一模块实例使用剪贴板与事件观察），测试不再自己写 `page.evaluate("import('litenvi-node/…')")` 字符串。前置条件：先 `t_open()` 且页面已导航到注册了 import map、由同源依赖资源服务提供对应模块的页面；未 `t_open()` 时沿 `t_page()` 口径报错，页面无法解析模块时报可定位的失败（含子对象名与模块路径），页面端方法自身的报错原样透出。入参原样透传，语义与返回见各页面端模块；页面端返回门面自身的方法（`t_mock` / `t_watch` 等）在 Node 侧得到 `undefined`。
 - **每条用例结束必须清理**（浏览器与页面是多条用例共享的单例，残留会漏给下一条用例）：观察与替身先归位再关浏览器，标准收尾顺序——
 
   ```js
   t.after(async () => {
     await liteBrowser.t_events.t_unwatch();   // 停止观察并清空账本
     await liteBrowser.t_clipboard.t_unmock(); // 卸载内存剪贴板并清空账本、终止挂起写入
-    await liteBrowser.t_timer.t_unmock();     // 丢弃 gate 周期并以 AbortError 清理挂起信号
     await liteBrowser.t_close();              // 关停并清空共享浏览器单例
   });
   ```
 
-  对应的装配↔清理配对：`t_clipboard.t_mock` ↔ `t_clipboard.t_unmock`（writeWait 挂起闸门由 `t_mock({ writeWait: true })` 开启，放行用 `t_releaseWrites`、终止用 `t_unmock`）；`t_events.t_watch` ↔ `t_events.t_unwatch`；`t_timer.t_mock` ↔ `t_timer.t_unmock`。
+  对应的装配↔清理配对：`t_clipboard.t_mock` ↔ `t_clipboard.t_unmock`（writeWait 挂起闸门由 `t_mock({ writeWait: true })` 开启，放行用 `t_releaseWrites`、终止用 `t_unmock`）；`t_events.t_watch` ↔ `t_events.t_unwatch`。
 
 ### 示例
 
@@ -1500,104 +1497,6 @@ try {
 }
 console.log('lite-browser 示例通过');
 ```
-
-## lite-browser-timer
-
-`litenvi-node/lite-browser-timer.mjs` 是浏览器端超时信号与周期定时的显式门面：业务显式导入，不改写页面全局。
-
-### 接口
-
-| 接口 | 说明 |
-|---|---|
-| `AbortSignal` | 具名导出的信号门面。默认与 mock 均保留原生原型及其他静态 API |
-| `setInterval` / `clearInterval` | 具名导出的周期定时代理 |
-| `t_mock()` | 同时挂起超时信号和周期定时（只支持 `gate` 模式，不支持选择性 mock） |
-| `t_fireSingalTimeout()` | 以原生 `TimeoutError` 触发当前批次的挂起信号 |
-| `t_tickIntervals()` | 推进当前周期一轮并等待全部异步回调完成 |
-| `t_unmock()` | 以 `AbortError` 清理仍挂起的信号，丢弃 gate 周期，恢复默认行为 |
-
-### 使用说明
-
-- **默认透传**：业务导入 `AbortSignal` 或使用默认对象的 `AbortSignal`，原生超时、abort/any 与原型保持不变，页面全局不被替换。
-- **控制必须在页面内**：浏览器应通过正常 ESM URL / import map 加载该模块，测试控制也必须在该页面内导入**同一个 URL**——Node 端状态不会跨进程传入页面。页面导航会得到新的模块实例，测试须在新页面重新启用 gate。
-- **超时信号**：`t_mock()` 后经门面创建的 timeout 信号被挂起，`t_fireSingalTimeout()` 触发当前批次；事件中新建的信号留给下一批。缓存过的门面 timeout 函数同样跟随开关。
-- **周期定时**：`t_mock()` 接管已通过门面注册的原生周期（清除原生周期并保留回调），后续注册同样挂起。`await t_tickIntervals()` 手动推进一轮，保留参数和浏览器全局接收者；某个回调失败时，待本轮全部结束后向测试传播错误。已清除周期不执行，回调中新建周期留给下一轮。gate 支持函数回调。
-- **不支持的参数**：`signals`、`intervals` 选择性参数传入会报错。
-
-### 示例
-
-需真实浏览器（Playwright Chromium）——示例约定的例外。页面经本地服务加载同一模块，测试控制在页面内操作同一实例：
-
-```js
-import assert from 'node:assert/strict';
-import liteFs from 'litenvi-node/lite-fs.mjs';
-import liteHttp from 'litenvi-node/lite-http.mjs';
-import liteServer from 'litenvi-node/lite-server.mjs';
-import browser from 'litenvi-node/lite-browser.mjs';
-
-// 页面必须经正常 ESM URL 加载该模块；这里由本地服务提供模块源码（未 mock 时 lite-fs 透传原生实现）
-const moduleFile = new URL(import.meta.resolve('litenvi-node/lite-browser-timer.mjs'));
-liteFs.t_unmock();
-liteHttp.t_unmock();
-liteServer.t_unmock();
-liteHttp.t_mock();
-liteServer.t_mock();
-try {
-  const server = liteServer.createServer((req, res) => {
-    if (req.url === '/timer.mjs') {
-      res.writeHead(200, { 'Content-Type': 'text/javascript' });
-      res.end(liteFs.readFileSync(moduleFile));
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end('<!doctype html><script type="module">\n'
-      + "import timer, { AbortSignal, setInterval } from '/timer.mjs';\n"
-      + 'window.app = { timer, AbortSignal, setInterval };\n' // 页面侧持有同一模块实例
-      + '</script>');
-  });
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  await browser.t_open();
-  const page = browser.t_page();
-  await page.goto(`http://127.0.0.1:${server.port}/`);
-  await page.waitForFunction(() => !!window.app);
-
-  // 测试控制必须运行在页面内、同一 URL 的模块实例上：Node 端状态不会传入页面
-  const reason = await page.evaluate(async () => {
-    const { timer, AbortSignal } = window.app;
-    timer.t_mock(); // gate：挂起之后创建的超时信号
-    const signal = AbortSignal.timeout(5000);
-    const outcome = new Promise(resolve => signal.addEventListener('abort', () => resolve(signal.reason.name)));
-    timer.t_fireSingalTimeout(); // 以原生 TimeoutError 触发当前批次
-    timer.t_unmock(); // 以 AbortError 清理仍挂起的信号
-    return await outcome;
-  });
-  assert.equal(reason, 'TimeoutError', '页面内的超时信号应由测试触发');
-
-  const ticks = await page.evaluate(async () => {
-    const { timer, setInterval } = window.app;
-    timer.t_mock();
-    let count = 0;
-    setInterval(() => { count += 1; }, 60_000);
-    await timer.t_tickIntervals(); // 手动推进一轮并等待全部异步回调
-    await timer.t_tickIntervals();
-    timer.t_unmock(); // 丢弃挂起周期
-    return count;
-  });
-  assert.equal(ticks, 2, '周期定时应随 t_tickIntervals 推进');
-} finally {
-  await browser.t_close();
-  liteServer.t_unmock();
-  liteHttp.t_unmock();
-  liteFs.t_unmock();
-}
-console.log('lite-browser-timer 页面示例通过');
-```
-
-### 行为规格与边界
-
-- `t_unmock()` 丢弃挂起周期，之后的新调用恢复原生，不自动重启旧周期。
-- 不依赖 addInitScript，不改写 `AbortSignal` 全局。
-- 旧的浏览器信号控制入口已移除。
 
 ## lite-browser-clipboard
 
@@ -1957,7 +1856,7 @@ test('报告器：读取内存任务并输出汇总', async function testReportR
 
 访问约定由 ESLint 规则校验（`no-wrong-access-level`、`no-out-of-level-access`）；没有运行时访问限制，命名不替代运行时安全隔离。
 
-**测试专用接口**：`t_mock/t_unmock/t_inject`、`lite-fs` 的 `t_isPassthrough` 与 `t_stageStdin/t_releaseStdin`、子进程的 `t_calls/t_reset`、服务端的 `t_port/t_requests/t_resetRequests`、进程的 `t_exitCodes`、Node 时钟的 `t_advanceMs`、浏览器时钟的 `t_fireSingalTimeout/t_tickIntervals`、命令管理器的 `t_defineUserCommand/t_defined`、命令集的 `t_install/t_commands`，以及命令句柄的 `t_inject/t_onRun/t_impl`。不保留旧的无前缀别名；时钟具名导出也使用新名称。原生 API 和请求/响应数据字段保持原名。
+**测试专用接口**：`t_mock/t_unmock/t_inject`、`lite-fs` 的 `t_isPassthrough` 与 `t_stageStdin/t_releaseStdin`、子进程的 `t_calls/t_reset`、服务端的 `t_port/t_requests/t_resetRequests`、进程的 `t_exitCodes`、Node 时钟的 `t_advanceMs`、命令管理器的 `t_defineUserCommand/t_defined`、命令集的 `t_install/t_commands`，以及命令句柄的 `t_inject/t_onRun/t_impl`。不保留旧的无前缀别名；时钟具名导出也使用新名称。原生 API 和请求/响应数据字段保持原名。
 
 **内部接口**（调用方不应触碰）：`mgr.i_defineCommand/i_resolve`、命令条目的 `i_takeFault/i_runSync`、`liteProcess` 模块的 `i_commandContext`、`liteChildProcess.i_signal`、`lite-fs` 的 `i_bindStdinScope/i_stageStdin/i_releaseStdin/i_isMemoryPath/i_memoryToken`，以及 `i-http-transport.mjs` 的所有 `i_` 接口。HTTP 服务路由由服务端向 transport 登记，客户端和 socket 前端通过同一管线分派。`lite-cmd-node/-os` 只导出测试专用的 `t_install()` 与 `t_commands()`，命令表与 Node 路径常量不对外导出；`lite-cmd-git` 只导出测试专用的 `t_install()`，仅显式调用后安装命令，不导出原始命令条目。`f_installArgv`、`f_liveRequests` 与 exec/shell 辅助方法保持文件内私有；`lite-cmd-mgr` 的 `f_install()` 仅在本文件内使用，不挂到默认导出对象。
 

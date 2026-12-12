@@ -20,7 +20,7 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 
 ## 架构分层与依赖方向
 
-- **叶子模块**（不依赖其他 lite-*）：`lite-fs`（仅 node:fs/path）、`lite-timer`（仅 @sinonjs/fake-timers，不 install、不触碰宿主全局）、`lite-browser`（仅 playwright）、`lite-browser-timer`（零依赖）。
+- **叶子模块**（不依赖其他 lite-*）：`lite-fs`（仅 node:fs/path）、`lite-timer`（仅 @sinonjs/fake-timers，不 install、不触碰宿主全局）、`lite-browser`（仅 playwright）。
 - **HTTP 管线**：`lite-http` 与 `lite-server` 均依赖包内 `i-http-transport.mjs`，不互相导入。transport 只提供 `i_` 接口，处理请求上下文、传输层故障与服务路由分派，不依赖两个门面。客户端事件与流归 `lite-http`，监听、handler、响应阶段故障和 socket 回写归 `lite-server`。客户端配置与服务路由各自随所属门面开闭，不能互相清除；测试经门面验证，不直接调用 transport。
 - **命令体系**：`lite-cmd-mgr` 维护「完整路径 → impl」注册表，在 lite-fs 内存卷内维护 `/mock-cmd` 系统卷（导入即 `markPersistent`，跨卷复位存活）；mgr 不自动加载命令集——`lite-cmd-node` / `lite-cmd-os` / `lite-cmd-git` 一律须测试显式 `t_install()`（导入不登记）。ESLint 规则与配置通过官方 API 测试，真实 ESLint 仅作为开发依赖用于仓库静态扫描与集成验证。
 - **执行面**：`lite-child_process` 是 spawn/exec/execFile 门面，mock 后经 mgr 解析分派内存命令；分派前经 `mgr.i_runAsCurrent` 进入当前执行环境（`i_currentArgv` 供 `lite-process.argv` 读取，带参数文法的命令如 node 解析后经 `i_setCurrentArgv` 细化视图）；进程能力（cwd/env/argv/recordExit/setCwd）由 `lite-process.i_commandContext` 构建并经 ctx 传入（假世界 execPath 经 mgr 寻址 node 命令条目的通用 `execPath` 接口），命令集不依赖 lite-process。
@@ -55,7 +55,7 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 - 源文件：第一行方法隔离横幅 + 头部规格注释（世界开闭方式、注入面、单例语义、未覆盖面）。
 - 接口命名：公共无前缀；测试专用 `t_`；同包协作 `i_`；文件私有 `f_`。
 - `scripts/tests/<模块>.test.mjs` 黑盒用例；AGENTS.md 与 README 的模块地图各补一行，FEATURE.md 按既有章节体例补一节。
-- 与既有门面的分工要在头注释里写明（如 lite-timer 与 lite-browser-timer 的 Node/页面分工）。
+- 与既有门面的分工要在头注释里写明。
 
 ### 新增 / 修改内存命令
 
