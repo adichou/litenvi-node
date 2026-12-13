@@ -5,6 +5,8 @@
 // diff --no-index 免仓库门禁（真实 git 在仓库外即可两文件比对），输出与真实 git 逐字节
 // 对照锚定（tests 用例）：diff --git 头、index 7 位 blob 缩写、@@ 折叠/空侧 0 形态、
 // 「\ No newline at end of file」注记、行等价模型（无尾换行末行 ≠ 同文本完整行）。
+// diff --name-only --no-renames <base> <target> 比较两个提交的快照，逐行列出
+// 新增、删除和内容变化的普通文件路径；无法解析提交时返回错误。
 // 本模块在 lite-fs 当前作用域维护仓库、提交 DAG、暂存区、引用与工作树，执行命令时不调用
 // 系统 Git。分支切换会更新工作树并检查覆盖冲突；标签、reset、revert、cherry-pick、merge、
 // stash 与 worktree 更新对应状态。worktree list --porcelain -z 按登记状态输出主工作树和
@@ -500,8 +502,12 @@ function f_changedPaths(repo, sha, commit) {
     const parent = commit.parents && commit.parents[0]
         ? f_treeOf(repo, f_readObject(repo, commit.parents[0], 'commit'))
         : {};
-    const paths = new Set([...Object.keys(cur), ...Object.keys(parent)]);
-    return [...paths].filter((p) => cur[p] !== parent[p]).sort();
+    return f_treeChangedPaths(parent, cur);
+}
+
+function f_treeChangedPaths(from, to) {
+    const paths = new Set([...Object.keys(from), ...Object.keys(to)]);
+    return [...paths].filter((p) => from[p] !== to[p]).sort();
 }
 
 // ---------- 子命令实现 ----------
@@ -1356,7 +1362,8 @@ const f_cmdDiffNoIndex = (args) => {
 };
 
 // diff：HEAD -- <p>（简化统一差异，untracked 不进 diff）/ --cached --quiet（退出码表脏净且
-// 不输出）/ --name-only --diff-filter=U（恒空）。--no-index 在分发层旁路（免仓库门禁）。
+// 不输出）/ 两提交净差异清单 / --name-only --diff-filter=U（恒空）。
+// --no-index 在分发层旁路（免仓库门禁）。
 // 私有方法：仅在本文件实现中使用，不导出。
 const f_cmdDiff = (repo, args) => {
     const dd = args.indexOf('--');
@@ -1366,8 +1373,23 @@ const f_cmdDiff = (repo, args) => {
     const quiet = before.includes('--quiet') || before.includes('-q');
     // 私有方法：仅在本文件实现中使用，不导出。
     const rev = before.find((a) => !a.startsWith('-') && a !== 'HEAD') || 'HEAD';
-    if (before.includes('--diff-filter=U') || before.includes('--name-only')) {
-        return f_ok(''); // 无冲突模型：未合并清单恒空
+    if (before.includes('--diff-filter=U')) {
+        return f_ok(); // 无冲突模型：未合并清单恒空
+    }
+    if (before.includes('--name-only')) {
+        const refs = before.filter((arg) => !arg.startsWith('-'));
+        const options = before.filter((arg) => arg.startsWith('-'));
+        if (refs.length !== 2 || dd >= 0 || !options.includes('--no-renames')
+            || options.some((arg) => arg !== '--name-only' && arg !== '--no-renames')) return f_ok();
+        const trees = [];
+        for (const ref of refs) {
+            const sha = f_resolveCommitish(repo, ref);
+            const commit = sha && f_readObject(repo, sha, 'commit');
+            if (!commit) return f_fatal(`ambiguous argument '${ref}': unknown revision or path not in the working tree.`);
+            trees.push(f_treeOf(repo, commit));
+        }
+        const changed = f_treeChangedPaths(...trees);
+        return f_ok(changed.length ? `${changed.join('\n')}\n` : '');
     }
     if (cached) {
         const head = f_headTree(repo);
