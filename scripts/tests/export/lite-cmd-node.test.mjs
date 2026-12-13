@@ -623,6 +623,416 @@ test('node --test 信号：终止等待中的真实 Worker 并清理资源', asy
   } finally { child?.kill('SIGKILL'); done(); liteFs.unlinkSync(fixture); }
 });
 
+// 报告器用例的公共运行器：经公共 spawn 入口启动虚拟 node，收齐 stdout、stderr 与关闭回执。
+async function f_runNode(args, options = {}) {
+  const child = liteChildProcess.spawn('node', args, { encoding: 'utf8', ...options });
+  let stdout = '', stderr = '';
+  child.stdout.on('data', chunk => { stdout += chunk; });
+  child.stderr.on('data', chunk => { stderr += chunk; });
+  return { ...await liteChildProcess.waitForClose(child), stdout, stderr };
+}
+
+// 自定义报告器工厂：真实磁盘上的 ESM 文件，加载时向同名标记文件写一行，
+// 通过、失败事件各输出一行带前缀的结果（内容来自报告器方法体，不是库内置 TAP）。
+let reporterSeq = 0;
+function f_writeReporter(dir, prefix) {
+  const file = path.join(dir, `lite-cmd-node-reporter-${process.pid}-${++reporterSeq}.mjs`);
+  liteFs.writeFileSync(file, `
+    import fs from 'node:fs';
+    fs.appendFileSync(${JSON.stringify(`${file}.loaded`)}, 'loaded\\n');
+    export default async function* (source) {
+      for await (const event of source) {
+        if (event.type === 'test:pass') yield ${JSON.stringify(`${prefix}PASS `)} + event.data.name + '\\n';
+        if (event.type === 'test:fail') yield ${JSON.stringify(`${prefix}FAIL `)} + event.data.name + '\\n';
+      }
+    }
+  `);
+  return file;
+}
+
+// 报告器用例的夹具：必过 alpha 与必败 beta；marker 给出时每个方法体执行一次追加一行（真实磁盘）。
+function f_writeReporterFixture(marker) {
+  return f_writeFixture(`
+    import { test } from 'node:test';
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    const mark = name => { if (${JSON.stringify(marker ?? '')}) fs.appendFileSync(${JSON.stringify(marker ?? '')}, name + '\\n'); };
+    test('alpha', function alpha() { mark('alpha'); assert.equal(1, 1); });
+    test('beta', function beta() { mark('beta'); assert.equal(1, 2); });
+  `);
+}
+
+/** 场景：报告器参数的等号、空格两种写法都被识别，命令不再报「未实现」。 */
+test('node --test 报告器：等号与空格写法均生效', async function test_node_test_报告器_等号与空格写法均生效() {
+  const fixture = f_writeFixture(`
+    import { test } from 'node:test';
+    import assert from 'node:assert/strict';
+    test('alpha', function alpha() { assert.equal(Number(process.env.LITE_TEST_INPUT) * 2, 4, '实际计算结果应为 4'); });
+  `);
+  const done = f_setup();
+  try {
+    // 输入：同一文件分别用等号写法、空格写法运行，再把输入切到必败重跑。
+    const equal = await f_runNode(['--test', '--test-reporter=tap', '--test-reporter-destination=stdout', fixture], { env: { LITE_TEST_INPUT: '2' } });
+    const spaced = await f_runNode(['--test', '--test-reporter', 'tap', '--test-reporter-destination', 'stdout', fixture], { env: { LITE_TEST_INPUT: '2' } });
+    const failed = await f_runNode(['--test', '--test-reporter=tap', '--test-reporter-destination=stdout', fixture], { env: { LITE_TEST_INPUT: '3' } });
+    // 预期 1：两次都正常启动并跑完，stdout 含真实 TAP。
+    for (const result of [equal, spaced]) {
+      assert.equal(result.code, 0, `通过用例应退出 0：${result.stderr}`);
+      assert.match(result.stdout, /^TAP version 13$/m, '应输出 TAP 版本行');
+      assert.match(result.stdout, /^ok 1 - alpha$/m, '应输出 alpha 通过行');
+    }
+    // 预期 2：两种写法的 stderr 都不再出现「未实现」。
+    assert.doesNotMatch(equal.stderr, /测试运行参数未实现/, '等号写法不应报未实现');
+    assert.doesNotMatch(spaced.stderr, /测试运行参数未实现/, '空格写法不应报未实现');
+    // 预期 3：报告器参数不影响失败判定。
+    assert.equal(failed.code, 1, '有失败用例应退出 1');
+    assert.match(failed.stdout, /not ok 1 - alpha/, '失败应如实出现在 TAP 中');
+  } finally { done(); liteFs.unlinkSync(fixture); }
+});
+
+/** 场景：内置报告器 tap、spec 按名称生效，输出按目标送到 stdout 或 stderr。 */
+test('node --test 报告器：内置报告器按名称送到 stdout 或 stderr', async function test_node_test_报告器_内置报告器按名称送到_stdout_或_stderr() {
+  const fixture = f_writeFixture(`import { test } from 'node:test'; test('alpha', () => {});`);
+  const done = f_setup();
+  try {
+    // 输入：spec 送到 stdout、tap 送到 stderr 各跑一次。
+    const spec = await f_runNode(['--test', '--test-reporter=spec', '--test-reporter-destination=stdout', fixture]);
+    const tap = await f_runNode(['--test', '--test-reporter=tap', '--test-reporter-destination=stderr', fixture]);
+    // 预期 1：spec 输出在 stdout，不是 TAP。
+    assert.match(spec.stdout, /✔ alpha/, 'stdout 应是 spec 样式的通过标记');
+    assert.match(spec.stdout, /ℹ tests 1/, 'stdout 应有 spec 的汇总行');
+    assert.doesNotMatch(spec.stdout, /TAP version 13/, 'spec 不应输出 TAP 版本行');
+    // 预期 2：tap 输出在 stderr，stdout 为空。
+    assert.match(tap.stderr, /^TAP version 13$/m, 'stderr 应有 TAP 版本行');
+    assert.match(tap.stderr, /^ok 1 - alpha$/m, 'stderr 应有 alpha 通过行');
+    assert.equal(tap.stdout, '', '报告送到 stderr 时 stdout 应为空');
+    // 预期 3：两次退出码均为 0。
+    assert.equal(spec.code, 0, `spec 运行应退出 0：${spec.stderr}`);
+    assert.equal(tap.code, 0, `tap 运行应退出 0：${tap.stderr}`);
+  } finally { done(); liteFs.unlinkSync(fixture); }
+});
+
+/** 场景：目标是文件路径时，报告写进该文件（绝对、相对、覆盖旧内容），不再出现在 stdout。 */
+test('node --test 报告器：文件目标写入并可重读', async function test_node_test_报告器_文件目标写入并可重读() {
+  const fixture = f_writeFixture(`import { test } from 'node:test'; test('alpha', () => {});`);
+  const done = f_setup();
+  const absolute = path.join(EXCLUDED, `lite-cmd-node-report-${process.pid}.tap`);
+  const relativeDir = '/mock/reporter-relative';
+  try {
+    liteFs.mkdirSync(relativeDir, { recursive: true });
+    liteFs.writeFileSync(absolute, 'old');
+    // 输入：目标分别为绝对路径、相对工作目录的路径，以及事先写有 old 内容的同名文件。
+    const byAbsolute = await f_runNode(['--test', '--test-reporter=tap', `--test-reporter-destination=${absolute}`, fixture]);
+    const stale = liteFs.readFileSync(absolute, 'utf8');
+    liteFs.unlinkSync(absolute);
+    const byRelative = await f_runNode(['--test', '--test-reporter=tap', '--test-reporter-destination=report.tap', fixture], { cwd: relativeDir });
+    const relative = liteFs.readFileSync(path.join(relativeDir, 'report.tap'), 'utf8');
+    liteFs.writeFileSync(absolute, 'old');
+    const overwritten = await f_runNode(['--test', '--test-reporter=tap', `--test-reporter-destination=${absolute}`, fixture]);
+    const fresh = liteFs.readFileSync(absolute, 'utf8');
+    const targets = [['绝对路径', byAbsolute, stale], ['相对路径', byRelative, relative], ['覆盖旧文件', overwritten, fresh]];
+    for (const [label, result, report] of targets) {
+      // 预期 1：各目标路径都能读到这个报告器的真实输出。
+      assert.match(report, /^TAP version 13$/m, `${label}：应有 TAP 版本行`);
+      assert.match(report, /^ok 1 - alpha$/m, `${label}：应有 alpha 通过行`);
+      assert.match(report, /# tests 1/, `${label}：应有 tests 汇总`);
+      // 预期 2：报告写进文件后不再出现在 stdout。
+      assert.doesNotMatch(result.stdout, /# tests 1/, `${label}：stdout 不应再输出这份报告`);
+      // 预期 4：退出码为 0。
+      assert.equal(result.code, 0, `${label}：应退出 0：${result.stderr}`);
+    }
+    // 预期 3：事先存在的旧内容被覆盖而不是追加。
+    assert.equal(fresh.includes('old'), false, '目标文件应被覆盖而非追加');
+  } finally { done(); liteFs.unlinkSync(fixture); liteFs.rmSync(absolute, { force: true }); liteFs.rmSync(relativeDir, { recursive: true, force: true }); }
+});
+
+/** 场景：两组报告器按出现顺序与目标一一对应，测试只执行一遍。 */
+test('node --test 报告器：多报告器按出现顺序成对', async function test_node_test_报告器_多报告器按出现顺序成对() {
+  const marker = path.join(EXCLUDED, `lite-cmd-node-executions-${process.pid}.log`);
+  const fixture = f_writeReporterFixture(marker);
+  const done = f_setup();
+  const repA = f_writeReporter(EXCLUDED, 'A:');
+  const repB = f_writeReporter(EXCLUDED, 'B:');
+  const f1 = '/mock/reporter-f1.txt', f2 = '/mock/reporter-f2.txt';
+  try {
+    liteFs.mkdirSync('/mock', { recursive: true });
+    liteFs.rmSync(marker, { force: true });
+    // 输入一：tap→stdout 加 rep-a→f1。
+    const first = await f_runNode(['--test', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${repA}`, `--test-reporter-destination=${f1}`, fixture]);
+    // 预期 1：stdout 是 TAP。
+    assert.match(first.stdout, /^ok 1 - alpha$/m, 'stdout 应有 alpha 通过行');
+    assert.match(first.stdout, /^not ok 2 - beta$/m, 'stdout 应有 beta 失败行');
+    // 预期 2：f1 恰为 rep-a 的两行输出。
+    assert.equal(liteFs.readFileSync(f1, 'utf8'), 'A:PASS alpha\nA:FAIL beta\n', 'f1 应是 rep-a 的输出');
+    // 预期 3：退出码为 1。
+    assert.equal(first.code, 1, '有失败用例应退出 1');
+    // 预期 5（输入一）：每个方法体只执行一次。
+    assert.equal(liteFs.readFileSync(marker, 'utf8').trim().split('\n').length, 2, '两个报告器不应让测试重复执行');
+    liteFs.rmSync(marker, { force: true });
+    // 输入二：rep-b→f2 在前、rep-a→f1 在后。
+    const second = await f_runNode(['--test', `--test-reporter=${repB}`, `--test-reporter-destination=${f2}`, `--test-reporter=${repA}`, `--test-reporter-destination=${f1}`, fixture]);
+    // 预期 4：第 i 个目标收到第 i 个报告器的输出，顺序不串。
+    assert.match(liteFs.readFileSync(f2, 'utf8'), /^B:/, 'f2 应是排在前的 rep-b 的输出');
+    assert.match(liteFs.readFileSync(f1, 'utf8'), /^A:/, 'f1 应是排在后的 rep-a 的输出');
+    // 预期 5（输入二）：测试仍只执行一遍。
+    assert.equal(liteFs.readFileSync(marker, 'utf8').trim().split('\n').length, 2, '交换顺序后测试仍只执行一遍');
+    assert.equal(second.code, 1, '第二次运行有失败用例应退出 1');
+  } finally { done(); liteFs.unlinkSync(fixture); liteFs.rmSync(marker, { force: true }); liteFs.rmSync(repA, { force: true }); liteFs.rmSync(`${repA}.loaded`, { force: true }); liteFs.rmSync(repB, { force: true }); liteFs.rmSync(`${repB}.loaded`, { force: true }); }
+});
+
+/** 场景：自定义报告器的文件路径原样交给真实运行，由它真实加载并执行；仅存在于内存卷的报告器明确失败。 */
+test('node --test 报告器：自定义报告器真实加载执行', async function test_node_test_报告器_自定义报告器真实加载执行() {
+  const fixture = f_writeReporterFixture();
+  const done = f_setup();
+  const rep = f_writeReporter(EXCLUDED, '');
+  const loaded = `${rep}.loaded`;
+  const target = '/mock/reporter-events.txt';
+  try {
+    liteFs.mkdirSync('/mock', { recursive: true });
+    // 输入一：报告器用绝对路径，目标为内存卷文件。
+    const byAbsolute = await f_runNode(['--test', `--test-reporter=${rep}`, `--test-reporter-destination=${target}`, fixture]);
+    // 预期 1：目标文件内容恰为报告器的两行输出。
+    assert.equal(liteFs.readFileSync(target, 'utf8'), 'PASS alpha\nFAIL beta\n', '事件文件应是自定义报告器的输出');
+    // 预期 2：加载标记文件存在，说明报告器被真实加载。
+    assert.equal(liteFs.readFileSync(loaded, 'utf8'), 'loaded\n', '自定义报告器应被真实加载');
+    // 预期 3：失败照常传递。
+    assert.equal(byAbsolute.code, 1, '有失败用例应退出 1');
+    // 输入二：cwd 设为报告器所在目录，用 ./ 相对路径引用。
+    liteFs.unlinkSync(target);
+    const byRelative = await f_runNode(['--test', '--test-reporter=./' + path.basename(rep), `--test-reporter-destination=${target}`, fixture], { cwd: EXCLUDED });
+    // 预期 4：结果同输入一。
+    assert.equal(liteFs.readFileSync(target, 'utf8'), 'PASS alpha\nFAIL beta\n', './ 相对路径应相对工作目录解析并同样生效');
+    assert.equal(byRelative.code, 1, '相对路径运行有失败用例应退出 1');
+    // 输入三：报告器只写进内存卷，真实磁盘上没有。
+    liteFs.writeFileSync('/mock/rep-only-memory.mjs', `export default async function* () { yield 'PASS alpha\\n'; }`);
+    const memoryOnly = await f_runNode(['--test', '--test-reporter=/mock/rep-only-memory.mjs', '--test-reporter-destination=stdout', fixture]);
+    // 预期 5：明确失败，不静默改用别的报告器。
+    assert.notEqual(memoryOnly.code, 0, '仅内存卷的报告器应明确失败');
+    assert.match(memoryOnly.stderr + memoryOnly.stdout, /ERR_MODULE_NOT_FOUND/, '失败原因应说明模块找不到');
+    assert.doesNotMatch(memoryOnly.stdout, /PASS/, '不应出现其他报告器伪造的输出');
+  } finally { done(); liteFs.unlinkSync(fixture); liteFs.rmSync(rep, { force: true }); liteFs.rmSync(loaded, { force: true }); liteFs.rmSync(target, { force: true }); liteFs.rmSync('/mock/rep-only-memory.mjs', { force: true }); }
+});
+
+/** 场景：报告器参数与覆盖率旗标同时使用，覆盖率报告与范围旗标照常生效。 */
+test('node --test 报告器：与覆盖率旗标共存', async function test_node_test_报告器_与覆盖率旗标共存() {
+  const fixtureDir = path.join(EXCLUDED, `lite-cmd-node-cov-${process.pid}`);
+  const foreignDir = `${fixtureDir}-foreign`;
+  liteFs.mkdirSync(fixtureDir, { recursive: true });
+  liteFs.mkdirSync(foreignDir, { recursive: true });
+  liteFs.writeFileSync(path.join(foreignDir, 'foreign.mjs'), 'export const unused = () => 42;\n');
+  const foreignFixture = path.join(fixtureDir, 'cov.test.mjs');
+  liteFs.writeFileSync(foreignFixture, `import { unused } from '../${path.basename(foreignDir)}/foreign.mjs';\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nvoid unused;\ntest('alpha', () => { assert.equal(1, 1); });\ntest('beta', () => { assert.equal(1, 2); });\n`);
+  const done = f_setup();
+  const rep = f_writeReporter(EXCLUDED, '');
+  const loaded = `${rep}.loaded`;
+  const target = '/mock/reporter-cov-events.txt';
+  try {
+    liteFs.mkdirSync('/mock', { recursive: true });
+    const base = ['--test', '--experimental-test-coverage', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${rep}`, `--test-reporter-destination=${target}`];
+    // 输入一：覆盖率、tap→stdout、自定义报告器→文件同时给出。
+    const withCoverage = await f_runNode([...base, foreignFixture]);
+    // 预期 1：覆盖率报告照常出现在内置报告器的输出里。
+    assert.match(withCoverage.stdout, /# start of coverage report/, 'stdout 应有原生覆盖率报告');
+    assert.match(withCoverage.stdout, /line %.*branch %.*funcs %/, '覆盖率表应包含行、分支和函数指标');
+    assert.match(withCoverage.stdout, /cov\.test\.mjs/, '覆盖率应列出夹具文件');
+    assert.match(withCoverage.stdout, /foreign\.mjs/, '未限定范围时应出现夹具导入的范围外模块');
+    // 预期 2：失败照常传递。
+    assert.match(withCoverage.stdout, /^not ok 2 - beta$/m, '应报告 beta 失败');
+    assert.equal(withCoverage.code, 1, '有失败用例应退出 1');
+    // 预期 3：自定义报告器的文件内容正确。
+    assert.equal(liteFs.readFileSync(target, 'utf8'), 'PASS alpha\nFAIL beta\n', '事件文件应是自定义报告器的输出');
+    // 输入二：再加 --test-coverage-include 限定到夹具目录。
+    const scoped = await f_runNode([...base, `--test-coverage-include=${fixtureDir}/**`, foreignFixture]);
+    // 预期 4：范围旗标照常生效。
+    assert.doesNotMatch(scoped.stdout, /foreign\.mjs/, '限定范围后不应再出现范围外模块');
+    assert.match(scoped.stdout, /cov\.test\.mjs/, '限定范围后仍应有夹具文件的覆盖率');
+    assert.equal(liteFs.readFileSync(target, 'utf8'), 'PASS alpha\nFAIL beta\n', '限定范围不影响自定义报告器输出');
+    assert.equal(scoped.code, 1, '限定范围后有失败用例仍应退出 1');
+  } finally { done(); liteFs.rmSync(rep, { force: true }); liteFs.rmSync(loaded, { force: true }); liteFs.rmSync(target, { force: true }); liteFs.rmSync(fixtureDir, { recursive: true, force: true }); liteFs.rmSync(foreignDir, { recursive: true, force: true }); }
+});
+
+/** 场景：报告文件的落点遵守 lite-fs 门面——exclude 内落真实磁盘，内存卷路径不穿透到真实磁盘。 */
+test('node --test 报告器：文件目标遵守 lite-fs 门面', async function test_node_test_报告器_文件目标遵守_lite_fs_门面() {
+  const fixture = f_writeFixture(`import { test } from 'node:test'; test('alpha', () => {});`);
+  const done = f_setup();
+  const realTarget = path.join(EXCLUDED, `lite-cmd-node-report-real-${process.pid}.tap`);
+  const memoryTarget = '/mock/report-memory.tap';
+
+  try {
+    liteFs.mkdirSync('/mock', { recursive: true });
+    // 输入一：目标在 exclude 目录下。
+    const toReal = await f_runNode(['--test', '--test-reporter=tap', `--test-reporter-destination=${realTarget}`, fixture]);
+    const liteReport = liteFs.readFileSync(realTarget, 'utf8');
+    assert.match(liteReport, /^ok 1 - alpha$/m, 'lite-fs 应读到报告');
+    // 输入二：目标是内存卷路径。
+    const toMemory = await f_runNode(['--test', '--test-reporter=tap', `--test-reporter-destination=${memoryTarget}`, fixture]);
+    // 预期 2：lite-fs 能读到完整报告。
+    const memoryReport = liteFs.readFileSync(memoryTarget, 'utf8');
+    assert.match(memoryReport, /^TAP version 13$/m, '内存卷应有 TAP 版本行');
+    assert.match(memoryReport, /^ok 1 - alpha$/m, '内存卷应有 alpha 通过行');
+    // 预期 4：两次都成功结束。
+    assert.equal(toReal.code, 0, `exclude 目标运行应退出 0：${toReal.stderr}`);
+    assert.equal(toMemory.code, 0, `内存卷目标运行应退出 0：${toMemory.stderr}`);
+    // 原生核验：本文件按仓库规则不直接加载 node:fs；撤销内存实现后 lite-fs 全量转发真实
+    // node:fs，且内存卷已丢弃——此时读得到的一定是真实磁盘上的文件，读不到的一定没有落盘。
+    // t_unmock 可重复调用：finally 里的 done() 仍照常兜底清理。
+    liteChildProcess.t_unmock();
+    liteFs.t_unmock();
+    // 预期 1：liteFs 与原生 fs 读到同一份真实磁盘文件。
+    assert.equal(liteFs.readFileSync(realTarget, 'utf8'), liteReport, 'exclude 内的目标应是真实磁盘文件');
+    // 预期 3：真实磁盘上没有这个文件（没有穿透）。
+    assert.equal(liteFs.existsSync(memoryTarget), false, '内存卷路径不应穿透到真实磁盘');
+  } finally { done(); liteFs.unlinkSync(fixture); liteFs.rmSync(realTarget, { force: true }); liteFs.rmSync(memoryTarget, { force: true }); }
+});
+
+/** 场景：经 npm run <脚本> -- 追加的报告器参数同样生效（使用方定时测试的写法）。 */
+test('node --test 报告器：经 npm run 追加参数生效', async function test_node_test_报告器_经_npm_run_追加参数生效() {
+  const project = path.join(EXCLUDED, `lite-cmd-node-npm-project-${process.pid}`);
+  liteFs.mkdirSync(project, { recursive: true });
+  liteFs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'reporter-demo', version: '1.0.0', scripts: { cover: 'node --test sample.test.mjs' } }));
+  liteFs.writeFileSync(path.join(project, 'sample.test.mjs'), `import { test } from 'node:test';\ntest('alpha', () => {});\n`);
+  const rep = f_writeReporter(project, '');
+  const events = path.join(project, 'events.txt');
+  const done = f_setup();
+  try {
+    // 输入：npm run 把 -- 之后的四个参数原样接到脚本命令后。
+    const npm = await new Promise((resolve, reject) => {
+      const child = liteChildProcess.spawn('npm', ['run', 'cover', '--', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${rep}`, `--test-reporter-destination=${events}`], { cwd: project, encoding: 'utf8' });
+      let stdout = '', stderr = '';
+      child.stdout.on('data', chunk => { stdout += chunk; });
+      child.stderr.on('data', chunk => { stderr += chunk; });
+      child.once('error', reject);
+      liteChildProcess.waitForClose(child).then(closed => resolve({ ...closed, stdout, stderr }));
+    });
+    // 预期 1：stdout 依次是 npm 的 banner 与 TAP。
+    assert.match(npm.stdout, /^> reporter-demo@1\.0\.0 cover\n/, 'stdout 开头应是 npm 的 banner');
+    assert.match(npm.stdout, /^TAP version 13$/m, '应有 TAP 版本行');
+    assert.match(npm.stdout, /^ok 1 - alpha$/m, '应有 alpha 通过行');
+    assert.match(npm.stdout, /# tests 1/, '应有 tests 汇总');
+    // 预期 2：事件文件内容是自定义报告器的输出。
+    assert.equal(liteFs.readFileSync(events, 'utf8'), 'PASS alpha\n', '事件文件应是自定义报告器的输出');
+    // 预期 3：退出码为 0。
+    assert.equal(npm.code, 0, `npm run 应退出 0：${npm.stderr}`);
+  } finally { done(); liteFs.rmSync(project, { recursive: true, force: true }); }
+});
+
+/** 场景：报告器与目标数量不一致时明确失败，与真实 node 一致，且检查先于测试文件是否存在。 */
+test('node --test 报告器：数量不匹配明确失败', async function test_node_test_报告器_数量不匹配明确失败() {
+  const fixture = f_writeFixture(`import { test } from 'node:test'; test('alpha', () => {});`);
+  const done = f_setup();
+  try {
+    // 输入：三种数量不等的参数组合，再以只给目标并指向不存在的测试文件跑一次。
+    const runs = [
+      ['--test', '--test-reporter-destination=stdout', fixture],
+      ['--test', '--test-reporter=tap', '--test-reporter-destination=stdout', '--test-reporter-destination=stderr', fixture],
+      ['--test', '--test-reporter=tap', '--test-reporter=spec', fixture],
+      ['--test', '--test-reporter-destination=stdout', '/mock/no-such-test.mjs'],
+    ];
+    for (const args of runs) {
+      const result = await f_runNode(args);
+      // 预期 1：退出码 1。
+      assert.equal(result.code, 1, `${args.join(' ')} 应退出 1`);
+      // 预期 2：stderr 含与真实 node 相同的报错关键文字。
+      assert.match(result.stderr, /'--test-reporter' must match the number of specified '--test-reporter-destination'/, '应报数量不匹配');
+      // 预期 3：测试没有运行。
+      assert.doesNotMatch(result.stdout + result.stderr, /^ok \d+ -/m, '数量不匹配时不应运行测试');
+    }
+    // 预期 4：文件不存在的那次同样报数量不匹配（检查在前）。
+    const missing = await f_runNode(runs[3]);
+    assert.doesNotMatch(missing.stderr, /Cannot find module/, '数量检查应先于测试文件是否存在');
+  } finally { done(); liteFs.unlinkSync(fixture); }
+});
+
+/** 场景：取值位置缺值时不报内存实现自有的「缺少取值」错误，结果与真实 node 一致。 */
+test('node --test 报告器：取值缺失与原生一致', async function test_node_test_报告器_取值缺失与原生一致() {
+  const fixture = f_writeFixture(`import { test } from 'node:test'; test('alpha', () => {});`);
+  const done = f_setup();
+  try {
+    // 输入一：目标参数在末尾、后面没有取值。
+    const trailing = await f_runNode(['--test', fixture, '--test-reporter-destination']);
+    // 预期 1：当作没给该参数，测试照常运行。
+    assert.equal(trailing.code, 0, `末尾缺值应照常运行：${trailing.stderr}`);
+    assert.match(trailing.stdout, /^ok 1 - alpha$/m, '末尾缺值应照常输出 TAP');
+    // 输入二：报告器参数后面紧跟另一个选项。
+    const optionValue = await f_runNode(['--test', '--test-reporter', '--test-reporter-destination=stdout', fixture]);
+    // 预期 2：明确失败，不输出通过行。
+    assert.notEqual(optionValue.code, 0, '报告器紧跟选项应明确失败');
+    assert.doesNotMatch(optionValue.stdout + optionValue.stderr, /^ok \d+ -/m, '报告器紧跟选项时不应输出通过行');
+    // 预期 3：两次都不出现内存实现自有的缺值报错。
+    assert.doesNotMatch(trailing.stdout + trailing.stderr, /缺少/, '末尾缺值不应报缺少取值');
+    assert.doesNotMatch(optionValue.stdout + optionValue.stderr, /缺少/, '紧跟选项不应报缺少取值');
+  } finally { done(); liteFs.unlinkSync(fixture); }
+});
+
+/** 场景：报告器找不到、目标文件打不开时明确失败，不留下成功报告，也不悄悄改写到 stdout。 */
+test('node --test 报告器：加载失败与目标打不开明确失败', async function test_node_test_报告器_加载失败与目标打不开明确失败() {
+  const fixture = f_writeFixture(`import { test } from 'node:test'; test('alpha', () => {});`);
+  const done = f_setup();
+  try {
+    // 输入一：报告器名称不是内置报告器，也解析不到模块。
+    const byName = await f_runNode(['--test', '--test-reporter=nope', '--test-reporter-destination=stdout', fixture]);
+    // 输入二：报告器是不存在的相对路径（cwd 设为不含该文件的目录）。
+    const byPath = await f_runNode(['--test', '--test-reporter=./missing.mjs', '--test-reporter-destination=stdout', fixture], { cwd: EXCLUDED });
+    // 预期 1：两次退出码均非 0。
+    assert.notEqual(byName.code, 0, '找不到报告器应明确失败');
+    assert.notEqual(byPath.code, 0, '报告器路径不存在应明确失败');
+    // 预期 2：stderr 说明模块找不到，并带出该名称或路径。
+    assert.match(byName.stderr, /ERR_MODULE_NOT_FOUND/, '裸名称找不到应报 ERR_MODULE_NOT_FOUND');
+    assert.match(byName.stderr, /nope/, '报错应带出报告器名称');
+    assert.match(byPath.stderr, /ERR_MODULE_NOT_FOUND/, '相对路径找不到应报 ERR_MODULE_NOT_FOUND');
+    assert.match(byPath.stderr, /missing\.mjs/, '报错应带出报告器路径');
+    // 预期 3：输出不含通过行，测试不被当作成功。
+    assert.doesNotMatch(byName.stdout + byName.stderr, /^ok 1 - alpha$/m, '报告器找不到时不应有通过行');
+    assert.doesNotMatch(byPath.stdout + byPath.stderr, /^ok 1 - alpha$/m, '报告器路径不存在时不应有通过行');
+    // 输入三：目标的上级目录不存在。
+    const badTarget = await f_runNode(['--test', '--test-reporter=tap', '--test-reporter-destination=nodir/x.out', fixture], { cwd: EXCLUDED });
+    // 预期 4：明确失败。
+    assert.notEqual(badTarget.code, 0, '目标文件打不开应明确失败');
+    // 预期 5：stderr 含 ENOENT 与该路径。
+    assert.match(badTarget.stderr, /ENOENT/, '目标打不开应报 ENOENT');
+    assert.match(badTarget.stderr, /nodir\/x\.out/, '报错应带出目标路径');
+    // 预期 6：没有悄悄改写到 stdout。
+    assert.doesNotMatch(badTarget.stdout, /# tests 1/, '目标打不开时不应把报告改写到 stdout');
+  } finally { done(); liteFs.unlinkSync(fixture); }
+});
+
+/** 场景：带报告器运行时中途被终止，保留信号回执，不补出成功汇总。 */
+test('node --test 报告器：终止时保留信号回执', async function test_node_test_报告器_终止时保留信号回执() {
+  const fixture = f_writeFixture(`
+    import { test } from 'node:test';
+    test('blocked', async () => {
+      const channel = new BroadcastChannel('litenvi-reporter-blocked');
+      console.log('waiting-for-signal');
+      await new Promise(resolve => { channel.onmessage = resolve; });
+      channel.close();
+    });
+  `);
+  const done = f_setup();
+  const report = '/mock/reporter-terminated.tap';
+  let child;
+  try {
+    liteFs.mkdirSync('/mock', { recursive: true });
+    // 输入：报告写到内存卷文件，夹具执行到等待处后再发送终止信号。
+    child = liteChildProcess.spawn('node', ['--test', '--test-reporter=tap', `--test-reporter-destination=${report}`, fixture]);
+    const closed = liteChildProcess.waitForClose(child);
+    // 等待标记，或命令提前结束（例如报告器参数未生效时）以免用例挂起。
+    await new Promise(resolve => {
+      child.stdout.on('data', chunk => { if (String(chunk).includes('waiting-for-signal')) resolve(); });
+      closed.then(resolve, resolve);
+    });
+    child.kill('SIGTERM');
+    const result = await closed;
+    // 预期 1：回执保留信号，不伪造成功。
+    assert.deepEqual(result, { code: null, signal: 'SIGTERM' }, '终止回执应保留 SIGTERM');
+    // 预期 2：已写的报告文件保持不完整，不补出成功汇总。
+    const written = liteFs.existsSync(report) ? liteFs.readFileSync(report, 'utf8') : '';
+    assert.doesNotMatch(written, /^# tests/m, '被终止的报告不应补出 tests 汇总行');
+    // 预期 3：运行测试的线程被回收，后续命令照常可用。
+    const version = liteChildProcess.spawnSync('npm', ['-v'], { encoding: 'utf8' });
+    assert.equal(version.stdout, '10.9.0\n', '终止后后续命令仍应正常运行');
+  } finally { child?.kill('SIGKILL'); done(); liteFs.unlinkSync(fixture); liteFs.rmSync(report, { force: true }); }
+});
+
 
 /** 场景：虚拟 Node 命令运行期间不替换原生 fs，CJS、ESM 默认和具名导入保持同一原生接口。
 
