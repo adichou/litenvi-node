@@ -11,7 +11,7 @@
 
 SC-01 至 SC-03 是本单拟新增的两提交回归场景，当前尚无对应的源码行。
 
-下列用例拟在 `scripts/tests/export/native-reference.test.mjs` 新增具名用例，名称待实现。沿用 `native-reference-env.mjs` 的原生子进程环境约定，经 `lite-child_process.spawnSync` 分别在原生和内存仓库运行同一操作，并以仓库各自生成的引用作参数。使用项目已有 Node.js 测试框架。此轮为 v1 文档分析，`npm run lint` 已通过。开发阶段先补用例并运行 `node --test scripts/tests/export/native-reference.test.mjs` 观察红灯，再按项目要求运行 `npm test`。本轮无可执行回归红绿结果。
+用例位于 `scripts/tests/export/native-reference.test.mjs`。SC-01 对应 `testCommitDiffNetChanges`，SC-02 对应 `testCommitDiffAddDeleteAndEmpty`，SC-03 对应 `testCommitDiffInvalidReferences`。原生和内存仓库都经 `lite-child_process.spawnSync` 执行 Git 命令，使用各自生成的提交引用，原生子进程沿用 `native-reference-env.mjs` 的环境配置。先用 `node --test scripts/tests/export/native-reference.test.mjs` 验证回归用例，再运行 `npm test`。
 
 未覆盖范围为其他 diff 参数组合、路径编码与特殊文件模式。本单只覆盖 ATB 收口所用的两提交普通文件路径查询，不扩展其他命令模式。
 
