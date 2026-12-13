@@ -2,30 +2,30 @@
 
 > TDD 流程：先在这里列出用例并跑红，再实现代码跑绿。
 
-本轮只做文档：下面的「新增用例」已在用例文档登记，但测试代码要到开发阶段才写进测试文件；「现有用例」是仓库里已经存在、本次原样保留的用例。因此下表的结果列都还是「未执行」。
+用例已随开发阶段执行：新增用例的测试代码已写进测试文件，现有用例原样保留。下表的结果是 2026-12-12 在本单工作区执行 `node --test scripts/tests/export/lite-cmd-node.test.mjs` 的结果（49 个用例全部通过，其中本单相关 14 个）。
 
 | # | 用例 | 优先级 | 结果 |
 | -- | ---- | ---- | ---- |
-| SC-01 | test_node_test_报告器_等号与空格写法均生效（新增用例） | 高 | 未执行 |
-| SC-02 | test_node_test_报告器_内置报告器按名称送到_stdout_或_stderr（新增用例） | 高 | 未执行 |
-| SC-03 | test_node_test_报告器_文件目标写入并可重读（新增用例） | 高 | 未执行 |
-| SC-04 | test_node_test_报告器_多报告器按出现顺序成对（新增用例） | 高 | 未执行 |
-| SC-05 | test_node_test_报告器_自定义报告器真实加载执行（新增用例） | 高 | 未执行 |
-| SC-06 | test_node_test_报告器_与覆盖率旗标共存（新增用例） | 高 | 未执行 |
-| SC-07 | test_node_test_报告器_文件目标遵守_lite_fs_门面（新增用例） | 高 | 未执行 |
-| SC-08 | test_node_test_真实断言_名称过滤_重复执行及覆盖率（现有用例） | 高 | 未执行 |
-| SC-08 | test_node_test_边界_非法参数_缺失源码与内存独有源码明确失败（现有用例） | 高 | 未执行 |
-| SC-09 | test_node_test_报告器_经_npm_run_追加参数生效（新增用例） | 高 | 未执行 |
-| SC-10 | test_node_test_报告器_数量不匹配明确失败（新增用例） | 中 | 未执行 |
-| SC-11 | test_node_test_报告器_取值缺失与原生一致（新增用例） | 中 | 未执行 |
-| SC-12 | test_node_test_报告器_加载失败与目标打不开明确失败（新增用例） | 中 | 未执行 |
-| SC-13 | test_node_test_报告器_加载失败与目标打不开明确失败（新增用例） | 中 | 未执行 |
-| SC-14 | test_node_test_报告器_终止时保留信号回执（新增用例） | 中 | 未执行 |
+| SC-01 | test_node_test_报告器_等号与空格写法均生效（新增用例） | 高 | 通过 |
+| SC-02 | test_node_test_报告器_内置报告器按名称送到_stdout_或_stderr（新增用例） | 高 | 通过 |
+| SC-03 | test_node_test_报告器_文件目标写入并可重读（新增用例） | 高 | 通过 |
+| SC-04 | test_node_test_报告器_多报告器按出现顺序成对（新增用例） | 高 | 通过 |
+| SC-05 | test_node_test_报告器_自定义报告器真实加载执行（新增用例） | 高 | 通过 |
+| SC-06 | test_node_test_报告器_与覆盖率旗标共存（新增用例） | 高 | 通过 |
+| SC-07 | test_node_test_报告器_文件目标遵守_lite_fs_门面（新增用例） | 高 | 通过 |
+| SC-08 | test_node_test_真实断言_名称过滤_重复执行及覆盖率（现有用例） | 高 | 通过 |
+| SC-08 | test_node_test_边界_非法参数_缺失源码与内存独有源码明确失败（现有用例） | 高 | 通过 |
+| SC-09 | test_node_test_报告器_经_npm_run_追加参数生效（新增用例） | 高 | 通过 |
+| SC-10 | test_node_test_报告器_数量不匹配明确失败（新增用例） | 中 | 通过 |
+| SC-11 | test_node_test_报告器_取值缺失与原生一致（新增用例） | 中 | 通过 |
+| SC-12 | test_node_test_报告器_加载失败与目标打不开明确失败（新增用例） | 中 | 通过 |
+| SC-13 | test_node_test_报告器_加载失败与目标打不开明确失败（新增用例） | 中 | 通过 |
+| SC-14 | test_node_test_报告器_终止时保留信号回执（新增用例） | 中 | 通过 |
 
 ## 用例统计
 
 - 规格条数：14 条（正常流程 9 条，异常流程 5 条），每条规格都有用例说明块。
-- 用例总数：14 个用例方法，共 15 处引用（SC-12 与 SC-13 共用同一个方法）。其中新增用例 12 个（代码待开发阶段编写，本轮未执行，不计作通过）；现有用例 2 个（保留、不改断言）。
+- 用例总数：14 个用例方法，共 15 处引用（SC-12 与 SC-13 共用同一个方法）。其中新增用例 12 个（已在开发阶段写出并通过）；现有用例 2 个（保留、不改断言）。
 - 涉及的测试文件：`scripts/tests/export/lite-cmd-node.test.mjs`（内存世界语义，全部用例都在这里）。原生对照不新增用例文件：规格里的「与真实 node 一致」以本条目 README 记录的实测结果为准，开发阶段如需补对照，按仓库约定收口到 `scripts/tests/export/native-reference.test.mjs`。
 - 用例影响：没有现有用例需要修改或删除。本单只放宽测试运行参数的识别，不带报告器参数的路径（SC-08）由两条现有用例守护，断言不动。
 - 公共装配沿用该测试文件既有的 `f_setup`（安装 node 命令、lite-fs 与 lite-child_process 切内存实现，仓库测试目录列入 exclude）与 `f_writeFixture`（在 exclude 目录写真实测试文件）。
@@ -149,6 +149,8 @@
 ##### SC-07 用例说明：test_node_test_报告器_文件目标遵守_lite_fs_门面
 
 夹具只含必过 alpha。输入一：目标为 exclude 目录下的 report-real.tap。预期 1：运行后 liteFs.readFileSync 与原生 fs.readFileSync 读到的内容相同，且匹配 /^ok 1 - alpha$/m。输入二：目标为内存卷 /mock/report-memory.tap。预期 2：liteFs.readFileSync('/mock/report-memory.tap') 匹配 /^TAP version 13$/m 与 /^ok 1 - alpha$/m。预期 3：原生 fs.existsSync 对同一真实路径返回 false（没有穿透到真实磁盘）。预期 4：两次退出码均为 0。
+
+实现说明：该测试文件按仓库规则不直接加载 node:fs，「原生读取」在撤销内存实现后经 lite-fs 的原生透传完成（此时内存卷已丢弃，读得到的就是真实磁盘上的文件），预期内容不变。
 
 ```code-ref-js
 {"path":"scripts/tests/export/lite-cmd-node.test.mjs","method":"test_node_test_报告器_文件目标遵守_lite_fs_门面"}
