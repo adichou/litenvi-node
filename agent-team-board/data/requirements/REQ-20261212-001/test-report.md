@@ -44,8 +44,26 @@ ok 14 - node --test 报告器：终止时保留信号回执
 
 ## 合回后复验
 
-依赖安装尚未运行。
+依赖清单和锁文件无变更，无需安装。
 
-关联用例尚未运行。
+- 2026-12-13T00:56:59.039Z · /Users/adichou/Documents/src/litenvi-node · 0ed35c909ca9d287617167159c58e48824525cd1 · `node --test --test-name-pattern ^(?:node --test 报告器：等号与空格写法均生效|node --test 报告器：内置报告器按名称送到 stdout 或 stderr|node --test 报告器：文件目标写入并可重读|node --test 报告器：多报告器按出现顺序成对|node --test 报告器：自定义报告器真实加载执行|node --test 报告器：与覆盖率旗标共存|node --test 报告器：文件目标遵守 lite-fs 门面|node --test：真实断言、名称过滤、重复执行及覆盖率|node --test 边界：非法参数、缺失源码与内存独有源码明确失败|node --test 报告器：经 npm run 追加参数生效|node --test 报告器：数量不匹配明确失败|node --test 报告器：取值缺失与原生一致|node --test 报告器：加载失败与目标打不开明确失败|node --test 报告器：终止时保留信号回执)$ scripts/tests/export/lite-cmd-node.test.mjs` · 通过（退出码 0）
+
+````text
+ok 1 - node --test：真实断言、名称过滤、重复执行及覆盖率
+ok 2 - node --test 边界：非法参数、缺失源码与内存独有源码明确失败
+ok 3 - node --test 报告器：等号与空格写法均生效
+ok 4 - node --test 报告器：内置报告器按名称送到 stdout 或 stderr
+ok 5 - node --test 报告器：文件目标写入并可重读
+ok 6 - node --test 报告器：多报告器按出现顺序成对
+ok 7 - node --test 报告器：自定义报告器真实加载执行
+ok 8 - node --test 报告器：与覆盖率旗标共存
+ok 9 - node --test 报告器：文件目标遵守 lite-fs 门面
+ok 10 - node --test 报告器：经 npm run 追加参数生效
+ok 11 - node --test 报告器：数量不匹配明确失败
+ok 12 - node --test 报告器：取值缺失与原生一致
+ok 13 - node --test 报告器：加载失败与目标打不开明确失败
+ok 14 - node --test 报告器：终止时保留信号回执
+````
+
 
 完整命令和日志保存在 `/Users/adichou/Documents/src/litenvi-node/agent-team-board/runtime/commits/verification/REQ-20261212-001/1797123406487-ce06ba35`。
