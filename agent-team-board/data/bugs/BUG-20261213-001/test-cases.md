@@ -2,7 +2,14 @@
 
 ## 用例统计
 
-共设计 3 个用例，EXPECT-01 对应 SC-01、SC-02，EXPECT-02 对应 SC-03。现有 `scripts/tests/export/lite-cmd-git.test.mjs` 的 diff 家族用例已经校验工作树 diff、暂存区 quiet、未合并路径、diff-tree 和 ls-tree，各自输入与断言保留。现有原生 Git 只读对照校验部分 diff 命令的退出码，尚未用此次提交历史比较路径清单。
+共设计 3 个用例，EXPECT-01 对应 SC-01、SC-02，EXPECT-02 对应 SC-03。
+
+现有回归用例引用
+
+- [diff 家族：HEAD 差异/--cached 退出码/diff-tree/ls-tree](../../../../scripts/tests/export/lite-cmd-git.test.mjs#L908) 校验工作树 diff、暂存区 quiet、未合并路径以及 diff-tree、ls-tree 的输出。
+- [真实 Git 对照：log 格式引擎、只读引用族与忽略模型](../../../../scripts/tests/export/native-reference.test.mjs#L1908) 对照原生与内存 Git 的只读命令结果，其中 [diff 断言相关命令](../../../../scripts/tests/export/native-reference.test.mjs#L1970) 覆盖工作树和暂存区的 quiet 退出码。
+
+SC-01 至 SC-03 是本单拟新增的两提交回归场景，当前尚无对应的源码行。
 
 下列用例拟在 `scripts/tests/export/native-reference.test.mjs` 新增具名用例，名称待实现。沿用 `native-reference-env.mjs` 的原生子进程环境约定，经 `lite-child_process.spawnSync` 分别在原生和内存仓库运行同一操作，并以仓库各自生成的引用作参数。使用项目已有 Node.js 测试框架。此轮为 v1 文档分析，`npm run lint` 已通过。开发阶段先补用例并运行 `node --test scripts/tests/export/native-reference.test.mjs` 观察红灯，再按项目要求运行 `npm test`。本轮无可执行回归红绿结果。
 
