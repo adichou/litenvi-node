@@ -1541,6 +1541,131 @@ function f_setupGit() {
   return () => { mgr.command('git').t_onRun(null); liteChildProcess.t_unmock(); liteFs.t_unmock(); };
 }
 
+function f_compareCommitDiffWithNative(scenario) {
+  liteFs.t_unmock();
+  liteChildProcess.t_unmock();
+  const temp = nativeFs.mkdtempSync(path.join(os.tmpdir(), 'litenvi-git-commit-diff-'));
+  const env = i_nativeReferenceEnv({ LC_ALL: 'C', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' });
+  const config = ['-c', 'user.name=Reference', '-c', 'user.email=reference@example.invalid', '-c', 'commit.gpgSign=false', '-c', 'core.hooksPath=/dev/null'];
+
+  function f_runScenario(cwd, fs) {
+    const run = (...args) => liteChildProcess.spawnSync('git', [...config, ...args], { cwd, env, encoding: 'utf8' });
+    const setup = (...args) => {
+      const result = run(...args);
+      if (result.status !== 0) throw new Error(`Git 夹具命令 ${args.join(' ')} 失败：${result.stderr}`);
+      return result.stdout.trim();
+    };
+    const write = (file, content) => fs.writeFileSync(path.join(cwd, file), content);
+    const commit = (message, ...files) => {
+      if (files.length) setup('add', '--', ...files);
+      setup('commit', '-q', '-m', message);
+      return setup('rev-parse', 'HEAD');
+    };
+    setup('init', '-q', '-b', 'main');
+    fs.mkdirSync(path.join(cwd, 'src'));
+    return scenario({
+      write, commit, setup,
+      diff: (from, to) => run('diff', '--name-only', '--no-renames', from, to),
+    });
+  }
+
+  try {
+    const native = f_runScenario(nativeFs.realpathSync(temp), nativeFs);
+    const cleanup = f_setupGit();
+    try { return { native, memory: f_runScenario('/mock/project', liteFs) }; }
+    finally { cleanup(); }
+  } finally { nativeFs.rmSync(temp, { recursive: true, force: true }); }
+}
+
+/**
+ * 场景：Git 命令入口查询两个提交的文件净差异。
+ * 输入：修改跟踪文件，跨提交增删临时文件，随后改动暂存区和工作区。
+ * 预期：只输出内容变化的 src/fix.js。
+ * 单号：BUG-20261213-001
+ */
+test('真实 Git 对照：两提交净差异排除临时、暂存和工作区改动', function testCommitDiffNetChanges() {
+  // 输入：提交历史包含临时文件，查询前再制造未提交改动。
+  const results = f_compareCommitDiffWithNative(({ write, commit, setup, diff }) => {
+    write('src/fix.js', 'base');
+    write('src/untouched.js', 'stable');
+    const base = commit('base', 'src/fix.js', 'src/untouched.js');
+    write('src/fix.js', 'fixed');
+    write('tmp.txt', 'temporary');
+    commit('fix with temporary file', 'src/fix.js', 'tmp.txt');
+    setup('rm', 'tmp.txt');
+    commit('remove temporary file');
+    write('src/staged.js', 'staged');
+    setup('add', 'src/staged.js');
+    write('src/untouched.js', 'unstaged');
+    return diff(base, 'HEAD');
+  });
+
+  // 预期 1：两个环境的命令均成功，完整清单只含已提交的修改路径。
+  for (const [kind, result] of Object.entries(results)) {
+    assert.equal(result.status, 0, `${kind} 两提交比较应退出 0`);
+    assert.equal(result.stderr, '', `${kind} 两提交比较的标准错误应为空`);
+    assert.equal(result.stdout, 'src/fix.js\n', `${kind} 净差异应只列出 src/fix.js`);
+  }
+  assert.equal(results.memory.stdout, results.native.stdout, '内存净差异清单应与原生 Git 一致');
+});
+
+/**
+ * 场景：Git 命令入口查询增删路径及空净差异。
+ * 输入：删除旧路径并以相同内容新增另一条路径，再比较 HEAD 与自身。
+ * 预期：分别输出两条路径和空字符串。
+ * 单号：BUG-20261213-001
+ */
+test('真实 Git 对照：两提交净差异包含增删路径并支持空结果', function testCommitDiffAddDeleteAndEmpty() {
+  // 输入：同内容的新增和删除，以及完全相同的两个快照。
+  const results = f_compareCommitDiffWithNative(({ write, commit, setup, diff }) => {
+    write('src/old.js', 'same content');
+    const base = commit('base', 'src/old.js');
+    write('src/new.js', 'same content');
+    setup('rm', 'src/old.js');
+    commit('replace path', 'src/new.js');
+    return { changed: diff(base, 'HEAD'), unchanged: diff('HEAD', 'HEAD') };
+  });
+
+  // 预期 1：增删按路径顺序分别返回。
+  for (const [kind, { changed }] of Object.entries(results)) {
+    assert.equal(changed.status, 0, `${kind} 增删路径比较应退出 0`);
+    assert.equal(changed.stdout, 'src/new.js\nsrc/old.js\n', `${kind} 应分别列出新增和删除路径`);
+  }
+
+  // 预期 2：比较同一提交时成功返回空清单。
+  for (const [kind, { unchanged }] of Object.entries(results)) {
+    assert.equal(unchanged.status, 0, `${kind} 相同提交比较应退出 0`);
+    assert.equal(unchanged.stdout, '', `${kind} 相同提交的净差异应为空`);
+  }
+});
+
+/**
+ * 场景：Git 命令入口无法解析两提交比较的引用。
+ * 输入：分别在比较起点和终点传入不存在的引用。
+ * 预期：返回非零退出码、无比较结果，并指出无效引用。
+ * 单号：BUG-20261213-001
+ */
+test('真实 Git 对照：两提交比较拒绝任一无效引用', function testCommitDiffInvalidReferences() {
+  // 输入：基线和目标分别使用不存在、也不是文件路径的引用。
+  const results = f_compareCommitDiffWithNative(({ write, commit, diff }) => {
+    write('src/base.js', 'base');
+    const base = commit('base', 'src/base.js');
+    return {
+      'missing-base': diff('missing-base', 'HEAD'),
+      'missing-target': diff(base, 'missing-target'),
+    };
+  });
+
+  // 预期 1：两端任一引用无效时都返回对应错误。
+  for (const [kind, comparisons] of Object.entries(results)) {
+    for (const [reference, result] of Object.entries(comparisons)) {
+      assert.equal(Number.isInteger(result.status) && result.status > 0, true, `${kind} 应以非零退出码拒绝 ${reference}`);
+      assert.equal(result.stdout, '', `${kind} 拒绝 ${reference} 时应无比较结果`);
+      assert.ok(result.stderr.includes(reference), `${kind} 标准错误应指出 ${reference}`);
+    }
+  }
+});
+
 /** 场景：合并提交的 log 和 diff-tree 文件清单与真实 Git 一致。 */
 test('真实 Git 对照：合并提交默认不输出变更路径', function test_真实_Git_对照_合并提交默认不输出变更路径() {
   // 输入：内存卷与真实仓库各构造一次合并提交并读取输出。
