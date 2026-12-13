@@ -12,6 +12,14 @@
 // --experimental-test-coverage 及覆盖率范围旗标 --test-coverage-include / --test-coverage-
 // exclude（等号与空格取值均可、可重复，以真实路径锚定的 glob 经 run() 的 coverageInclude/
 // ExcludeGlobs 透传，语义与原生命令一致），输出真实 TAP/V8 覆盖率；每次独立缓存，不启动 OS 子进程。
+// 报告器 --test-reporter / --test-reporter-destination（等号与空格取值均可、可重复，按出现顺序
+// 一一对应）：内置名称 tap、spec 取自 node:test/reporters，其余按虚拟工作目录原生加载自定义
+// 报告器（默认导出，须是真实磁盘文件，找不到报 ERR_MODULE_NOT_FOUND）；目标是 stdout、stderr 或
+// 文件路径（相对虚拟工作目录）。同一份事件流分发给每个报告器，测试只执行一遍；文件目标的
+// 报告经消息交给宿主由 lite-fs 落点（exclude 内是真实磁盘文件，其余只落内存卷，不穿透），
+// 启动前清空旧内容，打不开时明确失败。个数不等时与真实 node 相同地报错且先于文件存在性；
+// 取值位置紧邻其他选项或位于末尾时视为没给。退出码口径为 0/1，不对齐真实 node 的 7、9；
+// 不带报告器参数时固定 tap→stdout，行为不变。自定义报告器会额外收到覆盖率事件，由其自行处理。
 // Worker 启动逻辑内置于本文件，以完整私有函数启动，不依赖额外的 Worker 入口文件。
 // 测试 Worker 不共享父进程的 lite 单例状态，测试文件需自行装配其环境；未支持的测试选项明确失败。
 // npm -v/--version 固定返回 10.9.0；--versions[ --json] 使用本次采集的工具链快照，不探测宿主。
@@ -197,11 +205,19 @@ const f_invocation = (argv, ctx) => {
     return { kind: 'stdin', args: [] };
 };
 
+// 私有：报告器类可重复选项的取值——等号写法取等号后，空格写法取紧随的记号；紧随的记号是
+// 另一个选项或已经到末尾时视为没给（与真实 node 一样不报「缺少取值」这类自有错误）。
+const f_optionValue = (argv, index, arg, name) => {
+    if (arg.startsWith(`${name}=`)) return { value: arg.slice(name.length + 1), consumed: false };
+    const next = argv[index + 1];
+    return next === undefined || next.startsWith('-') ? { value: undefined, consumed: false } : { value: next, consumed: true };
+};
+
 // 私有：解析已支持的测试运行参数；未知选项明确报错，不退回普通脚本执行。
 // 覆盖率范围旗标（--test-coverage-include/--test-coverage-exclude）只入运行器选项、不入
 // execArgv——它们是 node:test 的报告过滤项，不是 Node 进程选项（与原生命令的归类一致）。
 const f_testInvocation = (argv, ctx) => {
-    const files = [], execArgv = [], coverageInclude = [], coverageExclude = [];
+    const files = [], execArgv = [], coverageInclude = [], coverageExclude = [], reporters = [], destinations = [];
     let coverage = false, literal = false;
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
@@ -225,17 +241,33 @@ const f_testInvocation = (argv, ctx) => {
         } else if (!literal && arg === '--test-coverage-exclude') {
             if (argv[i + 1] === undefined || argv[i + 1].startsWith('-')) throw new Error('lite-cmd-node：--test-coverage-exclude 缺少 glob');
             coverageExclude.push(argv[++i]);
+        } else if (!literal && (arg === '--test-reporter' || arg.startsWith('--test-reporter='))) {
+            const value = f_optionValue(argv, i, arg, '--test-reporter');
+            if (value.consumed) i++;
+            if (value.value !== undefined) reporters.push(value.value);
+        } else if (!literal && (arg === '--test-reporter-destination' || arg.startsWith('--test-reporter-destination='))) {
+            const value = f_optionValue(argv, i, arg, '--test-reporter-destination');
+            if (value.consumed) i++;
+            if (value.value !== undefined) destinations.push(value.value);
         } else if (!literal && arg.startsWith('-')) {
             throw new Error(`lite-cmd-node：测试运行参数未实现：${arg}`);
         } else files.push(path.resolve(ctx.cwd(), arg));
     }
+    // 报告器与目标按出现顺序成对：个数不等时与真实 node 相同地报错，且先于测试文件是否存在。
+    if (reporters.length !== destinations.length) {
+        throw Object.assign(new TypeError(`The argument '--test-reporter' must match the number of specified '--test-reporter-destination'. Received ${inspect(reporters)}`), { code: 'ERR_INVALID_ARG_VALUE' });
+    }
     if (!files.length) throw new Error('lite-cmd-node：--test 需要显式指定测试文件');
-    return { kind: 'test', files, execArgv, coverage, coverageInclude, coverageExclude };
+    return {
+        kind: 'test', files, execArgv, coverage, coverageInclude, coverageExclude,
+        // 相对目标路径按虚拟命令的工作目录解析；stdout、stderr 是流目标。
+        reporters: reporters.map((name, index) => ({ name, destination: ['stdout', 'stderr'].includes(destinations[index]) ? destinations[index] : path.resolve(ctx.cwd(), destinations[index]) })),
+    };
 };
 
 // 私有：完整函数作为 Worker 入口，依赖只在独立上下文内加载，不修改宿主测试注册表。
 async function f_runTestWorker() {
-    const { workerData } = await import('node:worker_threads');
+    const { workerData, parentPort } = await import('node:worker_threads');
     const { run } = await import('node:test');
     const { tap } = await import('node:test/reporters');
     process.argv = [workerData.execPath, ...workerData.files];
@@ -252,7 +284,42 @@ async function f_runTestWorker() {
     });
     // 私有：程序化 run 不自动把失败映射成退出码，显式保留测试失败与取消结果。
     stream.on('test:fail', function f_failed() { process.exitCode = 1; });
-    stream.compose(tap).pipe(process.stdout);
+    if (!workerData.reporters.length) { stream.compose(tap).pipe(process.stdout); return; }
+    await f_report(stream, workerData.reporters, workerData.cwd, parentPort);
+
+    // 私有：把同一份测试事件流分发给每个报告器，第 i 个报告器的输出送到第 i 个目标；
+    // 测试只执行一遍，不因报告器数量变多而重复。
+    async function f_report(source, specs, cwd, port) {
+        const { pathToFileURL } = await import('node:url');
+        const path = await import('node:path');
+        const { Readable, Writable } = await import('node:stream');
+        const { finished } = await import('node:stream/promises');
+        const builtin = await import('node:test/reporters');
+        const reporters = [];
+        for (const spec of specs) {
+            // 内置名称取 node:test/reporters；相对、绝对路径按虚拟工作目录解析后原生加载；
+            // 其余按包名加载。报告器文件必须在真实磁盘上，找不到时由加载器报 ERR_MODULE_NOT_FOUND。
+            const loaded = spec.name in builtin ? builtin[spec.name]
+                : spec.name.startsWith('.') || path.isAbsolute(spec.name) ? await import(pathToFileURL(path.resolve(cwd, spec.name)).href)
+                : await import(spec.name);
+            reporters.push(loaded.default ?? loaded);
+        }
+        const settled = [], writers = [];
+        for (let i = 0; i < specs.length; i++) {
+            const tee = new TransformStream();
+            const spec = specs[i];
+            // 私有：文件目标的写入经消息交给宿主，由宿主经 lite-fs 落点（exclude 内落真实磁盘，其余落内存卷）。
+            const target = typeof spec.sink === 'number' ? new Writable({
+                write(chunk, encoding, callback) { port.postMessage([spec.sink, chunk]); callback(); },
+            }) : process[spec.sink];
+            settled.push(finished(Readable.from(tee.readable).compose(reporters[i]).pipe(target)).catch(error => { console.error(error); process.exitCode = 1; }));
+            writers.push(tee.writable.getWriter());
+        }
+        for await (const event of source) for (const writer of writers) await writer.write(event);
+        for (const writer of writers) await writer.close();
+        await Promise.all(settled);
+        if (specs.some(spec => typeof spec.sink === 'number')) port.postMessage({ done: process.exitCode ?? 0 });
+    }
 }
 
 // 私有：Worker 隔离原生 node:test 注册表与模块缓存，不启动 OS 子进程，不回放测试结果。
@@ -272,6 +339,11 @@ function f_runTests(plan, ctx, child) {
         const env = { ...(ctx.options.env ?? ctx.env) };
         // IDE 预加载和宿主测试标记不属于虚拟命令，不能污染隔离的测试运行器。
         for (const key of ['NODE_OPTIONS', 'NODE_TEST_CONTEXT', 'NODE_V8_COVERAGE', 'VSCODE_INSPECTOR_OPTIONS']) delete env[key];
+        // 私有：文件目标先经 lite-fs 打开并清空旧内容；打不开时命令明确失败，不改写到 stdout。
+        const sinks = plan.reporters.map(reporter => reporter.destination);
+        for (const sink of sinks) {
+            if (sink !== 'stdout' && sink !== 'stderr') liteFs.writeFileSync(sink, '');
+        }
         const source = `(${f_runTestWorker.toString()})().catch(error => { console.error(error); process.exitCode = 1; });`;
         worker = new Worker(source, {
             eval: true,
@@ -282,11 +354,21 @@ function f_runTests(plan, ctx, child) {
                 coverage: plan.coverage,
                 coverageInclude: plan.coverageInclude,
                 coverageExclude: plan.coverageExclude,
+                // 报告器的目标：stdout、stderr，或文件目标在 sinks 中的序号。
+                reporters: plan.reporters.map((reporter, index) => ({ name: reporter.name, sink: sinks[index] === 'stdout' || sinks[index] === 'stderr' ? sinks[index] : index })),
             },
             execArgv: plan.execArgv, env, stdout: true, stderr: true,
         });
         worker.stdout.on('data', chunk => { if (!finished) child.stdout.write(chunk); });
         worker.stderr.on('data', chunk => { if (!finished) child.stderr.write(chunk); });
+        worker.on('message', message => {
+            if (finished) return;
+            try {
+                // 文件目标的报告分块经 lite-fs 追加落点；全部写完后 Worker 报告自己的退出码。
+                if (Array.isArray(message)) liteFs.appendFileSync(sinks[message[0]], message[1]);
+                else if (typeof message?.done === 'number') f_finish(message.done);
+            } catch (error) { f_fail(error); }
+        });
         worker.once('error', f_fail);
         worker.once('exit', f_finish);
         const f_dispose = () => { finished = true; void worker.terminate(); };
