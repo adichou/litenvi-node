@@ -25,7 +25,6 @@ This document only covers two kinds of members: **public** (no prefix, usable fr
 | `litenvi-node/lite-server.mjs` | Default export | `http.createServer` facade |
 | `litenvi-node/lite-timer.mjs` | Default export + 9 named exports | Timers and `Date` with a virtual clock |
 | `litenvi-node/lite-browser.mjs` | Default export | Shared Playwright browser (all members test-only) |
-| `litenvi-node/lite-browser-timer.mjs` | Default export + 7 named exports | Page timeout-signal and interval facade |
 | `litenvi-node/lite-browser-clipboard.mjs` | Default export + 8 named exports | Page clipboard facade |
 | `litenvi-node/lite-browser-events.mjs` | Default export + 4 named exports | Page event observation |
 | `litenvi-node/lite-ai-agent.mjs` | Default export + named export `initAdapter` | AI agent host tools |
@@ -167,20 +166,6 @@ All members of the default export are test-only and require a real browser (Play
 | `t_close()` | ✅ | Shuts down and clears the singleton |
 | `t_clipboard` | ✅ | Page clipboard driver |
 | `t_events` | ✅ | Page event observation driver |
-| `t_timer` | ✅ | Page timer facade driver |
-
-### lite-browser-timer.mjs
-
-The default export includes every member in the table below, and all of them also have same-named named exports. Page code imports and uses them explicitly; the control side must run against the same module instance inside the page.
-
-| Member | Public | Test-only | Description |
-|---|---|---|---|
-| `AbortSignal` | ✅ | | Timeout-signal facade that keeps the native prototype and its other static methods |
-| `setInterval`, `clearInterval` | ✅ | | Interval proxies |
-| `t_mock()` | | ✅ | Suspends timeout signals and intervals |
-| `t_fireSingalTimeout()` | | ✅ | Fires the currently suspended batch of signals with the native `TimeoutError` |
-| `t_tickIntervals()` | | ✅ | Advances all intervals by one tick and waits for the callbacks to finish |
-| `t_unmock()` | | ✅ | Cleans up suspended signals with `AbortError` and restores default behavior |
 
 ### lite-browser-clipboard.mjs
 

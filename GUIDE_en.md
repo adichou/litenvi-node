@@ -42,7 +42,7 @@ Business code uniformly imports `litenvi-node/lite-*.mjs` (instead of `node:fs`,
 | `lite-http` | `node:http` / `node:https` client | In-memory transport: no outbound network; answers follow the injected rules |
 | `lite-server` | `http.createServer` server side | In-memory listen for multiple services (including virtual host/port) |
 | `lite-timer` | Timers and `Date` (shadow-injected per module) | Frozen clock; dispatches only when advanced via `t_advanceMs` |
-| `lite-browser` / `lite-browser-timer` | Playwright browser / page timers | Shared singleton browser; page timeout signals and interval gates |
+| `lite-browser` | Playwright browser | Shared singleton browser; the page clock is controlled with `page.clock` |
 
 ### 2.2 Three Iron Rules (Memorize Before You Start)
 
@@ -601,7 +601,7 @@ try {
 }
 ```
 
-Page-side timer control goes through `lite-browser-timer`: the page loads the module via a normal ESM URL / import map, and **the test control code must also import the same URL inside the page** (Node-side state does not cross the process boundary into the page); after `timer.t_mock()`, use `t_fireSingalTimeout()` to fire a pending timeout signal and `await t_tickIntervals()` to manually advance interval timers by one round. Page navigation yields a new module instance, so the gate must be re-enabled on the new page.
+Page code uses native timers. Before the page's timers start, a browser test calls `await page.clock.install()`, then advances the page clock with `await page.clock.runFor(ms)`.
 
 ## 4. Notes for Agents
 
