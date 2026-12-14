@@ -1,8 +1,17 @@
 # litenvi-node
 
+[中文](./README.md) | [English](./README_en.md)
+
 通过 `lite-*` 门面装配 Node 与浏览器测试环境。默认透传原生实现；显式 `t_mock()` 后使用内存文件系统、命令执行、Git、HTTP 或可控时钟。业务逻辑与路由仍来自完整生产源码。
 
 旧的 `environment.mjs`、VM/原生 worker 装配、快照与旧浏览器适配入口已退役。调用方直接使用 lite 门面。
+
+## 本版新变化（1.2.0）
+
+- **内存世界里跑 `node --test` 可以指定报告器和输出了**：`--test-reporter` 与 `--test-reporter-destination` 现在生效，可同时把 TAP 送到标准输出、把自定义报告器的结果写进文件，测试只执行一遍。
+- **内存 Git 的 `git diff --name-only --no-renames <基线> <目标>` 能正确列出两个提交之间的文件差异**：此前成功退出却返回空清单。
+
+完整说明见 [CHANGELOG.md](CHANGELOG.md)，上手步骤见 [GUIDE.md](GUIDE.md)。
 
 ## 安装
 
@@ -29,13 +38,14 @@ npm install litenvi-node
 | `lite-process-exit-error.mjs` | — | 公开的退出异常类型 `ProcessExitError` | [lite-process-exit-error](FEATURE.md#lite-process-exit-error) |
 | `lite-child_process.mjs` | `node:child_process` | 内存命令分派，不启动 OS 子进程 | [lite-child_process](FEATURE.md#lite-child_process) |
 | `lite-cmd-mgr.mjs` | —（命令内核） | 命令登记表、PATH 解析、行为钩子与故障注入 | [lite-cmd-mgr](FEATURE.md#lite-cmd-mgr) |
-| `lite-cmd-node.mjs` | —（命令集） | node / npm 命令，含内置 `node --test` 运行器与本地 npm 安装 | [lite-cmd-node](FEATURE.md#lite-cmd-node) |
+| `lite-cmd-node.mjs` | —（命令集） | node / npm 命令，含内置 `node --test` 运行器（支持报告器与输出目标参数）与本地 npm 安装 | [lite-cmd-node](FEATURE.md#lite-cmd-node) |
 | `lite-cmd-os.mjs` | —（命令集） | `ls/cat/mkdir/rm/cp/mv` 等文件命令与 `cd/exit` 内建 | [lite-cmd-os](FEATURE.md#lite-cmd-os) |
 | `lite-cmd-git.mjs` | —（命令集） | 内存 Git：提交、分支、暂存区与索引锁 | [lite-cmd-git](FEATURE.md#lite-cmd-git) |
 | `lite-http.mjs` | `node:http` / `node:https` 客户端 | 内存传输：不外联，按注入规则应答 | [lite-http](FEATURE.md#lite-http) |
 | `lite-server.mjs` | `http.createServer` | 多服务内存 listen（virtual 域名）与回环 socket | [lite-server](FEATURE.md#lite-server) |
 | `lite-timer.mjs` | 定时器与 `Date` | 冻结时钟，只在 `t_advanceMs` 推进时派发 | [lite-timer](FEATURE.md#lite-timer) |
-| `lite-browser.mjs` | Playwright 浏览器 | 共享单例页面承载，`t_clipboard` / `t_events` 驱动页面端门面（接口均为 `t_` 测试专用） | [lite-browser](FEATURE.md#lite-browser) |
+| `lite-browser.mjs` | Playwright 浏览器 | 共享单例页面承载，`t_clipboard` / `t_events` / `t_timer` 驱动页面端门面（接口均为 `t_` 测试专用） | [lite-browser](FEATURE.md#lite-browser) |
+| `lite-browser-timer.mjs` | 页面 `AbortSignal.timeout` / `setInterval` | 页面超时信号与周期定时的 gate | [lite-browser-timer](FEATURE.md#lite-browser-timer) |
 | `lite-browser-clipboard.mjs` | 页面 `navigator.clipboard` | 剪贴板门面：`writeText` / `readText` 供页面生产使用，`t_mock()` 后为内存剪贴板（可挂起写入、放行完成） | [lite-browser-clipboard](FEATURE.md#lite-browser-clipboard) |
 | `lite-browser-events.mjs` | 页面 `window` 事件 | 冒泡阶段事件观察：只记录类型与 defaultPrevented，不改传播 | [lite-browser-events](FEATURE.md#lite-browser-events) |
 | `lite-ai-agent.mjs` | —（AI Agent 宿主钩子） | 初始化独立 Codex / ZCode 适配器，调用各宿主工具并自动触发 hooks | [lite-ai-agent](FEATURE.md#lite-ai-agent) |
@@ -73,8 +83,10 @@ console.log('litenvi-node 快速上手通过');
 
 | 文档 | 内容 |
 |---|---|
-| [FEATURE.md](FEATURE.md) | 逐模块的接口、使用说明、可执行示例与行为边界 |
-| [GUIDE.md](GUIDE.md) | 按任务组织的入门教程 |
+| [CHANGELOG.md](CHANGELOG.md) | 各版本带来了什么变化 |
+| [FEATURES.md](FEATURES.md) | 按能力分类的功能总览：能做什么、从哪个模块入手 |
+| [GUIDE.md](GUIDE.md) | 上手教程：安装、第一次使用、常见任务 |
+| [FEATURE.md](FEATURE.md) | 逐模块的接口、使用说明、可执行示例与行为边界（行为规格） |
 | [AGENTS.md](AGENTS.md) | 模块地图、方法隔离契约与开发流程（贡献者与 Agent 阅读） |
 | `skills/litenvi-node-use/`、`skills/litenvi-node-dev/` | 使用侧 / 开发侧的 Agent 操作指南 |
 
