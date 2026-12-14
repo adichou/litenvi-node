@@ -77,7 +77,7 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 ### 文档即代码
 
 - 文档（AGENTS.md / README / FEATURE.md / skills）与实现的对齐由 AI 按语义校验，不由测试守护：行为变更必须同步头注释与 FEATURE.md，模块地图遗漏、接口面不符、示例失效都在校验环节暴露。
-- README 只保留概述与模块地图（每行链接到 FEATURE.md 对应小节）；门面的接口、使用说明、示例与行为边界写在 FEATURE.md，不写回 README。
+- README 讲定位并链接同语言的 CHANGELOG、FEATURES、GUIDE（保留概述、模块地图、快速上手与各版变化提要）；门面的接口、使用说明、示例与行为边界写在 FEATURE.md，不写回 README。
 - 文档 js 示例块约定为可真实执行的完整示例：块内只用包自引用 specifier（`'litenvi-node/…'`）、自带归位（try/finally + t_unmock）；读写真实磁盘经 lite-fs 透传（未 mock 时），不直接加载 `node:fs` 等黑名单模块；需真实浏览器/外部服务的示例（lite-browser/playwright）除外。
 - AGENTS.md 模块地图是唯一真源：新增模块先补表格行；公开门面补 `scripts/tests/<门面名>.test.mjs`（含包自引用单例检查体例），包内实现模块通过所属门面的公开入口验证，用例归入门面测试文件，不单设同名测试文件。
 
@@ -109,3 +109,4 @@ description: 开发 litenvi-node 仓库本身时使用。修改 lite-* 门面源
 
 
 测试内部协作接口使用 i_，仅本文件使用的实现用 f_；对包外测试提供的 t_ 门面保持原名并经 package exports 提供。测试不能访问生产 i_，生产不能访问测试 i_，跨包 i_ 禁止。此处仅调整 helper 的协作级别，不放宽被测代码的黑盒入口。
+- 发布文档五件套为 README / GUIDE / CHANGELOG / FEATURES / AGENTS：GUIDE 是按「安装 → 第一次使用 → 常见任务」组织的教程；CHANGELOG 与 FEATURES 只写已合入版本的变化，未纳入本版的功能不得写成已发布。每个文档在一级标题下保留一行语言切换行（同一文档各语言变体中该行完全一致）；行为规格仍只写在 FEATURE.md，不搬进这四份文档。
