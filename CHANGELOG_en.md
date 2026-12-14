@@ -6,7 +6,7 @@ Changes brought by each release are recorded from newest to oldest. Only content
 
 ## 1.2.0
 
-This release ships two changes: the built-in `node --test` can now take a reporter and an output destination, and in-memory Git no longer returns an empty list when comparing file differences between two commits.
+This release ships three changes: the built-in `node --test` can now take a reporter and an output destination; in-memory Git no longer returns an empty list when comparing file differences between two commits; and the page-clock facade `lite-browser-timer` has been removed in favor of Playwright's built-in `page.clock`.
 
 ### Added
 
@@ -21,6 +21,10 @@ This release ships two changes: the built-in `node --test` can now take a report
 ### Fixed
 
 - **In-memory Git's `git diff --name-only --no-renames <base> <target>` now lists the file differences between two commits**. Previously this command exited successfully but returned an empty list, so programs relying on it to check "which files changed" would mistakenly conclude that nothing had changed. The output now matches real Git: added, deleted, and content-changed files each occupy one line, and the list is empty when there are no differences; when a commit reference cannot be resolved, it exits non-zero and reports the invalid reference.
+
+### Removed
+
+- **The page-clock facade `litenvi-node/lite-browser-timer.mjs` has been removed**, along with the matching `t_timer` driver on `lite-browser`. Code that used it in 1.1.0 to suspend page timeout signals and interval timers no longer works in 1.2.0; the page clock is now controlled with Playwright's built-in `page.clock` (install with `page.clock.install()`, advance with `page.clock.runFor(ms)`). See the browser section of [GUIDE.md](GUIDE_en.md).
 
 ### Known differences
 

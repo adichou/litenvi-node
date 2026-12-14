@@ -24,7 +24,6 @@ When writing tests, you often don't want to actually write to disk, spawn child 
 | Run HTTP servers in-process | `lite-server` | Multiple servers listening at the same time; you can register only virtual domain-and-port pairs, or bind real loopback ports for browser access |
 | Stop time or fast-forward it | `lite-timer` | Freeze the clock; timers fire only when the test advances time |
 | Run page tests in a real browser | `lite-browser` | Shares a single Playwright browser instance, headless by default |
-| Control timeouts and intervals inside the page | `lite-browser-timer` | Suspends the page's timeout signals and intervals, letting the test decide when they fire |
 | Read and write the page clipboard | `lite-browser-clipboard` | The page calls the clipboard API as usual; in tests it switches to an in-memory clipboard |
 | Observe page events | `lite-browser-events` | Records the types of events that occur on the page without changing propagation |
 | Test AI Agent tool calls | `lite-ai-agent` | Call Codex / ZCode-style host tools from tests (running commands, reading and writing files, applying patches), with before/after hooks triggered automatically |

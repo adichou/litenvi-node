@@ -44,8 +44,7 @@ A pure ESM package, imported via `litenvi-node/lite-*.mjs` subpath specifiers.
 | `lite-http.mjs` | `node:http` / `node:https` client | In-memory transport: no outbound network; responses follow the injected rules | [lite-http](FEATURE.md#lite-http) |
 | `lite-server.mjs` | `http.createServer` | Multi-server in-memory listen (virtual hostnames) and loopback sockets | [lite-server](FEATURE.md#lite-server) |
 | `lite-timer.mjs` | Timers and `Date` | Frozen clock that dispatches only when advanced via `t_advanceMs` | [lite-timer](FEATURE.md#lite-timer) |
-| `lite-browser.mjs` | Playwright browser | Shared singleton page host; `t_clipboard` / `t_events` / `t_timer` drive the page-side facades (all interfaces are `t_`, test-only) | [lite-browser](FEATURE.md#lite-browser) |
-| `lite-browser-timer.mjs` | Page `AbortSignal.timeout` / `setInterval` | Gate for page timeout signals and interval timers | [lite-browser-timer](FEATURE.md#lite-browser-timer) |
+| `lite-browser.mjs` | Playwright browser | Shared singleton page host; `t_clipboard` / `t_events` drive the page-side facades (all interfaces are `t_`, test-only) | [lite-browser](FEATURE.md#lite-browser) |
 | `lite-browser-clipboard.mjs` | Page `navigator.clipboard` | Clipboard facade: `writeText` / `readText` for production page use; after `t_mock()` it becomes an in-memory clipboard (writes can be held pending and released) | [lite-browser-clipboard](FEATURE.md#lite-browser-clipboard) |
 | `lite-browser-events.mjs` | Page `window` events | Bubble-phase event observation: records only the event type and defaultPrevented, never alters propagation | [lite-browser-events](FEATURE.md#lite-browser-events) |
 | `lite-ai-agent.mjs` | — (AI Agent host hooks) | Initializes standalone Codex / ZCode adapters, invokes each host tool, and automatically triggers hooks | [lite-ai-agent](FEATURE.md#lite-ai-agent) |

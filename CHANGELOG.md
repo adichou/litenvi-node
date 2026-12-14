@@ -6,7 +6,7 @@
 
 ## 1.2.0
 
-本版有两处变化：内置的 `node --test` 可以指定报告器和输出目标了；内存 Git 比较两个提交的文件差异不再返回空清单。
+本版有三处变化：内置的 `node --test` 可以指定报告器和输出目标了；内存 Git 比较两个提交的文件差异不再返回空清单；页面时钟门面 `lite-browser-timer` 被移除，页面时钟改用 Playwright 自带的 `page.clock`。
 
 ### 新增
 
@@ -21,6 +21,10 @@
 ### 修复
 
 - **内存 Git 的 `git diff --name-only --no-renames <基线> <目标>` 现在会列出两个提交之间的文件差异**。此前这条命令成功退出却返回空清单，依赖它核对「改了哪些文件」的程序会误判为没有变化。现在输出与真实 Git 一致：新增、删除和内容变化的文件各占一行，没有差异时为空；提交引用无法解析时以非 0 退出并指出无效引用。
+
+### 移除
+
+- **页面时钟门面 `litenvi-node/lite-browser-timer.mjs` 已移除**，`lite-browser` 上对应的 `t_timer` 驱动一并移除。1.1.0 里用它挂起页面超时信号和周期定时的写法在 1.2.0 不再可用；页面时钟改为使用 Playwright 自带的 `page.clock`（`page.clock.install()` 安装、`page.clock.runFor(ms)` 推进），用法见 [GUIDE.md](GUIDE.md) 的浏览器一节。
 
 ### 已知差异
 

@@ -25,7 +25,6 @@
 | `litenvi-node/lite-server.mjs` | 默认导出 | `http.createServer` 门面 |
 | `litenvi-node/lite-timer.mjs` | 默认导出 + 9 个具名导出 | 定时器与 `Date`，虚拟时钟 |
 | `litenvi-node/lite-browser.mjs` | 默认导出 | Playwright 共享浏览器（全部为测试专用） |
-| `litenvi-node/lite-browser-timer.mjs` | 默认导出 + 7 个具名导出 | 页面超时信号与周期定时门面 |
 | `litenvi-node/lite-browser-clipboard.mjs` | 默认导出 + 8 个具名导出 | 页面剪贴板门面 |
 | `litenvi-node/lite-browser-events.mjs` | 默认导出 + 4 个具名导出 | 页面事件观察 |
 | `litenvi-node/lite-ai-agent.mjs` | 默认导出 + 具名导出 `initAdapter` | AI Agent 宿主工具 |
@@ -167,20 +166,6 @@
 | `t_close()` | ✅ | 关停并清空单例 |
 | `t_clipboard` | ✅ | 页面剪贴板驱动 |
 | `t_events` | ✅ | 页面事件观察驱动 |
-| `t_timer` | ✅ | 页面定时门面驱动 |
-
-### lite-browser-timer.mjs
-
-默认导出包含下表全部成员，且全部另有同名具名导出。页面代码显式导入使用；控制代码必须运行在页面内的同一模块实例上。
-
-| 成员 | 公共 | 测试专用 | 说明 |
-|---|---|---|---|
-| `AbortSignal` | ✅ | | 超时信号门面，保留原生原型与其他静态方法 |
-| `setInterval`、`clearInterval` | ✅ | | 周期定时代理 |
-| `t_mock()` | | ✅ | 挂起超时信号与周期定时 |
-| `t_fireSingalTimeout()` | | ✅ | 以原生 `TimeoutError` 触发当前批次挂起的信号 |
-| `t_tickIntervals()` | | ✅ | 推进当前周期一轮并等待回调完成 |
-| `t_unmock()` | | ✅ | 以 `AbortError` 清理挂起的信号，恢复默认行为 |
 
 ### lite-browser-clipboard.mjs
 
