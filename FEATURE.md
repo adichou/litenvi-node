@@ -1095,6 +1095,7 @@ console.log('Git 索引锁与检查点示例通过');
 - `git reflog show --date=unix --format=%H|%gD refs/heads/dev` 以最新记录在前返回本地分支的历史。每行包含新分支头的完整 SHA 和形如 `refs/heads/dev@{1764201600}` 的引用更新时间，单位为 Unix 秒。`%gd` 使用短分支名。省略 `--date=unix` 时选择器使用从 0 开始的序号。可用 `-n N`、`-N` 或 `--max-count=N` 限制条数。
 - 模拟引用更新和提交使用同一个 `lite-timer` 时钟。先在功能分支提交，再推进时钟并快进合入，目标分支的 `%gD` 会显示合入时刻，`%ct` 仍显示原提交时刻。没推进分支头的操作不会新增记录。链接工作树共享本地分支历史。本模块支持本地分支查询，`HEAD` 切换历史、远端引用和 reflog 写入或过期子命令暂无模拟。
 - 无远端时 `fetch --all` 成功，不可访问远端的传输命令失败。
+- `diff --name-only --no-renames <base> <target>` 比较两个提交的快照，按路径顺序逐行输出新增、删除和内容变化的普通文件。无净差异时输出为空，任一提交无法解析时返回非零退出码并指出无效引用。暂存区和工作区的改动不参与比较。
 - `diff --no-index` 免仓库门禁，输出与真实 git 逐字节对照锚定（`diff --git` 头、index 7 位 blob 缩写、`@@` 折叠、`\ No newline at end of file` 注记等）。
 - **内部存储是测试环境的私有格式，不是原生 Git 磁盘格式**：`.git/HEAD`、`refs/heads/*`、`refs/tags/*` 为文本引用；`.git/objects/<sha1>` 为类型行加 blob 原文或 tree/commit JSON；`.git/index.json` 为 path → blobSha 的暂存映射；`.git/worktrees/*` 共享对象与引用，各工作树独立维护 HEAD 和暂存区。不要让业务代码依赖这些路径的内部形态。
 
