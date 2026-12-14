@@ -1,5 +1,7 @@
 # litenvi-node — AI 开发与使用须知
 
+[中文](./AGENTS.md) | [English](./AGENTS_en.md)
+
 可切换的 Node 与浏览器测试环境门面库：每个 `lite-*` 模块默认透传原生实现，测试显式 `t_mock()` 后切换到内存世界（文件系统、命令执行、Git、HTTP、时钟）。业务逻辑与路由仍运行完整生产源码。npm 公共包，纯 ESM（`"type": "module"`，经 `litenvi-node/lite-xxx.mjs` 子路径导入）。
 
 ## 模块地图
@@ -58,6 +60,7 @@
 - README 只保留定位、核心模型、模块地图与快速上手，模块地图每行链接到 FEATURE.md 对应小节；门面的接口、使用说明、示例与行为边界写在 FEATURE.md，不写回 README。
 - js 示例块约定为可真实执行的完整示例：块内只用包自引用 specifier（`'litenvi-node/…'`）、自带归位（try/finally + t_unmock）；读写真实磁盘经 lite-fs 透传（未 mock 时），不直接加载 `node:fs` 等黑名单模块；需真实浏览器/外部服务的示例（lite-browser/playwright）除外。
 - 每个模块测试文件含一条包自引用单例检查（`import('litenvi-node/<模块>.mjs')` 与相对导入须为同一实例），守护发布面与单例契约。
+- 发布文档五件套为 README / GUIDE / CHANGELOG / FEATURES / AGENTS：README 讲定位并链接同语言的 CHANGELOG、FEATURES、GUIDE；GUIDE 是按「安装 → 第一次使用 → 常见任务」组织的教程；CHANGELOG 与 FEATURES 只写已合入版本的变化，未纳入本版的功能不得写成已发布。每个文档在一级标题下保留一行语言切换行（同一文档各语言变体中该行完全一致）；行为规格仍只写在 FEATURE.md，不搬进这四份文档。
 
 ## 代码风格
 
