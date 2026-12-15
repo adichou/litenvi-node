@@ -40,8 +40,22 @@ ok 2 - 错误用法样例报类型级错误且无缺声明类错误
 
 ## 合回后复验
 
-依赖安装尚未运行。
+- 2026-12-15T14:14:17.614Z · /Users/adichou/Documents/src/litenvi-node · 63bb622eae32ce9071250c43151c82dbe5a1bc53 · `npm install` · 通过（退出码 0）
 
-关联用例尚未运行。
+- 2026-12-15T14:14:18.362Z · /Users/adichou/Documents/src/litenvi-node · 63bb622eae32ce9071250c43151c82dbe5a1bc53 · `node --test --test-name-pattern ^(?:每个对外导出的 lite-\*\.mjs 门面都有同名声明文件|exports 保持字符串形态且每个门面的同名兄弟声明齐全|files 白名单覆盖每个门面的同名声明文件)$ scripts/tests/config/package.test.mjs` · 通过（退出码 0）
+
+````text
+ok 1 - 每个对外导出的 lite-*.mjs 门面都有同名声明文件
+ok 2 - exports 保持字符串形态且每个门面的同名兄弟声明齐全
+ok 3 - files 白名单覆盖每个门面的同名声明文件
+````
+
+- 2026-12-15T14:14:18.467Z · /Users/adichou/Documents/src/litenvi-node · 63bb622eae32ce9071250c43151c82dbe5a1bc53 · `node --test --test-name-pattern ^(?:正确用法样例在三种解析模式下类型检查零错误|错误用法样例报类型级错误且无缺声明类错误)$ scripts/tests/export/native-reference.test.mjs` · 通过（退出码 0）
+
+````text
+ok 1 - 正确用法样例在三种解析模式下类型检查零错误
+ok 2 - 错误用法样例报类型级错误且无缺声明类错误
+````
+
 
 完整命令和日志保存在 `/Users/adichou/Documents/src/litenvi-node/agent-team-board/runtime/commits/verification/REQ-20261215-002/1797344044539-7ec84555`。
