@@ -38,7 +38,7 @@
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@types/node": "^26.6.12",
-    "atb-eslint-plugin": "1.1.0",
+    "atb-eslint-plugin": "1.2.0",
     "eslint": "9.39.4",
     "typescript": "^7.0.2"
   }
