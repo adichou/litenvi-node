@@ -537,6 +537,200 @@ test('无变更提交：status 1 + nothing to commit', function test_无变更�
   }
 });
 
+/** 场景：commit --amend --no-edit 用暂存区内容替换 HEAD 提交——父提交沿用原 HEAD 的父，分支与
+ * HEAD 指向新提交号，原提交号对象仍在但不再是分支头，暂存区入提交后工作区干净（REQ-20261215-001）。 */
+test('amend --no-edit：用暂存区替换 HEAD，父提交不变且分支指向新提交', function test_amend_no_edit_用暂存区替换_HEAD_父提交不变且分支指向新提交() {
+  const done = f_setup();
+  try {
+    // 输入：main 上两次普通提交（根提交 base → 待改写提交 old），随后修改与新增文件一并暂存
+    const root = '/mock/amend-basic';
+    const run = f_volumeGit(root);
+    run(['init', '-b', 'main']);
+    f_write(root, 'kept.txt', '保持不变\n');
+    run(['add', '-A', '--', 'kept.txt']);
+    run(['commit', '-m', 'feat: 根提交']);
+    const base = run(['rev-parse', 'HEAD']).stdout.trim();
+    f_write(root, 'doc.md', '第一版\n');
+    run(['add', '-A', '--', 'doc.md']);
+    run(['commit', '-m', 'feat: 待改写提交']);
+    const old = run(['rev-parse', 'HEAD']).stdout.trim();
+    f_write(root, 'doc.md', '第二版\n');
+    f_write(root, 'added.txt', '新增文件\n');
+    run(['add', '-A', '--', 'doc.md', 'added.txt']);
+    // 输入：执行 commit --amend --no-edit
+    const amended = run(['commit', '--amend', '--no-edit']);
+    // 预期 1：命令成功，非 quiet 输出对齐真实 git 的 [分支 新号缩写] 原说明首行
+    assert.equal(amended.status, 0, 'amend --no-edit 应成功：' + amended.stderr);
+    const head = run(['rev-parse', 'HEAD']).stdout.trim();
+    assert.equal(amended.stdout, `[main ${head.slice(0, 7)}] feat: 待改写提交\n`, 'stdout 应为 [main 新号缩写] 原说明首行');
+    // 预期 2：生成新提交号，分支引用与 HEAD 一致指向新提交
+    assert.notEqual(head, old, 'amend 应生成新的提交号');
+    assert.equal(run(['rev-parse', 'refs/heads/main']).stdout.trim(), head, '分支引用应推进到新提交');
+    // 预期 3：新 HEAD 的父提交等于原 HEAD 的父提交
+    assert.equal(run(['show', '--format=%P', 'HEAD']).stdout, base + '\n', '新提交的父提交应沿用原 HEAD 的父提交');
+    // 预期 4：内容取暂存区版本，未参与文件不受影响
+    assert.equal(run(['show', 'HEAD:doc.md']).stdout, '第二版\n', '被修改文件应为暂存后的版本');
+    assert.equal(run(['show', 'HEAD:added.txt']).stdout, '新增文件\n', '新增文件应进入改写后的提交');
+    assert.equal(run(['show', 'HEAD:kept.txt']).stdout, '保持不变\n', '未参与改动的文件应原样保留在提交树');
+    // 预期 5：暂存内容入提交后工作区干净
+    assert.equal(run(['status', '--porcelain']).stdout, '', '改写提交后工作区应干净');
+    // 预期 6：原提交号对象仍在仓库中，但不再是分支头（新 HEAD 可达历史不含它）
+    assert.equal(run(['rev-parse', old]).stdout.trim(), old, '原提交号对象应仍可解析');
+    assert.doesNotMatch(run(['log', '--format=%H']).stdout, new RegExp(old), '原提交号不应出现在当前分支可达历史里');
+  } finally {
+    done();
+  }
+});
+
+/** 场景：commit --amend --no-edit 沿用原提交的完整说明、作者身份与作者时间；提交者身份取当前
+ * -c 身份、提交时间取 lite-timer 当前时钟（REQ-20261215-001；与真实 Git 口径一致）。 */
+test('amend --no-edit：沿用说明作者与作者时间，提交时间取当前时钟', async function test_amend_no_edit_沿用说明作者与作者时间_提交时间取当前时钟() {
+  const done = f_setup();
+  const t1 = Date.parse('2026-01-01T08:00:00Z');
+  const t2 = t1 + 3 * 86_400_000;
+  t_mockTimer({ now: t1 });
+  try {
+    // 输入：原作者身份 + 两次 -m 的多行说明生成基线提交（虚拟时钟 T1）
+    const root = '/mock/amend-meta';
+    const run = f_volumeGit(root);
+    run(['init', '-b', 'main']);
+    f_write(root, 'doc.md', '第一版\n');
+    run(['add', '-A', '--', 'doc.md']);
+    const baseline = run(['-c', 'user.name=原作者', '-c', 'user.email=orig@example.com', 'commit', '-m', 'fix: 待改写提交', '-m', '正文说明第一段']);
+    assert.equal(baseline.status, 0, '基线提交应成功：' + baseline.stderr);
+    const old = run(['rev-parse', 'HEAD']).stdout.trim();
+    const oldAuthorTime = run(['show', '--format=%aI', 'HEAD']).stdout;
+    // 输入：时钟推进 3 天后暂存修改，以不同身份执行 commit --amend --no-edit
+    await t_advanceMs(t2 - t1);
+    f_write(root, 'doc.md', '第二版\n');
+    run(['add', '-A', '--', 'doc.md']);
+    const amended = run(['-c', 'user.name=新作者', '-c', 'user.email=new@example.com', 'commit', '--amend', '--no-edit']);
+    // 预期 1：命令成功且完整沿用原说明（含多行正文）
+    assert.equal(amended.status, 0, 'amend --no-edit 应成功：' + amended.stderr);
+    assert.equal(run(['show', '--format=%B', 'HEAD']).stdout, 'fix: 待改写提交\n\n正文说明第一段\n\n', '说明应完整沿用原提交（含正文，%B 以结尾空行收束）');
+    // 预期 2：作者身份与作者时间沿用原提交，不取当前身份与时钟
+    assert.equal(run(['show', '--format=%an', 'HEAD']).stdout, '原作者\n', '作者名应沿用原提交');
+    assert.equal(run(['show', '--format=%ae', 'HEAD']).stdout, 'orig@example.com\n', '作者邮箱应沿用原提交');
+    assert.equal(run(['show', '--format=%aI', 'HEAD']).stdout, oldAuthorTime, '作者时间应沿用原提交，不随当前时钟变化');
+    // 预期 3：提交者身份取当前 -c 身份，提交时间取 lite-timer 当前时钟
+    assert.equal(run(['show', '--format=%cn', 'HEAD']).stdout, '新作者\n', '提交者应取当前身份');
+    assert.equal(run(['show', '--format=%ce', 'HEAD']).stdout, 'new@example.com\n', '提交者邮箱应取当前身份');
+    assert.equal(run(['show', '--format=%ct', 'HEAD']).stdout, String(t2 / 1000) + '\n', '提交时间应取 lite-timer 当前时钟');
+    // 预期 4：原提交自身时间口径不变（普通提交作者与提交者时间同源，不被改写波及）
+    assert.equal(run(['show', '--format=%ct', old]).stdout, String(t1 / 1000) + '\n', '原提交的时间不应被改写');
+  } finally {
+    t_unmockTimer();
+    done();
+  }
+});
+
+/** 场景：分离 HEAD 上 commit --amend --no-edit 只改写 HEAD 本身——分离 HEAD 移到新提交，
+ * 子提交的父引用不自动重排，分支引用不移动（REQ-20261215-001；与真实 Git 一致）。 */
+test('amend 在 detached HEAD：只改写 HEAD，子提交父引用不重排', function test_amend_detached_只改写_HEAD_子提交父引用不重排() {
+  const done = f_setup();
+  try {
+    // 输入：main 上三次提交 A→B→C，分离检出 B 并暂存修改
+    const root = '/mock/amend-detached';
+    const run = f_volumeGit(root);
+    run(['init', '-b', 'main']);
+    f_write(root, 'a.txt', 'A\n');
+    run(['add', '-A', '--', 'a.txt']);
+    run(['commit', '-m', 'A 基线']);
+    const a = run(['rev-parse', 'HEAD']).stdout.trim();
+    f_write(root, 'f.txt', 'v1\n');
+    run(['add', '-A', '--', 'f.txt']);
+    run(['commit', '-m', 'B 待改写']);
+    const b = run(['rev-parse', 'HEAD']).stdout.trim();
+    f_write(root, 'f.txt', 'v2\n');
+    run(['add', '-A', '--', 'f.txt']);
+    run(['commit', '-m', 'C 子提交']);
+    const c = run(['rev-parse', 'HEAD']).stdout.trim();
+    assert.equal(run(['checkout', 'HEAD~1']).status, 0, '应能分离检出历史提交');
+    assert.equal(run(['rev-parse', 'HEAD']).stdout.trim(), b, '分离 HEAD 应指向 B');
+    f_write(root, 'f.txt', 'v1.1\n');
+    run(['add', '-A', '--', 'f.txt']);
+    // 输入：分离态执行 commit --amend --no-edit
+    const amended = run(['commit', '--amend', '--no-edit']);
+    // 预期 1：命令成功，HEAD 移到新提交号
+    assert.equal(amended.status, 0, '分离态 amend --no-edit 应成功：' + amended.stderr);
+    const newB = run(['rev-parse', 'HEAD']).stdout.trim();
+    assert.notEqual(newB, b, 'amend 应生成新提交号');
+    // 预期 2：改写后的 B' 父提交仍为 A
+    assert.equal(run(['show', '--format=%P', 'HEAD']).stdout, a + '\n', '改写提交的父应保持为 A');
+    // 预期 3：分支 main 不移动，子提交 C 的父引用不自动重排（仍指向旧 B）
+    assert.equal(run(['rev-parse', 'refs/heads/main']).stdout.trim(), c, '分支引用不应被 amend 移动');
+    assert.equal(run(['show', '--format=%P', 'main']).stdout, b + '\n', '子提交 C 的父引用不应重排');
+    // 预期 4：改写内容取暂存区；新 HEAD 的可达历史为 B→A 且不含旧 B
+    assert.equal(run(['show', 'HEAD:f.txt']).stdout, 'v1.1\n', '改写提交内容应取暂存区版本');
+    assert.deepEqual(run(['log', '--format=%H']).stdout.trimEnd().split('\n'), [newB, a], '新 HEAD 的可达历史应为改写 B 与 A，不含旧 B');
+  } finally {
+    done();
+  }
+});
+
+/** 场景：unborn HEAD（init 后无任何提交）上 commit --amend --no-edit 报 fatal: You have
+ * nothing to amend.（128），HEAD 保持未出生且不产生提交（REQ-20261215-001；与真实 Git 一致）。 */
+test('amend 在 unborn HEAD：报 nothing to amend，HEAD 保持未出生', function test_amend_unborn_HEAD_报_nothing_to_amend_HEAD_保持未出生() {
+  const done = f_setup();
+  try {
+    // 输入：init -b main 后不做任何提交（HEAD 未出生），直接执行 commit --amend --no-edit
+    const root = '/mock/amend-unborn';
+    const run = f_volumeGit(root);
+    run(['init', '-b', 'main']);
+    const amended = run(['commit', '--amend', '--no-edit']);
+    // 预期 1：命令以 128 失败，stderr 与真实 Git 同文，stdout 无输出
+    assert.equal(amended.status, 128, 'unborn HEAD 上 amend 应以 128 失败');
+    assert.equal(amended.stderr, 'fatal: You have nothing to amend.\n', 'stderr 应为 fatal: You have nothing to amend.');
+    assert.equal(amended.stdout, '', '失败时不应向 stdout 输出');
+    // 预期 2：HEAD 保持未出生——分支引用仍不存在，当前分支名不变
+    assert.equal(run(['rev-parse', '--verify', '--quiet', 'refs/heads/main']).status, 1, 'amend 失败后 main 引用应仍未出生');
+    assert.equal(run(['branch', '--show-current']).stdout, 'main\n', '当前分支应保持 main 不变');
+    // 预期 3：仓库不产生提交——HEAD 仍无可达提交
+    assert.equal(run(['rev-list', '--count', 'HEAD']).status, 128, 'amend 失败后 HEAD 应仍无可达提交');
+  } finally {
+    done();
+  }
+});
+
+/** 场景：暂存区与工作区相对 HEAD 均无改动时 commit --amend --no-edit 按原内容重建提交成功——
+ * 跨秒重建生成新提交号（提交时间取当前时钟），树与说明沿用原提交，工作区保持干净
+ * （REQ-20261215-001；与真实 Git 一致）。 */
+test('amend --no-edit：空暂存区成功重建提交，跨秒生成新提交号', async function test_amend_no_edit_空暂存区_成功重建提交_跨秒生成新提交号() {
+  const done = f_setup();
+  const t1 = Date.parse('2026-02-01T08:00:00Z');
+  const t2 = t1 + 86_400_000;
+  t_mockTimer({ now: t1 });
+  try {
+    // 输入：单提交仓库（根提交 doc.md 第一版），提交后不做任何改动（暂存区与工作区干净）
+    const root = '/mock/amend-empty-index';
+    const run = f_volumeGit(root);
+    run(['init', '-b', 'main']);
+    f_write(root, 'doc.md', '第一版\n');
+    run(['add', '-A', '--', 'doc.md']);
+    run(['commit', '-m', 'feat: 基线提交']);
+    const old = run(['rev-parse', 'HEAD']).stdout.trim();
+    assert.equal(run(['status', '--porcelain']).stdout, '', '前置：基线提交后工作区应干净');
+    // 输入：时钟跨秒推进后执行 commit --amend --no-edit（空暂存区）
+    await t_advanceMs(t2 - t1);
+    const amended = run(['commit', '--amend', '--no-edit']);
+    // 预期 1：命令成功，非 quiet 输出 [main 新号缩写] 原说明首行
+    assert.equal(amended.status, 0, '空暂存区 amend --no-edit 应成功：' + amended.stderr);
+    const head = run(['rev-parse', 'HEAD']).stdout.trim();
+    assert.equal(amended.stdout, `[main ${head.slice(0, 7)}] feat: 基线提交\n`, 'stdout 应为 [main 新号缩写] 原说明首行');
+    // 预期 2：跨秒重建生成新提交号（提交时间取当前时钟），说明沿用原提交
+    assert.notEqual(head, old, '跨秒重建应生成新提交号');
+    assert.equal(run(['show', '--format=%ct', 'HEAD']).stdout, String(t2 / 1000) + '\n', '重建提交的提交时间应取当前时钟');
+    assert.equal(run(['show', '--format=%B', 'HEAD']).stdout, 'feat: 基线提交\n\n', '说明应沿用原提交');
+    // 预期 3：树沿用原提交且根提交保持无父，工作区保持干净
+    assert.equal(run(['show', 'HEAD:doc.md']).stdout, '第一版\n', '树内容应沿用原提交');
+    assert.equal(run(['rev-list', '--count', 'HEAD']).stdout, '1\n', '重建后应仍只有一个提交（根提交保持无父）');
+    assert.equal(run(['status', '--porcelain']).stdout, '', '重建提交后工作区应保持干净');
+  } finally {
+    t_unmockTimer();
+    done();
+  }
+});
+
 /** 场景：log 组合——branchLog 六字段格式、-n/--skip 分页、裸提交号起点、a..b 范围、%B%x00 全量消息、--not 排除。 */
 test('log 组合：六字段格式/-n/--skip/提交号起点/a..b 范围/%B%x00', function test_log_组合_六字段格式_n_skip_提交号起点_a_b_范围_B_x00() {
   const done = f_setup();
