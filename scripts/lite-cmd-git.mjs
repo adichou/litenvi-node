@@ -14,6 +14,12 @@
 // update-ref -d 支持按完整旧 SHA 校验后删除 refs/heads/ 分支引用及其历史。
 // reflog show 读取本地分支头的变动记录。--date=unix 配合 %gD 或 %gd 读取引用更新时间，
 // %ct 仍是提交时间。时间取自 lite-timer，记录保存在共享仓库的 logs/refs/heads/ 内。
+// commit --amend 用暂存区内容改写 HEAD 提交：父提交沿用原 HEAD 的父，说明、作者身份与作者时间
+// 沿用原提交，提交者身份取当前身份、提交时间取 lite-timer 当前时钟；空暂存区按原内容重建提交
+//（同秒重建出同一对象，跨秒生成新号并推进引用），unborn HEAD 报 fatal: You have nothing to
+// amend.（128，不产生提交）；分离 HEAD 下只改写指向的提交本身，子提交父引用与分支引用不动。
+// 提交对象拆分 authoredAt（作者时间）与 at（提交者时间）两个字段，普通提交两者同值；交互编辑器
+// 形态不支持，--amend 缺说明时沿用原说明（--no-edit 口径）。
 // 无远端 fetch --all 成功，不可访问远端的传输命令失败。
 // 面向用户的输出文案对齐真实 Git：switch/checkout 非 quiet 的 Switched 行（stderr）、merge
 // 冲突的 Auto-merging/CONFLICT (content)/Automatic merge failed 行、ls-files --error-unmatch
@@ -464,7 +470,7 @@ function f_expandFormat(fmt, sha, commit, reflog) {
         const two = fmt.slice(i + 1, i + 3);
         if (two === 'an' || two === 'aN') { out.push(commit.author?.name || ''); i += 2; continue; }
         if (two === 'ae') { out.push(commit.author?.email || ''); i += 2; continue; }
-        if (two === 'aI') { out.push(f_isoStrict(commit.at)); i += 2; continue; }
+        if (two === 'aI') { out.push(f_isoStrict(commit.authoredAt || commit.at)); i += 2; continue; }
         if (two === 'cn') { out.push(commit.committer?.name || ''); i += 2; continue; }
         if (two === 'ce') { out.push(commit.committer?.email || ''); i += 2; continue; }
         if (two === 'cI') { out.push(f_isoStrict(commit.at)); i += 2; continue; }
@@ -654,12 +660,16 @@ const f_cmdRm = (repo, args) => {
     return f_ok(quiet ? '' : [...selected].map(p => `rm '${p}'\n`).join(''));
 };
 
-// commit [-q] [--only] -m <subject> [--] [paths…]：生成 tree + commit 并推进当前分支
+// commit [-q] [--amend] [--no-edit] [-m <subject>] [--] [paths…]：生成 tree + commit 并推进当前分支；
+// --amend 用暂存区内容改写 HEAD 提交（父提交沿用原 HEAD 的父、说明与作者身份与作者时间沿用原提交、
+// 提交者身份与提交时间取当前，空暂存区按原内容重建；unborn HEAD 报 fatal: You have nothing to
+// amend.，交互编辑器形态不支持——缺说明时等同沿用原说明）
 // 私有方法：仅在本文件实现中使用，不导出。
 const f_cmdCommit = (repo, args, config) => {
     const messages = [];
     const paths = [];
     let quiet = false;
+    let amend = false;
     for (let i = 0; i < args.length; i++) {
         const a = args[i];
         if (a === '--') { paths.push(...args.slice(i + 1)); break; }
@@ -669,15 +679,21 @@ const f_cmdCommit = (repo, args, config) => {
         } else if (a.startsWith('--message=')) messages.push(a.slice('--message='.length));
         else if (a.startsWith('-m') && a.length > 2) messages.push(a.slice(2));
         else if (a === '-q' || a === '--quiet') quiet = true;
+        else if (a === '--amend') amend = true;
+        else if (a === '--no-edit') continue; // 编辑器形态不支持，no-edit 即「不另给说明」
         else if (a.startsWith('-')) continue; // --only/--include/-v 等：不改变收集口径
         else paths.push(a);
     }
-    if (!messages.length) return f_fatal('no commit message given');
-    const message = messages.join('\n\n');
     const h = f_headState(repo);
     if (!h.branch && !h.detached) return f_fatal('HEAD 未指向任何分支或提交（仓库骨架异常）');
     const headSha = h.detached || f_readRef(repo, h.branch);
-    const baseTree = headSha ? f_treeOf(repo, f_readObject(repo, headSha, 'commit')) : {};
+    const headCommit = headSha ? f_readObject(repo, headSha, 'commit') : null;
+    // --amend 须有可改写的 HEAD 提交；unborn HEAD 与真实 Git 同文同码（SPEC-04）
+    if (amend && !headCommit) return f_fatal('You have nothing to amend.');
+    // 说明来源：-m 显式给出（含 --amend 改写说明形态）优先；amend 缺省沿用原提交说明（--no-edit 口径）；普通提交必须给 -m
+    if (!messages.length && !amend) return f_fatal('no commit message given');
+    const message = messages.length ? messages.join('\n\n') : String(headCommit.message || '');
+    const baseTree = headCommit ? f_treeOf(repo, headCommit) : {};
     const index = f_readIndex(repo);
     const tree = { ...baseTree };
     const pats = f_ignorePatterns(repo);
@@ -718,18 +734,23 @@ const f_cmdCommit = (repo, args, config) => {
         for (const p of Object.keys(tree)) delete tree[p];
         Object.assign(tree, index);
     }
+    // amend 不做「无变更」早退：空暂存区按原内容重建提交（真实 Git 口径，同秒重建出同一对象）
     const sameTree = Object.keys(tree).length === Object.keys(baseTree).length
         && Object.entries(tree).every(([p, sha]) => baseTree[p] === sha);
-    if (sameTree) return { status: 1, stdout: `On branch ${h.branch}\nnothing to commit, working tree clean\n`, stderr: '' };
+    if (sameTree && !amend) return { status: 1, stdout: `On branch ${h.branch}\nnothing to commit, working tree clean\n`, stderr: '' };
     const treeSha = f_storeObject(repo, 'tree', f_treeText(tree));
     const who = f_authorOf(config);
+    const at = new Date().toISOString();
     const commit = {
         tree: treeSha,
-        parents: headSha ? [headSha] : [],
-        author: who,
+        // amend 改写 HEAD：父提交沿用原提交的父（不追加），作者身份与作者时间沿用原提交，
+        // 提交者身份取当前身份、提交时间取当前时钟；普通提交作者与提交者同源（authoredAt == at）
+        parents: amend ? (headCommit.parents || []) : (headSha ? [headSha] : []),
+        author: amend ? (headCommit.author || who) : who,
         committer: who,
         message,
-        at: new Date().toISOString(),
+        at,
+        authoredAt: amend ? (headCommit.authoredAt || headCommit.at || at) : at,
     };
     const sha = f_storeObject(repo, 'commit', JSON.stringify(commit));
     if (h.branch) f_writeRef(repo, h.branch, sha);
@@ -1213,7 +1234,8 @@ function f_cmdShow(repo, args) {
     const commit = sha && f_readObject(repo, sha, 'commit');
     if (!commit) return f_fatal(`ambiguous argument '${spec}': unknown revision or path not in the working tree.`);
     if (fmt != null) return f_ok(`${f_expandFormat(fmt, sha, commit)}\n`); // 记录终止换行（对齐 log）
-    return f_ok(`commit ${sha}\nAuthor: ${commit.author?.name || ''} <${commit.author?.email || ''}>\nDate:   ${f_isoStrict(commit.at)}\n\n    ${String(commit.message || '').split('\n').join('\n    ')}\n`);
+    // 默认 Date 行取作者时间（对齐真实 git show 的 AuthorDate；普通提交与提交时间同值）
+    return f_ok(`commit ${sha}\nAuthor: ${commit.author?.name || ''} <${commit.author?.email || ''}>\nDate:   ${f_isoStrict(commit.authoredAt || commit.at)}\n\n    ${String(commit.message || '').split('\n').join('\n    ')}\n`);
 }
 
 // diff-tree --no-commit-id --name-only -r <rev>
@@ -1503,7 +1525,7 @@ function f_commitTree(repo, tree, message, parents, config) {
     if (checked.status) return checked;
     const who = f_authorOf(config);
     const commit = { tree: f_storeObject(repo, 'tree', f_treeText(tree)), parents, author: who, committer: who,
-        message, at: new Date().toISOString() };
+        message, at: new Date().toISOString(), authoredAt: new Date().toISOString() };
     const sha = f_storeObject(repo, 'commit', JSON.stringify(commit));
     const head = f_headState(repo);
     if (head.branch) f_writeRef(repo, head.branch, sha);
