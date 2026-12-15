@@ -35,8 +35,17 @@ ok 5 - amend --no-edit：空暂存区成功重建提交，跨秒生成新提交�
 
 ## 合回后复验
 
-依赖安装尚未运行。
+依赖清单和锁文件无变更，无需安装。
 
-关联用例尚未运行。
+- 2026-12-15T13:53:42.055Z · /Users/adichou/Documents/src/litenvi-node · 64cf3c4340ca6d0282569c8957f929725ac3421d · `node --test --test-name-pattern ^(?:amend --no-edit：用暂存区替换 HEAD，父提交不变且分支指向新提交|amend --no-edit：沿用说明作者与作者时间，提交时间取当前时钟|amend 在 detached HEAD：只改写 HEAD，子提交父引用不重排|amend 在 unborn HEAD：报 nothing to amend，HEAD 保持未出生|amend --no-edit：空暂存区成功重建提交，跨秒生成新提交号)$ scripts/tests/export/lite-cmd-git.test.mjs` · 通过（退出码 0）
+
+````text
+ok 1 - amend --no-edit：用暂存区替换 HEAD，父提交不变且分支指向新提交
+ok 2 - amend --no-edit：沿用说明作者与作者时间，提交时间取当前时钟
+ok 3 - amend 在 detached HEAD：只改写 HEAD，子提交父引用不重排
+ok 4 - amend 在 unborn HEAD：报 nothing to amend，HEAD 保持未出生
+ok 5 - amend --no-edit：空暂存区成功重建提交，跨秒生成新提交号
+````
+
 
 完整命令和日志保存在 `/Users/adichou/Documents/src/litenvi-node/agent-team-board/runtime/commits/verification/REQ-20261215-001/1797342808990-29d57806`。
