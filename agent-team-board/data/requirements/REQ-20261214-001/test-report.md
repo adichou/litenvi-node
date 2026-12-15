@@ -33,8 +33,15 @@ ok 3 - 安装面解析到 atb-eslint-plugin 1.2.0
 
 ## 合回后复验
 
-依赖安装尚未运行。
+- 2026-12-15T14:21:12.834Z · /Users/adichou/Documents/src/litenvi-node · 99a5db5b60d78aa958a146f70c773c2088f4c4e1 · `npm install` · 通过（退出码 0）
 
-关联用例尚未运行。
+- 2026-12-15T14:21:13.676Z · /Users/adichou/Documents/src/litenvi-node · 99a5db5b60d78aa958a146f70c773c2088f4c4e1 · `node --test --test-name-pattern ^(?:清单开发依赖锁定 atb-eslint-plugin 1\.2\.0|锁文件与清单一致锁定 atb-eslint-plugin 1\.2\.0|安装面解析到 atb-eslint-plugin 1\.2\.0)$ scripts/tests/config/package.test.mjs` · 通过（退出码 0）
+
+````text
+ok 1 - 清单开发依赖锁定 atb-eslint-plugin 1.2.0
+ok 2 - 锁文件与清单一致锁定 atb-eslint-plugin 1.2.0
+ok 3 - 安装面解析到 atb-eslint-plugin 1.2.0
+````
+
 
 完整命令和日志保存在 `/Users/adichou/Documents/src/litenvi-node/agent-team-board/runtime/commits/verification/REQ-20261214-001/1797344456281-b4e9ed27`。
