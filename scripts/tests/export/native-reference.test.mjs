@@ -3254,3 +3254,108 @@ if (mode === 'real') {
     assert.equal(mocked.stdout, 'code:EBADF', `mock 未登记 fd 0 应报 EBADF：${JSON.stringify(mocked)}`);
   } finally { realFs.rmSync(temporary, { recursive: true, force: true }); }
 });
+
+// ---------------------------------------------------------------------------
+// TS 类型声明真实编译对照（REQ-20261215-002）：tsc 是真实外部工具子进程，按仓库纪律
+// 收口在本文件。夹具在 scripts/tests/fixtures/ts-consumer/（正确/错误用法消费方样例），
+// 经 lite-child_process 未 mock 透传 spawnSync 调 node_modules/typescript/bin/tsc，
+// 子进程环境经 native-reference-env 固定；夹具存在性经 lite-fs 真实透传读取。
+// 两条用例只依赖「声明可被三种 moduleResolution 真实解析」这一结果口径，不绑定 exports
+// 形态——机制已人工确认为 B（exports 保持字符串 + 同名 .d.mts 兄弟声明），决策记录见条目 README。
+const f_tsFixtureDir = path.join(REAL_ROOT, 'scripts', 'tests', 'fixtures', 'ts-consumer');
+const f_tscEntry = path.join(REAL_ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
+// 验收口径的三种 moduleResolution（模块形态与之配套：node16/nodenext 要求 module 同值）
+const f_resolutionModes = [
+  { label: 'node16', flags: ['--module', 'node16', '--moduleResolution', 'node16'] },
+  { label: 'nodenext', flags: ['--module', 'nodenext', '--moduleResolution', 'nodenext'] },
+  { label: 'bundler', flags: ['--module', 'esnext', '--moduleResolution', 'bundler'] },
+];
+// 缺声明类错误码：出现即说明对应导入还没有可解析的类型声明（隐式 any 或模块不可达）
+const f_missingDeclarationCodes = ['TS2307', 'TS2792', 'TS7016'];
+
+// 真实运行一次 tsc --noEmit 类型检查；--types node：显式文件编译不自动包含 @types/node，
+// 消费方声明引用的 node 全局类型（node:fs 等）需要它才可解析
+function f_runTsc(flags) {
+  liteChildProcess.t_unmock();
+  return liteChildProcess.spawnSync(process.execPath,
+    [f_tscEntry, '--noEmit', '--strict', '--skipLibCheck', '--pretty', 'false', '--types', 'node', ...flags],
+    { cwd: REAL_ROOT, encoding: 'utf8', env: i_nativeReferenceEnv() });
+}
+
+// 解析 tsc --pretty false 输出中的错误行 → [{ file, line, code, message }]（观测准备，断言留在用例内）
+function f_parseTscErrors(output) {
+  const errors = [];
+  for (const line of output.split('\n')) {
+    const matched = line.match(/^(.+?)\((\d+),(\d+)\):\s+error\s+(TS\d+):\s+(.*)$/);
+    if (matched) errors.push({ file: matched[1], line: Number(matched[2]), code: matched[4], message: matched[5] });
+  }
+  return errors;
+}
+
+/**
+ * 场景：TS 消费方正确用法样例（全部门面导入 + 类型化调用）经真实 tsc 在三种 moduleResolution
+ *       下类型检查零错误（真实工具子进程对照：声明可解析、签名与实现可用面一致）。
+ * 输入：scripts/tests/fixtures/ts-consumer/correct-usage.ts，分别以 node16 / nodenext /
+ *       bundler 解析模式执行真实 tsc --noEmit。
+ * 预期：1) 三种模式退出码均为 0；2) 三种模式均无任何诊断输出。
+ * 单号：REQ-20261215-002
+ */
+test('正确用法样例在三种解析模式下类型检查零错误', function test_正确用法样例三种解析零错误() {
+  liteFs.t_unmock();
+  liteChildProcess.t_unmock();
+  // 输入：正确用法消费方样例
+  const sample = path.join(f_tsFixtureDir, 'correct-usage.ts');
+  assert.ok(liteFs.existsSync(sample), `正确用法样例应存在：${path.relative(REAL_ROOT, sample)}`);
+
+  // 预期 1/2：每种模式退出码 0 且无诊断输出
+  for (const mode of f_resolutionModes) {
+    const run = f_runTsc([...mode.flags, sample]);
+    assert.equal(run.status, 0, `正确用法样例在 ${mode.label} 解析下应零错误退出，实际退出码 ${run.status}\n${run.stdout}${run.stderr}`);
+    assert.equal(`${run.stdout}${run.stderr}`.trim(), '', `正确用法样例在 ${mode.label} 解析下不应有诊断输出`);
+  }
+});
+
+/**
+ * 场景：TS 消费方错误用法样例必须被真实 tsc 类型系统拦下——每处故意错误行报出预期类型级
+ *       错误码，且全样例不出现缺声明类错误（出现即说明声明面没接上、导入按隐式 any 放行）。
+ * 输入：scripts/tests/fixtures/ts-consumer/wrong-usage.ts 的 W1–W5 错误行，以 bundler 解析
+ *       模式执行真实 tsc --noEmit。
+ * 预期：1) 编译退出码非 0（错误用法不放行）；2) 无 TS2307/TS2792/TS7016 缺声明类错误；
+ *       3) W1–W5 每个标记行分别报出对应的类型级错误码。
+ * 单号：REQ-20261215-002
+ */
+test('错误用法样例报类型级错误且无缺声明类错误', function test_错误用法报类型级错误() {
+  liteFs.t_unmock();
+  liteChildProcess.t_unmock();
+  // 输入：错误用法消费方样例与其 W1–W5 标记行
+  const sample = path.join(f_tsFixtureDir, 'wrong-usage.ts');
+  assert.ok(liteFs.existsSync(sample), `错误用法样例应存在：${path.relative(REAL_ROOT, sample)}`);
+  const sourceLines = liteFs.readFileSync(sample, 'utf8').split('\n');
+  const run = f_runTsc(['--module', 'esnext', '--moduleResolution', 'bundler', sample]);
+  const errors = f_parseTscErrors(`${run.stdout}${run.stderr}`)
+    .filter((diag) => diag.file.endsWith('wrong-usage.ts'));
+  const shown = JSON.stringify(errors.map(({ line, code }) => ({ line, code })));
+
+  // 预期 1：编译必须失败——错误用法不被类型系统放行
+  assert.notEqual(run.status, 0, '错误用法样例必须编译失败（退出码非 0），实际退出码为 0——声明宽泛到放行了一切');
+
+  // 预期 2：不得出现缺声明类错误——出现即说明声明面还没接上，导入按隐式 any 放行
+  const leaked = errors.filter((diag) => f_missingDeclarationCodes.includes(diag.code));
+  assert.deepEqual(leaked.map(({ line, code, message }) => ({ line, code, message })), [], `不应出现缺声明类错误（${f_missingDeclarationCodes.join('/')}），实际：${shown}`);
+
+  // 预期 3：W1–W5 每个标记行报出对应类型级错误码（同一错误在不同签名形态下可能报
+  // TS2769「重载不匹配」或 TS2345「参数不匹配」；命名导出缺失在 TS2305/TS2614/TS2724 变体间取其一）
+  const expected = [
+    { marker: '// W1', codes: ['TS2769', 'TS2345', 'TS2322'], why: '编码选项位置传 number' },
+    { marker: '// W2', codes: ['TS2339', 'TS2551'], why: '调用不存在的 t_mockEverything' },
+    { marker: '// W3', codes: ['TS2345', 'TS2769'], why: '回调传字符串' },
+    { marker: '// W4', codes: ['TS2345', 'TS2769'], why: '退出码传字符串' },
+    { marker: '// W5', codes: ['TS2305', 'TS2614', 'TS2724'], why: '导入不存在的命名导出' },
+  ];
+  for (const { marker, codes, why } of expected) {
+    const line = sourceLines.findIndex((text) => text.includes(marker)) + 1;
+    assert.ok(line > 0, `样例应保留标记行 ${marker} 供按行定位`);
+    const onLine = errors.filter((diag) => diag.line === line);
+    assert.ok(onLine.some((diag) => codes.includes(diag.code)), `第 ${line} 行（${why}）应报 ${codes.join(' 或 ')}，实际该行诊断：${JSON.stringify(onLine)}`);
+  }
+});
