@@ -38,7 +38,8 @@
 // install -g 链接本地源码目录并创建 bin
 // 链接；uninstall -g 清理包和仍归本包所有的链接。仅 Unix 布局，所有写入落内存域；
 // 不联网、不安装依赖、不执行生命周期；已准备的必需依赖检查通过后，将 bin 登记为当前卷的
-// 命令。标准 Node shebang 转调虚拟 Node，真实源码须在 exclude；#!/bin/sh 转调虚拟 Shell，
+// 命令。标准 Node shebang 和 env -S node --experimental-strip-types 转调虚拟 Node，
+// TypeScript 由宿主加载器处理，真实源码须在 exclude；#!/bin/sh 转调虚拟 Shell，
 // 支持带路径处理的启动脚本子集。Node 的同步限制照旧，不支持的解释器明确失败。
 import path from 'node:path';
 import liteFs from './lite-fs.mjs';
@@ -830,8 +831,10 @@ function f_npmUnlinkBins(destination, prefix) {
 function f_npmBinCommand(script, args, link) {
     const shebang = liteFs.readFileSync(script, 'utf8').split('\n', 1)[0].trim();
     if (shebang === '#!/bin/sh') return ['/bin/sh', link, ...args];
-    if (!/^#!\s*(?:\/usr\/bin\/env\s+node|\/(?:[^\s/]+\/)*node)\s*$/.test(shebang))
-        throw new Error('bin 仅支持标准 Node shebang 或 #!/bin/sh');
+    const standardNode = /^#!\s*(?:\/usr\/bin\/env\s+node|\/(?:[^\s/]+\/)*node)\s*$/.test(shebang);
+    const typescriptNode = /^#!\s*\/usr\/bin\/env\s+-S\s+node\s+--experimental-strip-types\s*$/.test(shebang);
+    if (!standardNode && !typescriptNode)
+        throw new Error('bin 仅支持标准 Node shebang、env -S node --experimental-strip-types 或 #!/bin/sh');
     if (i_isMemoryPath(script)) throw new Error('bin 执行需要真实源码目录，请将源码及依赖加入 lite-fs 的 exclude；纯内存 ESM 加载未实现');
     return [f_NODE_COMMAND_PATH, '--', script, ...args];
 }
