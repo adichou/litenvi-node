@@ -11,6 +11,10 @@
 
 - 主体工作已由 REQ-20261215-002「为 lite-* 门面补 TypeScript 类型声明」完成并合入：16 个门面都有同名手写声明文件 `scripts/lite-*.d.mts`，`node16` / `nodenext` / `bundler` 三种解析模式下导入即有类型。
 - **未提交的部分**：根目录文档的 TypeScript 说明还停在工作区，没有进仓库——`README.md`、`README_en.md` 新增「TypeScript」一节，`FEATURES.md`、`FEATURES_en.md` 新增「TypeScript 项目怎么用」一节。
+- **未提交的源码（npm bin 入口支持 TypeScript）**，同样停在工作区：
+  - `scripts/lite-cmd-node.mjs`：`install -g` 生成的 bin 入口新增识别 `#!/usr/bin/env -S node --experimental-strip-types`，转调虚拟 Node，由宿主加载器处理 `.ts`；不支持的 shebang 报错文案同步更新。
+  - `scripts/tests/fixtures/npm-bin-app/cli.mjs`：安装验收用的小程序改用上述 TypeScript shebang。
+  - `FEATURE.md`：同步 bin shebang 的行为说明。该文件另有一处 `git commit --amend --no-edit` 的说明改动，不属于 TypeScript，一并留在工作区。
 - **已知的类型缺口**（是否纳入本单由分析阶段确认）：
   - `lite-cmd-node`、`lite-cmd-os` 的 `t_commands()` 返回的命令实现里，`ctx` 是 `unknown`，而 `lite-cmd-mgr` 已有结构化的 `LiteCommandContext`，三处各写了一份命令实现协议类型。
   - 自定义命令实现的 `i_runSync` 返回 `Record<string, unknown>`，`t_onRun` 的 `runBuiltin()` 返回 `unknown`。
