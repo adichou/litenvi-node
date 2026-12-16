@@ -28,6 +28,12 @@ When writing tests, you often don't want to actually write to disk, spawn child 
 | Observe page events | `lite-browser-events` | Records the types of events that occur on the page without changing propagation |
 | Test AI Agent tool calls | `lite-ai-agent` | Call Codex / ZCode-style host tools from tests (running commands, reading and writing files, applying patches), with before/after hooks triggered automatically |
 
+## Using litenvi-node from TypeScript
+
+- **Imports are typed out of the box**: every exported `lite-*.mjs` facade ships with a same-named hand-written declaration file (`scripts/lite-*.d.mts`). A TypeScript project writes imports as usual — `import liteFs from 'litenvi-node/lite-fs.mjs'` — and all three `moduleResolution` modes (`node16` / `nodenext` / `bundler`) resolve the declarations; the implicit-`any` error under `strict` (TS7016) no longer occurs.
+- **What types you get**: the default export and named exports align one-to-one with the actual implementation — public API, `t_` test interfaces, and `i_` collaboration interfaces are all declared as actually exported. Facades that mirror native modules (`lite-fs` / `lite-child_process` / `lite-http` / `lite-os` / `lite-server` / `lite-process`) reuse the native signatures from `@types/node` on the native surface, with the added interfaces such as `t_mock` / `t_inject` declared per implementation; calling a method that does not exist or passing a wrongly typed argument is caught at compile time. Access-level constraints (`t_` test-only, `i_` in-package only) remain the ESLint rules' job; declarations cover the type surface only.
+- **Consumers do not need typescript**: the `typescript` (plus the companion `@types/node`) in this repository's `devDependencies` is only this repository's own tool for type-checking its declaration files, developed and maintained alongside the source; consumer projects do not need to install or match that version. The declaration files ship with the npm package (the `files` whitelist already covers them).
+
 ## New and Fixed in This Release (1.2.0)
 
 - **Test reports can be delivered to multiple destinations at once**: the built-in `node --test` supports `--test-reporter` and `--test-reporter-destination`; both options can be repeated and are matched one-to-one in order. See [section 3.2 of the GUIDE](GUIDE_en.md) for details.

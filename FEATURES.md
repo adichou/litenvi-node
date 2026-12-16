@@ -28,6 +28,12 @@
 | 观察页面事件 | `lite-browser-events` | 记录页面上发生的事件类型，不改变传播 |
 | 测试 AI Agent 的工具调用 | `lite-ai-agent` | 在测试里调用 Codex / ZCode 风格的宿主工具（执行命令、读写文件、打补丁），自动触发前后钩子 |
 
+## TypeScript 项目怎么用
+
+- **导入即有类型**：每个对外导出的 `lite-*.mjs` 门面都带有同名的手写声明文件（`scripts/lite-*.d.mts`）。TypeScript 项目照常写 `import liteFs from 'litenvi-node/lite-fs.mjs'`，`moduleResolution` 为 `node16` / `nodenext` / `bundler` 时都会解析到声明；`strict` 下的隐式 `any` 报错（TS7016）不再出现。
+- **能获得什么类型**：默认导出与命名导出逐一对齐实际实现——公共接口、`t_` 测试接口、`i_` 协作接口都按实际导出声明。镜像原生模块的门面（`lite-fs` / `lite-child_process` / `lite-http` / `lite-os` / `lite-server` / `lite-process`）在原生面上复用 `@types/node` 的原生签名，附加的 `t_mock` / `t_inject` 等接口按实现声明；调用不存在的方法、传错参数类型在编译期就会被拦下。访问级别约束（`t_` 仅测试、`i_` 仅包内）仍由 ESLint 规则负责，声明只负责类型面。
+- **消费方无须依赖 typescript**：本仓库 `devDependencies` 里的 `typescript`（及其配套 `@types/node`）只是本仓库自身对声明文件做类型检查的工具，随源码一起开发维护；消费方项目无须安装或对齐这个版本，npm 安装本包后声明文件随包发布（`files` 白名单已覆盖）。
+
 ## 本版（1.2.0）新增与修复
 
 - **测试报告可以同时送到多个地方**：内置 `node --test` 支持 `--test-reporter` 与 `--test-reporter-destination`，两个参数可重复并按顺序一一对应。详见 [GUIDE 的 3.2 节](GUIDE.md)。

@@ -21,6 +21,10 @@ npm install litenvi-node
 
 纯 ESM 包，经 `litenvi-node/lite-*.mjs` 子路径导入。
 
+## TypeScript
+
+TypeScript 项目直接按包名子路径导入即可，无须自己写 `declare module` 垫片：每个对外导出的 `lite-*.mjs` 门面都带有同名的手写声明文件，`moduleResolution` 为 `node16` / `nodenext` / `bundler` 时导入即获得默认导出、命名导出（含 `t_` 测试接口）的完整类型。本仓库 `devDependencies` 里的 `typescript` 只是本仓库自身的类型检查工具，消费方无须依赖它。详见 [FEATURES 的「TypeScript 项目怎么用」](FEATURES.md#typescript-项目怎么用)。
+
 ## 核心模型
 
 - **默认透传**：未 mock 时逐字透传原生实现，生产行为不变。业务代码统一 import `litenvi-node/lite-*.mjs`（代替 `node:fs`、`node:child_process`、`node:http`、`process` 等）。

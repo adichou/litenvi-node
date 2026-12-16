@@ -21,6 +21,10 @@ npm install litenvi-node
 
 A pure ESM package, imported via `litenvi-node/lite-*.mjs` subpath specifiers.
 
+## TypeScript
+
+TypeScript projects can import by package subpaths directly, with no need to hand-write `declare module` shims: every exported `lite-*.mjs` facade ships with a same-named hand-written declaration file, and importing under `moduleResolution` `node16` / `nodenext` / `bundler` gives you full types for the default export, named exports (including `t_` test interfaces). The `typescript` in this repository's `devDependencies` is only this repository's own type-checking tool; consumers do not need to depend on it. See ["Using litenvi-node from TypeScript"](FEATURES_en.md#using-litenvi-node-from-typescript) in FEATURES.
+
 ## Core Model
 
 - **Passthrough by default**: when not mocked, the native implementation is passed through verbatim and production behavior is unchanged. Business code imports `litenvi-node/lite-*.mjs` uniformly (instead of `node:fs`, `node:child_process`, `node:http`, `process`, etc.).
