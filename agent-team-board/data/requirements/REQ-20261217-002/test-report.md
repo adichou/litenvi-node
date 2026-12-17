@@ -36,8 +36,18 @@ ok 6 - 接口面契约：t_pendingCount 进默认导出与具名导出、成员�
 
 ## 合回后复验
 
-依赖安装尚未运行。
+依赖清单和锁文件无变更，无需安装。
 
-关联用例尚未运行。
+- 2026-12-17T07:32:33.424Z · /Users/adichou/Documents/src/litenvi-node · 7707542895108de603286cffbc2d28506f5c68fe · `node --test --test-name-pattern ^(?:挂起计数：登记返回总数、推进触发与 clear 后相应减少|interval 计数：到期不减少、clearInterval 后减少|未 mock：挂起计数返回 0 不抛错|挂起计数只读：不推进时钟、不触发回调、不改变状态|复位计数：unmock 归零、重新 mock 从零开始|接口面契约：t_pendingCount 进默认导出与具名导出、成员集合不增不减)$ scripts/tests/export/lite-timer.test.mjs` · 通过（退出码 0）
+
+````text
+ok 1 - 挂起计数：登记返回总数、推进触发与 clear 后相应减少
+ok 2 - interval 计数：到期不减少、clearInterval 后减少
+ok 3 - 未 mock：挂起计数返回 0 不抛错
+ok 4 - 挂起计数只读：不推进时钟、不触发回调、不改变状态
+ok 5 - 复位计数：unmock 归零、重新 mock 从零开始
+ok 6 - 接口面契约：t_pendingCount 进默认导出与具名导出、成员集合不增不减
+````
+
 
 完整命令和日志保存在 `/Users/adichou/Documents/src/litenvi-node/agent-team-board/runtime/commits/verification/REQ-20261217-002/1797492740236-756e4583`。
