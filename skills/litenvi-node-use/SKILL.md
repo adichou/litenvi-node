@@ -87,6 +87,7 @@ try {
 
 - 面向「按模块遮蔽注入」：测试装配（`node:module` register hook）向被测模块源码头部注入 `import { setTimeout, clearTimeout, setInterval, clearInterval, Date } from 'litenvi-node/lite-timer.mjs'`，仅被注入模块走虚拟时钟，宿主不受影响。
 - `timer.t_mock({ now? })` 冻结世界：定时器只在 `await timer.t_advanceMs(ms)` 推进时到期派发；`Date.now()/new Date()` 返回虚拟时刻。重复 `t_mock` 幂等；`t_unmock()` 丢弃在途定时器恢复原生。
+- `timer.t_pendingCount()` 只读返回当前挂起（尚未触发）的定时器总数：未 mock 返回 0；`setTimeout` 到期触发或清除后减 1，`setInterval` 到期不减少（仍在等下一次）、清除后减 1。「等真实工作做完、定时器才挂上」的场景用它做拨钟信号（计数 > 0 再推进），替代按固定拍数盲拨；查询不推进时钟、不触发回调。
 - 未覆盖面（勿依赖）：`process.hrtime`、`performance`、`queueMicrotask`、真实 I/O 到达时刻。
 
 ### lite-browser：Playwright 页面承载

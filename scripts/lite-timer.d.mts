@@ -17,6 +17,9 @@ export declare function t_mock(options?: { now?: number | string }): typeof lite
 export declare function t_unmock(): void;
 // 推进虚拟时钟并派发到期回调（tickAsync 口径）；须先 t_mock()，毫秒须为非负有限数值。
 export declare function t_advanceMs(milliseconds: number): Promise<void>;
+// 挂起定时器只读计数：当前虚拟时钟上尚未触发的定时器总数。不推进时钟、不触发回调、不改变定时器
+// 状态；未 t_mock 返回 0。setTimeout 到期触发或清除后减 1，setInterval 到期不减少、清除后减 1。
+export declare function t_pendingCount(): number;
 // 当前时刻（虚拟或真实），毫秒数值
 export declare function now(): number;
 
@@ -24,6 +27,7 @@ declare const liteTimer: {
     t_mock: typeof t_mock;
     t_unmock: typeof t_unmock;
     t_advanceMs: typeof t_advanceMs;
+    t_pendingCount: typeof t_pendingCount;
     now: typeof now;
     setTimeout: typeof setTimeout;
     clearTimeout: typeof clearTimeout;

@@ -17,6 +17,9 @@
 // 未覆盖面（如实声明）：process.hrtime、performance、queueMicrotask 与真实 I/O 的到达
 // 时刻不经本门面；setInterval 到期同样依赖 t_advanceMs 推进，不随真实时间自走。
 // t_unmock 丢弃时钟与未触发定时器（不补触发——何时推进由测试决定，泄漏定时器随世界丢弃）。
+// t_pendingCount() 只读查询当前挂起（尚未触发）的定时器总数：未 t_mock 返回 0（「没有虚拟定时器
+// 在等」的语义，调用方不必先判断是否冻结）；setTimeout 到期触发或清除后减 1，setInterval 到期
+// 不减少（仍在等下一次）、clearInterval 后减 1。
 // 重复 t_mock 幂等：保留既有时钟与纪元，后续 options 不改写既有配置（与 lite-process 口径一致）。
 // 依赖方向（无环）：仅 @sinonjs/fake-timers，不依赖其他 lite-* 模块。
 import FakeTimers from '@sinonjs/fake-timers';
@@ -105,10 +108,21 @@ export async function t_advanceMs(milliseconds) {
   await f_clock.tickAsync(milliseconds);
 }
 
+// 测试专用方法：只读查询当前虚拟时钟上尚未触发的定时器总数——不推进时钟、不触发回调、不改变
+// 任何定时器状态。未 t_mock 时返回 0：「没有虚拟定时器在等」的语义，调用方不必先判断是否冻结
+// （与 t_advanceMs 未 mock 抛错的口径有意不同——推进是动作，做不了要报前置条件错；查询只读，
+// 没有假时钟的天然答案就是 0）。计数口径（底层 @sinonjs/fake-timers 的 countTimers，15.4.0）：
+// setTimeout 每个记 1，到期触发或 clearTimeout 后减 1；setInterval 记 1，到期触发后仍在等下一次
+// （计数不减少），clearInterval 后减 1。仅测试代码可引用或调用，生产代码禁止使用。
+export function t_pendingCount() {
+  if (!f_clock) return 0;
+  return f_clock.countTimers();
+}
+
 // 外部方法：当前时刻（虚拟或真实）。允许所有调用方使用。
 export function now() {
   return f_clock ? f_clock.now : f_nativeDate.now();
 }
 
-const liteTimer = { t_mock, t_unmock, t_advanceMs, now, setTimeout, clearTimeout, setInterval, clearInterval, Date };
+const liteTimer = { t_mock, t_unmock, t_advanceMs, t_pendingCount, now, setTimeout, clearTimeout, setInterval, clearInterval, Date };
 export default liteTimer;
