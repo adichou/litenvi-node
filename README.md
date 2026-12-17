@@ -47,7 +47,7 @@ TypeScript 项目直接按包名子路径导入即可，无须自己写 `declare
 | `lite-cmd-git.mjs` | —（命令集） | 内存 Git：提交、分支、暂存区与索引锁 | [lite-cmd-git](FEATURE.md#lite-cmd-git) |
 | `lite-http.mjs` | `node:http` / `node:https` 客户端 | 内存传输：不外联，按注入规则应答 | [lite-http](FEATURE.md#lite-http) |
 | `lite-server.mjs` | `http.createServer` | 多服务内存 listen（virtual 域名）与回环 socket | [lite-server](FEATURE.md#lite-server) |
-| `lite-timer.mjs` | 定时器与 `Date` | 冻结时钟，只在 `t_advanceMs` 推进时派发 | [lite-timer](FEATURE.md#lite-timer) |
+| `lite-timer.mjs` | 定时器与 `Date` | 冻结时钟，只在 `t_advanceMs` 推进时派发；`t_pendingCount` 只读查询挂起定时器数 | [lite-timer](FEATURE.md#lite-timer) |
 | `lite-browser.mjs` | Playwright 浏览器 | 共享单例页面承载，`t_clipboard` / `t_events` 驱动页面端门面（接口均为 `t_` 测试专用） | [lite-browser](FEATURE.md#lite-browser) |
 | `lite-browser-clipboard.mjs` | 页面 `navigator.clipboard` | 剪贴板门面：`writeText` / `readText` 供页面生产使用，`t_mock()` 后为内存剪贴板（可挂起写入、放行完成） | [lite-browser-clipboard](FEATURE.md#lite-browser-clipboard) |
 | `lite-browser-events.mjs` | 页面 `window` 事件 | 冒泡阶段事件观察：只记录类型与 defaultPrevented，不改传播 | [lite-browser-events](FEATURE.md#lite-browser-events) |

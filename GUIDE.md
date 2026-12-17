@@ -41,7 +41,7 @@
 | `lite-os` | `node:os` | homedir/tmpdir 等路径锚点与只读标识按键覆盖 |
 | `lite-http` | `node:http` / `node:https` 客户端 | 内存传输：不外联，按注入规则应答 |
 | `lite-server` | `http.createServer` 服务端 | 多服务内存 listen（含 virtual 域名端口） |
-| `lite-timer` | 定时器与 `Date`（按模块遮蔽注入） | 冻结时钟，只在 `t_advanceMs` 推进时派发 |
+| `lite-timer` | 定时器与 `Date`（按模块遮蔽注入） | 冻结时钟，只在 `t_advanceMs` 推进时派发；`t_pendingCount` 查询挂起定时器数 |
 | `lite-browser` | Playwright 浏览器 | 共享单例浏览器，页面时钟由 `page.clock` 控制 |
 
 ### 2.2 三条铁律（先记住再动手）
@@ -435,17 +435,21 @@ try {
 
   let fired = 0;
   setTimeout(() => { fired += 1; }, 60_000);
+  assert.equal(timer.t_pendingCount(), 1, '登记后挂起计数应为 1');
 
   // 真实时间流逝不触发；推进到位才派发
   await timer.t_advanceMs(59_999);
   assert.equal(fired, 0, '未推进到位不得派发');
   await timer.t_advanceMs(1);
   assert.equal(fired, 1, '推进过时限应派发回调');
+  assert.equal(timer.t_pendingCount(), 0, '触发后挂起计数应归 0');
   assert.equal(Date.now(), Date.parse('2026-01-01T00:01:00.000Z'), '虚拟时刻应随推进累计');
 } finally {
   timer.t_unmock(); // 丢弃在途定时器，恢复原生
 }
 ```
+
+等待「被测代码先做真实工作、然后停在虚拟定时器上」的场景，用 `t_pendingCount()` 做拨钟信号：它只读返回当前挂起的定时器数（未 mock 返回 0；`setTimeout` 到期触发或清除后减 1，`setInterval` 到期不减少、清除后减 1），不推进时钟、不触发回调。计数大于 0 再 `t_advanceMs`，替代按固定拍数盲拨。
 
 未覆盖面（勿依赖）：`process.hrtime`、`performance`、`queueMicrotask` 与真实 I/O 到达时刻不经本门面；`setInterval` 同样只随 `t_advanceMs` 推进。
 

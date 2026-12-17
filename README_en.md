@@ -47,7 +47,7 @@ TypeScript projects can import by package subpaths directly, with no need to han
 | `lite-cmd-git.mjs` | — (command set) | In-memory Git: commits, branches, staging area, and the index lock | [lite-cmd-git](FEATURE.md#lite-cmd-git) |
 | `lite-http.mjs` | `node:http` / `node:https` client | In-memory transport: no outbound network; responses follow the injected rules | [lite-http](FEATURE.md#lite-http) |
 | `lite-server.mjs` | `http.createServer` | Multi-server in-memory listen (virtual hostnames) and loopback sockets | [lite-server](FEATURE.md#lite-server) |
-| `lite-timer.mjs` | Timers and `Date` | Frozen clock that dispatches only when advanced via `t_advanceMs` | [lite-timer](FEATURE.md#lite-timer) |
+| `lite-timer.mjs` | Timers and `Date` | Frozen clock that dispatches only when advanced via `t_advanceMs`; `t_pendingCount` reads back the number of pending timers | [lite-timer](FEATURE.md#lite-timer) |
 | `lite-browser.mjs` | Playwright browser | Shared singleton page host; `t_clipboard` / `t_events` drive the page-side facades (all interfaces are `t_`, test-only) | [lite-browser](FEATURE.md#lite-browser) |
 | `lite-browser-clipboard.mjs` | Page `navigator.clipboard` | Clipboard facade: `writeText` / `readText` for production page use; after `t_mock()` it becomes an in-memory clipboard (writes can be held pending and released) | [lite-browser-clipboard](FEATURE.md#lite-browser-clipboard) |
 | `lite-browser-events.mjs` | Page `window` events | Bubble-phase event observation: records only the event type and defaultPrevented, never alters propagation | [lite-browser-events](FEATURE.md#lite-browser-events) |

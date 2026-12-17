@@ -19,7 +19,7 @@
 | `lite-cmd-mgr.mjs` | 命令内核（登记表，无开关；不自动加载命令集；本地安装入口随卷失效并按执行环境 PATH 寻址；条目通用接口 `execPath`，当前执行 argv 环境 `i_currentArgv`） | — | `mgr.command(...).t_inject / t_onRun / t_impl`、`t_defineUserCommand / t_defined` |
 | `lite-cmd-node.mjs` / `lite-cmd-os.mjs` | 系统命令集 | 测试显式 `t_install()`（导入不登记） | `t_install`、`t_commands` |
 | `lite-cmd-git.mjs` | Git 命令集 | 测试显式 `t_install()` | `t_install` |
-| `lite-timer.mjs` | Node 定时器与 `Date`（遮蔽注入） | `t_mock({ now })` | `t_advanceMs` |
+| `lite-timer.mjs` | Node 定时器与 `Date`（遮蔽注入） | `t_mock({ now })` | `t_advanceMs`、`t_pendingCount`（挂起定时器只读计数） |
 | `lite-browser.mjs` | Playwright 共享单例 | 无 mock（`t_open` / `t_close`；接口均为 `t_` 测试专用） | `t_clipboard` / `t_events` 页面端门面驱动 |
 | `lite-browser-clipboard.mjs` | 页面 `navigator.clipboard` | `t_mock({ text?, writeError?, readError?, writeWait? })` 内存剪贴板（writeWait 为写入 wait 闸门，重复 mock 为全新世界） | `t_unmock`、`t_calls` / `t_reset`、`t_pendingWrites` / `t_releaseWrites` |
 | `lite-browser-events.mjs` | 页面 `window` 事件观察（只观察无替身） | —（`t_watch` 即启用） | `t_watch` / `t_unwatch`（卸载并清账本）、`t_calls` / `t_reset` |

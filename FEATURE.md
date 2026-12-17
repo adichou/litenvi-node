@@ -1333,11 +1333,13 @@ import { setTimeout, clearTimeout, setInterval, clearInterval, Date } from 'lite
 | `now()` | 当前时刻（虚拟或真实） |
 | `t_mock({ now? })` | 进入虚拟时钟。`now` 为起始纪元（数值毫秒或可解析时间字符串，缺省当前真实时刻）；重复调用幂等，保留既有纪元与在途定时器 |
 | `t_advanceMs(ms)` | 推进虚拟时钟并派发到期回调；须先 `t_mock()` |
+| `t_pendingCount()` | 挂起定时器只读计数：当前尚未触发的定时器总数。未 `t_mock` 返回 `0`；`setTimeout` 到期触发或清除后减 1，`setInterval` 到期不减少（仍在等下一次）、`clearInterval` 后减 1 |
 | `t_unmock()` | 丢弃时钟与未触发定时器，恢复原生（不补触发） |
 
 ### 使用说明
 
 - **冻结世界**：`t_mock` 之后，定时器只在 `t_advanceMs(ms)` 推进时到期派发（tickAsync 口径：派发到期回调并让微任务沉淀，回调内新建的定时器等待后续推进）。真实时间流逝不会触发。
+- **挂起计数**：`t_pendingCount()` 只读回答「现在有几个定时器在等」——不推进时钟、不触发回调、不改变定时器状态；未 `t_mock` 返回 `0`（「没有虚拟定时器在等」的语义，调用方不必先判断是否冻结）。「等真实工作做完、定时器才挂上」的等待用它做拨钟信号（计数 > 0 再推进），替代按固定拍数盲拨。
 - **未 mock 时与未注入等价**：五个绑定全部原样转发原生实现。静态 import 恒在，开关只由 `t_mock/t_unmock` 控制。
 - **句柄**：定时器句柄是时钟内部 id 的句柄对象（`valueOf` 为数值 id，`ref/unref/refresh` 安全可用），被注入模块的 `handle.unref?.()` 等可选消费安全短路，不持真实事件循环句柄。
 - **独立时钟**：复用 `@sinonjs/fake-timers` 的 `createClock`，不 `install`——不触碰宿主全局，lite 链单进程内共存成为可能。
@@ -1358,12 +1360,14 @@ try {
 
   let fired = 0;
   setTimeout(() => { fired += 1; }, 60_000);
+  assert.equal(timer.t_pendingCount(), 1, '登记后挂起计数应为 1');
 
   // 真实时间流逝不触发；推进到位才派发
   await timer.t_advanceMs(59_999);
   assert.equal(fired, 0, '未推进到位不得派发');
   await timer.t_advanceMs(1);
   assert.equal(fired, 1, '推进过时限应派发回调');
+  assert.equal(timer.t_pendingCount(), 0, '触发后挂起计数应归 0');
   assert.equal(timer.now(), Date.parse('2026-01-01T00:01:00.000Z'), 'now() 应返回虚拟当前时刻');
 
   // 周期定时同样只随推进派发
@@ -1371,6 +1375,7 @@ try {
   setInterval(() => { ticks += 1; }, 1_000);
   await timer.t_advanceMs(3_500);
   assert.equal(ticks, 3, '周期定时应随推进派发');
+  assert.equal(timer.t_pendingCount(), 1, 'interval 到期后仍在等下一次，计数不减少');
 } finally {
   timer.t_unmock(); // 丢弃在途定时器，恢复原生
 }

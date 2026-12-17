@@ -19,7 +19,7 @@ A switchable Node and browser test-environment facade library: every `lite-*` mo
 | `lite-cmd-mgr.mjs` | Command kernel (a registry, no switch; does not auto-load command sets; the local-install entry point becomes ineffective with the volume and is resolved against the executing environment's PATH; entries expose the common interface `execPath` and the current-execution argv environment `i_currentArgv`) | — | `mgr.command(...).t_inject / t_onRun / t_impl`, `t_defineUserCommand / t_defined` |
 | `lite-cmd-node.mjs` / `lite-cmd-os.mjs` | System command sets | Tests call `t_install()` explicitly (importing does not register) | `t_install`, `t_commands` |
 | `lite-cmd-git.mjs` | Git command set | Tests call `t_install()` explicitly | `t_install` |
-| `lite-timer.mjs` | Node timers and `Date` (shadowing injection) | `t_mock({ now })` | `t_advanceMs` |
+| `lite-timer.mjs` | Node timers and `Date` (shadowing injection) | `t_mock({ now })` | `t_advanceMs`, `t_pendingCount` (read-only count of pending timers) |
 | `lite-browser.mjs` | Playwright shared singleton | No mock (`t_open` / `t_close`; all interfaces are `t_` test-only) | page-side facade drivers `t_clipboard` / `t_events` |
 | `lite-browser-clipboard.mjs` | Page `navigator.clipboard` | `t_mock({ text?, writeError?, readError?, writeWait? })` in-memory clipboard (writeWait is a wait gate for writes; re-mocking creates a brand-new world) | `t_unmock`, `t_calls` / `t_reset`, `t_pendingWrites` / `t_releaseWrites` |
 | `lite-browser-events.mjs` | Page `window` event observation (observe-only, no stand-in) | — (enabled by calling `t_watch`) | `t_watch` / `t_unwatch` (unwatch and clear the ledger), `t_calls` / `t_reset` |

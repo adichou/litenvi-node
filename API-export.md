@@ -143,7 +143,7 @@
 
 ### lite-timer.mjs
 
-默认导出包含下表全部成员；其中 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`Date`、`t_mock`、`t_unmock`、`t_advanceMs`、`now` 另有同名具名导出，供注入到被测模块时按名导入。
+默认导出包含下表全部成员；其中 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`Date`、`t_mock`、`t_unmock`、`t_advanceMs`、`t_pendingCount`、`now` 另有同名具名导出，供注入到被测模块时按名导入。
 
 | 成员 | 公共 | 测试专用 | 说明 |
 |---|---|---|---|
@@ -152,6 +152,7 @@
 | `now()` | ✅ | | 当前时刻（虚拟或真实） |
 | `t_mock({ now? })` | | ✅ | 进入虚拟时钟，`now` 为起始时刻 |
 | `t_advanceMs(ms)` | | ✅ | 推进时钟并触发到期的定时器 |
+| `t_pendingCount()` | | ✅ | 挂起定时器只读计数（尚未触发的总数）。未 mock 返回 `0`；`setTimeout` 到期触发或清除后减 1，`setInterval` 到期不减少（仍在等下一次）、清除后减 1 |
 | `t_unmock()` | | ✅ | 丢弃在途定时器，恢复原生 |
 
 ### lite-browser.mjs

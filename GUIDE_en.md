@@ -41,7 +41,7 @@ Business code uniformly imports `litenvi-node/lite-*.mjs` (instead of `node:fs`,
 | `lite-os` | `node:os` | Key-wise overrides of path anchors such as homedir/tmpdir and read-only identifiers |
 | `lite-http` | `node:http` / `node:https` client | In-memory transport: no outbound network; answers follow the injected rules |
 | `lite-server` | `http.createServer` server side | In-memory listen for multiple services (including virtual host/port) |
-| `lite-timer` | Timers and `Date` (shadow-injected per module) | Frozen clock; dispatches only when advanced via `t_advanceMs` |
+| `lite-timer` | Timers and `Date` (shadow-injected per module) | Frozen clock; dispatches only when advanced via `t_advanceMs`; `t_pendingCount` queries the pending timer count |
 | `lite-browser` | Playwright browser | Shared singleton browser; the page clock is controlled with `page.clock` |
 
 ### 2.2 Three Iron Rules (Memorize Before You Start)
@@ -435,17 +435,21 @@ try {
 
   let fired = 0;
   setTimeout(() => { fired += 1; }, 60_000);
+  assert.equal(timer.t_pendingCount(), 1, '登记后挂起计数应为 1');
 
   // Passing real time does not trigger; the callback dispatches only once advanced far enough
   await timer.t_advanceMs(59_999);
   assert.equal(fired, 0, '未推进到位不得派发');
   await timer.t_advanceMs(1);
   assert.equal(fired, 1, '推进过时限应派发回调');
+  assert.equal(timer.t_pendingCount(), 0, '触发后挂起计数应归 0');
   assert.equal(Date.now(), Date.parse('2026-01-01T00:01:00.000Z'), '虚拟时刻应随推进累计');
 } finally {
   timer.t_unmock(); // Discard in-flight timers and restore native
 }
 ```
+
+For scenarios where the code under test first does real work and then parks on a virtual timer, use `t_pendingCount()` as the advance signal: it read-only returns the number of currently pending timers (`0` when not mocked; a fired or cleared `setTimeout` decrements it, a fired `setInterval` stays and only clearing decrements it), without advancing the clock or firing callbacks. Advance with `t_advanceMs` once the count is above zero instead of blind-stepping a fixed number of ticks.
 
 Not covered (do not rely on it): `process.hrtime`, `performance`, `queueMicrotask`, and real I/O arrival times do not go through this facade; `setInterval` likewise advances only via `t_advanceMs`.
 

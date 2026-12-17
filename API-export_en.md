@@ -143,7 +143,7 @@ Both modules export the same members and neither has a default export. The comma
 
 ### lite-timer.mjs
 
-The default export includes every member in the table below; `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval`, `Date`, `t_mock`, `t_unmock`, `t_advanceMs`, and `now` are also available as same-named named exports, so they can be imported by name when injected into the module under test.
+The default export includes every member in the table below; `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval`, `Date`, `t_mock`, `t_unmock`, `t_advanceMs`, `t_pendingCount`, and `now` are also available as same-named named exports, so they can be imported by name when injected into the module under test.
 
 | Member | Public | Test-only | Description |
 |---|---|---|---|
@@ -152,6 +152,7 @@ The default export includes every member in the table below; `setTimeout`, `clea
 | `now()` | ✅ | | The current instant (virtual or real) |
 | `t_mock({ now? })` | | ✅ | Enters the virtual clock; `now` is the starting instant |
 | `t_advanceMs(ms)` | | ✅ | Advances the clock and fires due timers |
+| `t_pendingCount()` | | ✅ | Read-only count of pending timers (total not yet fired). Returns `0` when not mocked; a fired or cleared `setTimeout` decrements it, a fired `setInterval` stays (still waiting for the next round) and only `clearInterval` decrements it |
 | `t_unmock()` | | ✅ | Discards in-flight timers and restores native behavior |
 
 ### lite-browser.mjs
