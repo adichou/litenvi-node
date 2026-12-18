@@ -6,6 +6,7 @@
 // 单例检查（该检查仍留在各模块主测试文件）。
 // 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。
 
+import { i_waitForEventLoopTurn } from '../event-loop.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync as nativeSpawnSync, spawn as nativeSpawn } from 'node:child_process';
@@ -592,7 +593,7 @@ test('真实 child_process 对照：参数校验、输入流、暂停恢复与�
     await new Promise(resolve => paused.once('spawn', () => queueMicrotask(resolve)));
     const stop = paused.kill('SIGSTOP');
     paused.stdin.write('paused-');
-    await Promise.race([signal.done, new Promise(resolve => setTimeout(resolve, 40))]);
+    await Promise.race([signal.done, new Promise(resolve => liteSetTimeout(resolve, 40))]);
     const stopped = { stdout: signal.state.stdout, close: signal.state.close,
       exitCode: paused.exitCode, signalCode: paused.signalCode, exists: paused.kill(0) };
     let continued = false;
@@ -609,7 +610,7 @@ test('真实 child_process 对照：参数校验、输入流、暂停恢复与�
       await new Promise(resolve => child.once('spawn', () => queueMicrotask(resolve)));
       child.kill('SIGSTOP');
       child.kill(fatal);
-      await Promise.race([observed.done, new Promise(resolve => setTimeout(resolve, 20))]);
+      await Promise.race([observed.done, new Promise(resolve => liteSetTimeout(resolve, 20))]);
       const beforeContinue = { close: observed.state.close, exists: child.kill(0) };
       if (fatal !== 'SIGKILL') child.kill('SIGCONT');
       await observed.done;
@@ -2471,11 +2472,11 @@ function f_requestSnapshot(client, port, { path = '/echo?q=%E4%B8%AD', method = 
     const req = form === 'options' ? send(options, callback)
       : form === 'url-options' ? send(new URL(url), { method, headers: options.headers, agent: false }, callback)
       : send(form === 'url' ? new URL(url) : url, callback);
-    req.on('error', error => { clearTimeout(deadline); reject(error); });
-    deadline = setTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);
+    req.on('error', error => { liteClearTimeout(deadline); reject(error); });
+    deadline = liteSetTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);
     req.on('response', () => events.push('response'));
     req.on('close', () => {
-      if (snapshot) { clearTimeout(deadline); events.push('close'); resolve(snapshot); }
+      if (snapshot) { liteClearTimeout(deadline); events.push('close'); resolve(snapshot); }
     });
     if (!get) {
       for (const chunk of chunks) { const returned = req.write(chunk); writeBoolean = writeBoolean && typeof returned === 'boolean'; }
@@ -2488,11 +2489,11 @@ function f_requestSnapshot(client, port, { path = '/echo?q=%E4%B8%AD', method = 
 function f_destroySnapshot(client, port) {
   return new Promise((resolve, reject) => {
     const events = [];
-    const deadline = setTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);
+    const deadline = liteSetTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);
     const req = client.request({ hostname: '127.00.0.1', port });
     req.on('response', () => events.push('response'));
     req.on('error', error => events.push({ event: 'error', message: error.message, code: error.code }));
-    req.on('close', () => { clearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });
+    req.on('close', () => { liteClearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });
     req.destroy(Object.assign(new Error('reference-stop'), { code: 'REFERENCE_STOP' }));
   });
 }
@@ -2561,9 +2562,9 @@ test('真实 HTTP 对照：拒连错误字段、statusMessage 与响应头小写
         req.on('error', error => resolve({ code: error.code, syscall: error.syscall, address: error.address,
           port: typeof error.port === 'number' ? '<port>' : error.port, message: error.message.replace(/\d+$/, '<port>') }));
         req.end();
-        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）
+        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）
         if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });
-        else setTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);
+        else liteSetTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);
       });
       // 输入：正常 GET，取状态码、statusMessage 与响应头键面
       const metadata = await new Promise((resolve, reject) => {
@@ -2574,7 +2575,7 @@ test('真实 HTTP 对照：拒连错误字段、statusMessage 与响应头小写
             allLowercase: Object.keys(res.headers).every(key => key === key.toLowerCase()),
             contentType: res.headers['content-type'], xReference: res.headers['x-reference'], body }));
         }).on('error', reject).end();
-        setTimeout(() => reject(new Error('元数据对照超时')), 2000);
+        liteSetTimeout(() => reject(new Error('元数据对照超时')), 2000);
       });
       return { refused, metadata };
     } finally {
@@ -2668,9 +2669,9 @@ test('真实 Server 对照：未运行 close 回调错误一致；handler 抛错
         });
         req.on('error', error => resolve({ code: error.code }));
         req.end();
-        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）
+        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）
         if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });
-        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
+        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
       });
       assert.equal(socketView.status, 500, `${mode} 真回环 socket 应收到 500`);
       assert.deepEqual(JSON.parse(socketView.body), { error: 'handler boom' }, `${mode} 真回环 socket 回包应为错误 JSON`);
@@ -2683,9 +2684,9 @@ test('真实 Server 对照：未运行 close 回调错误一致；handler 抛错
         });
         req.on('error', error => resolve({ code: error.code }));
         req.end();
-        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）
+        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）
         if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });
-        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
+        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
       });
       assert.equal(inProcess.status, 500, `${mode} 进程内直调应收到 500`);
       assert.deepEqual(JSON.parse(inProcess.body), { error: 'handler boom' }, `${mode} 进程内直调回包应为错误 JSON`);
@@ -2718,7 +2719,7 @@ function f_realGet(port, path, { destroyAfter = 0 } = {}) {
       res.on('end', () => resolve({ status: res.statusCode, body: data, headers: res.headers }));
     });
     req.on('error', reject);
-    if (destroyAfter > 0) setTimeout(() => req.destroy(), destroyAfter);
+    if (destroyAfter > 0) liteSetTimeout(() => req.destroy(), destroyAfter);
   });
 }
 
@@ -2771,7 +2772,7 @@ const f_boardHandler = (req, res) => {
 // 私有：等待只读观测条件；超时属于失败边界，不重试任何业务操作。
 async function f_waitUntil(predicate) {
   const deadline = AbortSignal.timeout(5000);
-  while (!predicate()) { deadline.throwIfAborted(); await new Promise(resolve => setImmediate(resolve)); }
+  while (!predicate()) { deadline.throwIfAborted(); await i_waitForEventLoopTurn(); }
 }
 const f_freePort = () => new Promise((resolve, reject) => {
   const probe = net.createServer();
@@ -2888,7 +2889,7 @@ test('socket 故障：传输层 503/服务端闸门对真 socket 生效、账本
     const gate = Promise.withResolvers();
     const removeGate = liteServer.t_inject({ method: 'GET', path: '/style.css', wait: gate.promise });
     const held = f_realGet(port, '/style.css');
-    const early = await Promise.race([held, new Promise(resolve => setTimeout(() => resolve({ held: true }), 200))]);
+    const early = await Promise.race([held, new Promise(resolve => liteSetTimeout(() => resolve({ held: true }), 200))]);
     gate.resolve();
     const released = await held;
     removeGate();
@@ -3165,7 +3166,7 @@ test('unmock：在途定时器丢弃、原生计时恢复', async function test_
   assert.equal(realFired, 'ran', '卸载后 setTimeout 应恢复真实计时');
   const at = NativeDate.now();
   assert.ok(Math.abs(Date.now() - at) < 1_000, '卸载后 Date.now 应恢复原生');
-  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
+  await Promise.race([leaked.promise, new Promise(resolve => liteSetTimeout(resolve, 30))]);
   // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。
   assert.deepEqual(ghost, [], '被丢弃的虚拟定时器不得再触发');
 

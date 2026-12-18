@@ -5,6 +5,7 @@
 // -node/-os 导入即登记（本文件导入以覆盖真实命令面）；试验命令 tst 为本文件专用（故障挂
 // 在条目上跨用例共享，专用命令不污染真实命令）。用例注释格式：方法级写测试场景；语句中
 //「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。
+import { i_waitForEventLoopTurn } from '../event-loop.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import mgr from '../../lite-cmd-mgr.mjs';
@@ -384,7 +385,7 @@ test('inject wait：异步面闸门放行后收场、同步面直接回包', asy
     const closedPromise = liteChildProcess.waitForClose(child);
     let closed = null;
     closedPromise.then((r) => { closed = r; });
-    await new Promise((resolve) => setImmediate(resolve)); // 负空间观察：闸门未放行即不得收场
+    await i_waitForEventLoopTurn(); // 负空间观察：闸门未放行即不得收场
     // 预期 1：闸门未放行前子进程不收场
     assert.equal(closed, null, '闸门期间不应收场');
     // 输入：放行闸门

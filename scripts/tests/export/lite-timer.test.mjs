@@ -1,5 +1,5 @@
 // lite-timer 门面的黑盒用例：公共绑定按遮蔽导入形态消费（与注入装配一致），原生 API 作为对照。
-// 真实时间等待一律显式走 globalThis.setTimeout——用例自身导入的 setTimeout 在 mock 后是虚拟时钟。
+// 真实时间观察窗口通过 AbortSignal.timeout 驱动，避免推进被测虚拟时钟。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import liteTimer, { setTimeout, clearTimeout, setInterval, clearInterval, Date } from '../../lite-timer.mjs';
@@ -26,7 +26,18 @@ test('虚拟时钟：纪元冻结、手动推进、到期序与回调内新建�
     const fired = Promise.withResolvers();
     setTimeout((a, b) => seen.push(['later', a, b]), 500, 'x', 1);
     setTimeout(() => { seen.push(['sooner', Date.now()]); fired.resolve(); }, 200);
-    await Promise.race([fired.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
+    // AbortSignal 的宿主计时器不保持进程存活，观察期间用消息端口保持事件循环。
+    const { port1, port2 } = new MessageChannel();
+    const observation = AbortSignal.timeout(250);
+    port1.ref();
+    try {
+      await Promise.race([fired.promise, new Promise(resolve => {
+        observation.addEventListener('abort', resolve, { once: true });
+      })]);
+    } finally {
+      port1.close();
+      port2.close();
+    }
     assert.deepEqual(seen, [], '真实时间流逝不得触发冻结世界的定时器');
     await liteTimer.t_advanceMs(199);
     assert.deepEqual(seen, [], '未到期的定时器不得提前触发');

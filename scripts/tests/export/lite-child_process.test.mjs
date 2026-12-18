@@ -7,6 +7,7 @@
 // kill 触发 exit/close；
 // unmock() 回真实实现。
 // 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。
+import { i_waitForEventLoopTurn } from '../event-loop.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import liteChildProcess from '../../lite-child_process.mjs';
@@ -175,7 +176,7 @@ test('异步钩子：故障优先与生命周期隔离', async function test_异
                     assert.deepEqual(await closed, { code: null, signal: 'SIGTERM' }, '取消应按信号完成');
                 } else liteChildProcess.t_unmock();
                 release();
-                await new Promise(resolve => setImmediate(resolve));
+                await i_waitForEventLoopTurn();
                 assert.equal(chunks.length, 0, '取消或卸载后不得投递迟到输出');
                 assert.equal(exits.length, mode === 'kill' ? 1 : 0, '迟到回包不得补发退出事件');
                 assert.equal(builtinRuns, 0, '取消或卸载后不得启动迟到的内置执行');
@@ -220,7 +221,7 @@ test('异步钩子：包装内置命令期间的资源清理', async function te
                 assert.equal(exitCount, 1, '取消必须通知内置实现退出清理');
             }
             liteChildProcess.t_unmock();
-            await new Promise(resolve => setImmediate(resolve));
+            await i_waitForEventLoopTurn();
             assert.equal(disposedCount, 1, '卸载应恰好执行一次内置资源清理');
             assert.equal(output.length, 0, '未完成的内置输出不得在取消或卸载后补发');
         }
@@ -277,7 +278,7 @@ test('异步故障统一调度：Git/npm/node/OS 与用户命令等待同一 wai
         child.on('close', () => { record.closes += 1; });
         return { child, record, closed: liteChildProcess.waitForClose(child) };
       });
-      await new Promise(resolve => setImmediate(resolve));
+      await i_waitForEventLoopTurn();
       // 预期 1：闸门未完成前，所有命令均不输出故障、不退出
       assert.deepEqual(observed.map(({ record }) => [record.stderr, record.exits, record.closes]),
         commands.map(() => ['', 0, 0]), `${outcome} 闸门未完成前均应等待`);
@@ -340,11 +341,11 @@ test('同步回落：once 消费、钩子保留、kill 与卸载后丢弃迟到�
     killed.on('close', () => { closes += 1; });
     killed.stderr.on('data', chunk => { stderr += chunk; });
     const killedClose = liteChildProcess.waitForClose(killed);
-    await new Promise(resolve => setImmediate(resolve));
+    await i_waitForEventLoopTurn();
     killed.kill();
     await killedClose;
     releaseKilled();
-    await new Promise(resolve => setImmediate(resolve));
+    await i_waitForEventLoopTurn();
     // 预期 5：迟到故障不覆盖信号终态，不重复 close 或输出
     assert.deepEqual([killed.signalCode, closes, stderr], ['SIGTERM', 1, ''], '被终止后不得投递迟到回包');
     // 输入：等待调用所属 mock 世界被卸载，再放行闸门
@@ -352,10 +353,10 @@ test('同步回落：once 消费、钩子保留、kill 与卸载后丢弃迟到�
     const disposed = liteChildProcess.spawn('sync-fallback');
     let exits = 0;
     disposed.on('exit', () => { exits += 1; });
-    await new Promise(resolve => setImmediate(resolve));
+    await i_waitForEventLoopTurn();
     liteChildProcess.t_unmock();
     releaseDisposed();
-    await new Promise(resolve => setImmediate(resolve));
+    await i_waitForEventLoopTurn();
     // 预期 6：卸载后不再执行任何迟到终态回调
     assert.equal(exits, 0, '卸载后应丢弃故障回调');
   } finally {
@@ -867,7 +868,7 @@ test('exec 资源清理：unmock 取消超时与在途命令，不再触发回�
       const args = method === 'exec' ? ['node -e "setInterval(() => {}, 1000)"'] : ['node', ['-e', 'setInterval(() => {}, 1000)']];
       const child = liteChildProcess[method](...args, { cwd: EXEC_MEMORY_ROOT, timeout: 20 }, () => { callbacks++; });
       child.on('exit', () => { exits++; });
-      await new Promise(resolve => setImmediate(resolve));
+      await i_waitForEventLoopTurn();
       liteChildProcess.t_unmock();
       await liteTimer.t_advanceMs(35);
       // 预期 1：卸载后没有超时、终态或回调活动
@@ -918,7 +919,7 @@ test('暂停后的完成：同步回落与异步命令均在 SIGCONT 后输出�
       child.on('exit', () => events.push('exit'));
       child.on('close', () => events.push('close'));
       const closed = liteChildProcess.waitForClose(child);
-      await new Promise(resolve => setImmediate(resolve));
+      await i_waitForEventLoopTurn();
       // 预期：暂停期间不交付任何输出或终态，恢复后事件有序且不重复
       assert.deepEqual(events, [], `${command} 暂停期间不应交付事件`);
       assert.equal(child.kill('SIGCONT'), true, '恢复信号应送达');

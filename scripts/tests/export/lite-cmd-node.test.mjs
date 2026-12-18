@@ -2,6 +2,7 @@
 // Node 异步脚本执行真实源码，输出、参数、环境与退出行为对照原生命令；同步面仅支持版本探测。
 // 运行方式：node --test tests/lite-cmd-node.test.mjs，无需 VM 实验参数。
 // 用例注释格式：方法级写测试场景；语句中「输入」标记输入；断言按「预期 1/2/…」逐条注释。
+import { i_waitForEventLoopTurn } from '../event-loop.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -1367,7 +1368,7 @@ test('长驻任务：定时器保持存活，kill 后停止输出并关闭', asy
     // 预期 2：信号退出且之后不再输出
     assert.deepEqual(await closed, { code: null, signal: 'SIGTERM' }, 'kill 应以信号退出');
     const stoppedOutput = output;
-    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：终止后无新输出
+    await i_waitForEventLoopTurn(); // 负空间观察：终止后无新输出
     assert.equal(output, stoppedOutput, '终止后定时器不得继续输出');
   } finally {
     done();
@@ -1427,7 +1428,7 @@ test('撤销环境：unmock 后定时器不再产生文件副作用', async func
     await new Promise(resolve => child.stdout.once('data', resolve));
     const last = liteFs.readFileSync('/node-ticks', 'utf8');
     liteChildProcess.t_unmock();
-    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：撤销后无新写入
+    await i_waitForEventLoopTurn(); // 负空间观察：撤销后无新写入
     // 预期 1：环境撤销后，原子进程的定时器不能再写文件
     assert.equal(liteFs.readFileSync('/node-ticks', 'utf8'), last, 'unmock 应取消活动子进程的定时器');
   } finally {

@@ -13,3 +13,4 @@ liteSetTimeout('not-a-callback', 10); // W3 回调非函数
 new ProcessExitError('zero'); // W4 退出码非数值
 
 void liteTimer;
+void NoSuchExport;

@@ -6,6 +6,7 @@
 // 故障（handler 已执行，回包被 wait 闸门挂起或按 status 错误回包替换）——与 lite-http.t_inject
 //（请求未达服务端即被传输层拦截）分层归属。
 // 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。
+import { i_waitForEventLoopTurn } from '../event-loop.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import liteHttp from '../../lite-http.mjs';
@@ -148,14 +149,14 @@ test('服务端故障：注入 503 替换回包、handler 已执行、回包带�
 
 /** 场景：wait 闸门挂起回包——放行前无回包，放行后送达真实回包。 */
 test('wait 闸门：放行前无回包、放行后真实回包不带故障标记', async function test_wait_闸门_放行前无回包_放行后真实回包不带故障标记() {
-  // 输入：注入 wait 闸门的服务端故障，200ms 内观察是否有回包
+  // 输入：注入 wait 闸门的服务端故障，等待一轮事件循环后观察是否有回包
   const gate = Promise.withResolvers();
   const pending = await f_withBoard(
     (req, res) => res.end(JSON.stringify({ ok: true })),
     async (port) => {
       const removeGate = liteServer.t_inject({ path: '/api/slow', wait: gate.promise });
       const req = f_get(port, '/api/slow');
-      const raced = await Promise.race([req, new Promise((r) => setTimeout(() => r({ held: true }), 200))]);
+      const raced = await Promise.race([req, i_waitForEventLoopTurn().then(() => ({ held: true }))]);
       removeGate();
       return raced;
     },
@@ -253,7 +254,7 @@ test('服务关闭故障闸门延迟关闭回调并可释放', async function te
     assert.equal((await f_get(server.port, '/')).status, 200, '关闭故障不得影响普通请求');
     let closed = false;
     const done = new Promise(resolve => server.close(() => { closed = true; resolve(); }));
-    await Promise.race([done, new Promise(resolve => setTimeout(resolve, 30))]);
+    await i_waitForEventLoopTurn();
     assert.equal(closed, false, '闸门未释放前关闭回调应挂起');
     release();
     await done;

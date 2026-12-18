@@ -34,49 +34,49 @@ test('清单公开 lite 门面并在测试前执行 lint', function test_清单�
   } finally { fs.t_unmock(); }
 });
 
-/** 场景：ESLint 工具链升级（REQ-20261214-001）——清单声明锁定 atb-eslint-plugin 1.2.0。
+/** 场景：ESLint 工具链升级（REQ-20261218-001）——清单声明锁定 atb-eslint-plugin 1.3.0。
  * 输入：真实 package.json（lite-fs 排除仓库根后透传读取）。
- * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.2.0'，不带 ^/~ 等范围记号。 */
-test('清单开发依赖锁定 atb-eslint-plugin 1.2.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {
+ * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.3.0'，不带 ^/~ 等范围记号。 */
+test('清单开发依赖锁定 atb-eslint-plugin 1.3.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {
   fs.t_mock({ exclude: [REAL_ROOT] });
   try {
     const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
-    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.2.0', '清单应精确锁定 1.2.0（升级三面之清单声明）');
+    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.3.0', '清单应精确锁定 1.3.0（升级三面之清单声明）');
   } finally { fs.t_unmock(); }
 });
 
-/** 场景：ESLint 工具链升级（REQ-20261214-001）——锁文件与清单一致锁定 1.2.0。
+/** 场景：ESLint 工具链升级（REQ-20261218-001）——锁文件与清单一致锁定 1.3.0。
  * 输入：真实 package.json 与 package-lock.json（透传读取），以清单声明为基准核对锁文件两处记录。
- * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.2.0'；
- *   packages['node_modules/atb-eslint-plugin'].version 为 '1.2.0'，npm ci 能精确复现升级后的安装面；
+ * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.3.0'；
+ *   packages['node_modules/atb-eslint-plugin'].version 为 '1.3.0'，npm ci 能精确复现升级后的安装面；
  *   只改清单文本不更新锁文件在此红灯。 */
-test('锁文件与清单一致锁定 atb-eslint-plugin 1.2.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {
+test('锁文件与清单一致锁定 atb-eslint-plugin 1.3.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {
   fs.t_mock({ exclude: [REAL_ROOT] });
   try {
     const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
     const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));
     const declared = manifest.devDependencies['atb-eslint-plugin'];
     const packages = lock.packages || {};
-    assert.equal(declared, '1.2.0', '清单声明应锁定 1.2.0（锁文件一致性以清单为基准）');
+    assert.equal(declared, '1.3.0', '清单声明应锁定 1.3.0（锁文件一致性以清单为基准）');
     assert.equal(packages['']?.devDependencies?.['atb-eslint-plugin'], declared, '锁文件根清单记录应与清单声明一致');
-    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.2.0', '锁文件安装记录应为 1.2.0（npm ci 可复现）');
+    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.3.0', '锁文件安装记录应为 1.3.0（npm ci 可复现）');
   } finally { fs.t_unmock(); }
 });
 
-/** 场景：ESLint 工具链升级（REQ-20261214-001）——安装面真实生效。
+/** 场景：ESLint 工具链升级（REQ-20261218-001）——安装面真实生效。
  * 输入：清单声明，加上从本仓测试模块按 Node 解析规则实际解析到的 atb-eslint-plugin 主入口。
  * 预期：解析落在本仓 node_modules 内（不由上层目录兜底）；由主入口定位的包根安装清单
- *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.2.0'
+ *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.3.0'
  *   ——lint 真实加载的插件已升级；更新了清单与锁文件但没重装时在此红灯。
- * 说明：插件 exports 不含 ./package.json 子路径（1.1.0 与 1.2.0 实测一致），直接解析
+ * 说明：插件 exports 不含 ./package.json 子路径，直接解析
  *   'atb-eslint-plugin/package.json' 必抛 ERR_PACKAGE_PATH_NOT_EXPORTED；改解析插件主入口
  *   （与 lint 实际加载的 config.mjs 同属一个安装副本）后定位包根读取安装清单，断言口径不变。 */
-test('安装面解析到 atb-eslint-plugin 1.2.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {
+test('安装面解析到 atb-eslint-plugin 1.3.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {
   fs.t_mock({ exclude: [REAL_ROOT] });
   try {
     const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
     const expected = manifest.devDependencies['atb-eslint-plugin'];
-    assert.equal(expected, '1.2.0', '清单声明应锁定 1.2.0（安装面一致性以清单为基准）');
+    assert.equal(expected, '1.3.0', '清单声明应锁定 1.3.0（安装面一致性以清单为基准）');
     // 插件 exports 不含 ./package.json 子路径，直接解析该子路径必抛 ERR_PACKAGE_PATH_NOT_EXPORTED；
     // 改解析插件主入口，再从入口路径定位 node_modules/atb-eslint-plugin 包根读取真实安装清单。
     const entryPath = fileURLToPath(import.meta.resolve('atb-eslint-plugin'));
