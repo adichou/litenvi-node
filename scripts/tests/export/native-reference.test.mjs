@@ -857,7 +857,20 @@ test('真实 exec 对照：参数、编码、shell、输入、失败回包与 Pr
     });
     const sync = (method, args, extra = {}) => {
       try { results.push({ method, value: f_normalizeExecReference(liteChildProcess[method](...args, { ...options, stdio: 'pipe', ...extra }), root) }); }
-      catch (error) { results.push({ method, error: f_execErrorShape(error, root, true) }); }
+      catch (error) {
+        const shape = f_execErrorShape(error, root, true);
+        if (extra.maxBuffer !== undefined) {
+          assert.equal(shape.code, 'ENOBUFS', '同步输出超限应报 ENOBUFS');
+          // 原生 echo 可能在缓冲区检查触发的 SIGTERM 生效前就已退出。
+          assert.ok(
+            (shape.status === 0 && shape.signal === null) || (shape.status === null && shape.signal === 'SIGTERM'),
+            `同步输出超限应正常退出或由 SIGTERM 终止，实际 status=${shape.status}，signal=${shape.signal}`,
+          );
+          delete shape.status;
+          delete shape.signal;
+        }
+        results.push({ method, error: shape });
+      }
     };
     // 输入：execFile 不解释 argv 内的空格、变量及分号；回包支持字符串和 Buffer
     await run('execFile', ['echo', ['a b', '$EXEC_VALUE', 'literal;value']]);
