@@ -4,7 +4,7 @@
 
 > Aimed at two audiences: engineers who assemble test environments with litenvi-node in business projects, and AI Agents that help write tests.
 > The single source of truth for behavior specs is [FEATURE.md](FEATURE.md) plus each module's header comments; this guide only covers "how to use it". Except for the parts marked "requires a real browser", **every demo code block can be copied whole into a file and run directly with `node <file>`** (the repository self-references via `exports`, so in business projects it is equally runnable once installed via npm).
-> For usage added in this release (1.2.0), see 3.2 (test reporters and output destinations) and the end of 3.3 (the file change list between two commits); for what changed in each release, see [CHANGELOG.md](CHANGELOG_en.md).
+> Version 1.3.0 adds TypeScript declarations, in-memory Git amend, and a pending virtual timer count. See [CHANGELOG.md](CHANGELOG_en.md).
 
 ## 1. Installation
 
@@ -162,7 +162,7 @@ In a real project the entry point is your existing business source code — no n
 
 ### 3.2 Run `node --test` in the In-Memory World and Produce Multiple Reports
 
-What to do: run a real test file inside the in-memory world while printing the TAP result to stdout and writing each test case's result into a report file — for example, "the summary on screen, a per-case record in a file". This capability is new in this release (1.2.0); previously, passing reporter arguments failed outright with 「测试运行参数未实现」 ("test run arguments not implemented").
+What to do: run a real test file inside the in-memory world while printing the TAP result to stdout and writing each test case's result into a report file — for example, "the summary on screen, a per-case record in a file". This capability is introduced in 1.2.0; previously, passing reporter arguments failed outright with 「测试运行参数未实现」 ("test run arguments not implemented").
 
 First memorize three rules:
 
@@ -303,7 +303,7 @@ try {
 
 Fault semantics: `exit` must be an integer ≥ 1 ("success-response replacement" is not allowed), or a `wait` Promise gate (once hit, the call hangs and returns the failure response only after being released); `once` is consumed only on a complete match; Git can match by `subcommand`. `t_inject` returns a remove function that must be called once you are done.
 
-**Which files changed between two commits** (fixed in this release, 1.2.0): `git diff --name-only --no-renames <base> <target>` compares the final snapshots of the two commits and prints, line by line, the paths of files that were added, deleted, or changed in content. Previously this command exited successfully but returned an empty list; the result now matches real Git — a file added and then deleted along the way does not count, and uncommitted changes in the staging area or the working tree are not included either. Steps: in the example above, append the block below right after the second commit (before the `finally`); run the script and see one line, `src/fix.js`, printed to stdout.
+**Which files changed between two commits** (fixed in 1.2.0): `git diff --name-only --no-renames <base> <target>` compares the final snapshots of the two commits and prints, line by line, the paths of files that were added, deleted, or changed in content. Previously this command exited successfully but returned an empty list; the result now matches real Git — a file added and then deleted along the way does not count, and uncommitted changes in the staging area or the working tree are not included either. Steps: in the example above, append the block below right after the second commit (before the `finally`); run the script and see one line, `src/fix.js`, printed to stdout.
 
 ```js
   const base = git('rev-parse', 'HEAD').trim(); // baseline: the current commit

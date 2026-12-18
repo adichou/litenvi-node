@@ -6,10 +6,12 @@ Assemble Node and browser test environments with `lite-*` facades. By default th
 
 The old `environment.mjs`, VM/native worker assembly, snapshot, and legacy browser adapter entry points have been retired. Callers use the lite facades directly.
 
-## What's New in This Release (1.2.0)
+## What's New in This Release (1.3.0)
 
-- **`node --test` in the in-memory world now supports reporters and output destinations**: `--test-reporter` and `--test-reporter-destination` now take effect, so you can send TAP to standard output while writing a custom reporter's results to a file — with the tests executed only once.
-- **In-memory Git's `git diff --name-only --no-renames <baseline> <target>` now correctly lists the file differences between two commits**: previously it exited successfully but returned an empty list.
+- In-memory Git supports `git commit --amend --no-edit`.
+- Public facades ship with TypeScript declarations.
+- `lite-timer.t_pendingCount()` counts pending virtual timers.
+- The development dependency `atb-eslint-plugin` is now 1.3.0 and checks TypeScript tests.
 
 See [CHANGELOG.md](CHANGELOG_en.md) for full details and [GUIDE.md](GUIDE_en.md) to get started.
 

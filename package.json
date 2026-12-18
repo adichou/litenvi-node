@@ -11,7 +11,22 @@
     "scripts/*.d.mts",
     "scripts/*.cjs",
     "scripts/lib/*.mjs",
-    "FEATURE.md"
+    "skills",
+    "AGENTS_en.md",
+    "AGENTS.md",
+    "API-export_en.md",
+    "API-export.md",
+    "CHANGELOG_en.md",
+    "CHANGELOG.md",
+    "DESIGN_en.md",
+    "DESIGN.md",
+    "FEATURES_en.md",
+    "FEATURES.md",
+    "GUIDE_en.md",
+    "GUIDE.md",
+    "LICENSE",
+    "README_en.md",
+    "README.md"
   ],
   "scripts": {
     "test": "node --import tsx --test \"scripts/tests/**/*.test.mjs\" \"scripts/tests/**/*.test.ts\"",

@@ -4,6 +4,13 @@
 
 Changes brought by each release are recorded from newest to oldest. Only content already merged into a release is listed; for the full usage of each feature see [FEATURES.md](FEATURES_en.md), and for getting-started steps see [GUIDE.md](GUIDE_en.md).
 
+## 1.3.0
+
+- In-memory Git supports `git commit --amend --no-edit`.
+- Public facades ship with TypeScript declarations.
+- `lite-timer.t_pendingCount()` counts pending virtual timers.
+- The development dependency `atb-eslint-plugin` is now 1.3.0 and checks TypeScript tests.
+
 ## 1.2.0
 
 This release ships three changes: the built-in `node --test` can now take a reporter and an output destination; in-memory Git no longer returns an empty list when comparing file differences between two commits; and the page-clock facade `lite-browser-timer` has been removed in favor of Playwright's built-in `page.clock`.

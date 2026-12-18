@@ -34,10 +34,12 @@
 - **能获得什么类型**：默认导出与命名导出逐一对齐实际实现——公共接口、`t_` 测试接口、`i_` 协作接口都按实际导出声明。镜像原生模块的门面（`lite-fs` / `lite-child_process` / `lite-http` / `lite-os` / `lite-server` / `lite-process`）在原生面上复用 `@types/node` 的原生签名，附加的 `t_mock` / `t_inject` 等接口按实现声明；调用不存在的方法、传错参数类型在编译期就会被拦下。访问级别约束（`t_` 仅测试、`i_` 仅包内）仍由 ESLint 规则负责，声明只负责类型面。
 - **消费方无须依赖 typescript**：本仓库 `devDependencies` 里的 `typescript`（及其配套 `@types/node`）只是本仓库自身对声明文件做类型检查的工具，随源码一起开发维护；消费方项目无须安装或对齐这个版本，npm 安装本包后声明文件随包发布（`files` 白名单已覆盖）。
 
-## 本版（1.2.0）新增与修复
+## 本版新变化（1.3.0）
 
-- **测试报告可以同时送到多个地方**：内置 `node --test` 支持 `--test-reporter` 与 `--test-reporter-destination`，两个参数可重复并按顺序一一对应。详见 [GUIDE 的 3.2 节](GUIDE.md)。
-- **两个提交之间改了哪些文件**：内存 Git 的 `git diff --name-only --no-renames <基线> <目标>` 修复了返回空清单的问题。详见 [GUIDE 的 3.3 节](GUIDE.md)。
+- 内存 Git 支持 `git commit --amend --no-edit`，可将暂存区改动加入最近一次提交并沿用提交说明。
+- 公开的 `lite-*.mjs` 门面随包提供 TypeScript 类型声明。
+- 通过 `lite-timer.t_pendingCount()` 查询等待触发的虚拟定时器数量。
+- 开发依赖 `atb-eslint-plugin` 升级到 1.3.0，支持对 TypeScript 测试执行 ESLint。
 
 ## 它不代替什么
 

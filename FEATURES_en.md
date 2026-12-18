@@ -34,10 +34,12 @@ When writing tests, you often don't want to actually write to disk, spawn child 
 - **What types you get**: the default export and named exports align one-to-one with the actual implementation — public API, `t_` test interfaces, and `i_` collaboration interfaces are all declared as actually exported. Facades that mirror native modules (`lite-fs` / `lite-child_process` / `lite-http` / `lite-os` / `lite-server` / `lite-process`) reuse the native signatures from `@types/node` on the native surface, with the added interfaces such as `t_mock` / `t_inject` declared per implementation; calling a method that does not exist or passing a wrongly typed argument is caught at compile time. Access-level constraints (`t_` test-only, `i_` in-package only) remain the ESLint rules' job; declarations cover the type surface only.
 - **Consumers do not need typescript**: the `typescript` (plus the companion `@types/node`) in this repository's `devDependencies` is only this repository's own tool for type-checking its declaration files, developed and maintained alongside the source; consumer projects do not need to install or match that version. The declaration files ship with the npm package (the `files` whitelist already covers them).
 
-## New and Fixed in This Release (1.2.0)
+## What's New in This Release (1.3.0)
 
-- **Test reports can be delivered to multiple destinations at once**: the built-in `node --test` supports `--test-reporter` and `--test-reporter-destination`; both options can be repeated and are matched one-to-one in order. See [section 3.2 of the GUIDE](GUIDE_en.md) for details.
-- **Which files changed between two commits**: fixed the issue where the in-memory Git command `git diff --name-only --no-renames <base> <target>` returned an empty list. See [section 3.3 of the GUIDE](GUIDE_en.md) for details.
+- In-memory Git supports `git commit --amend --no-edit`.
+- Public facades ship with TypeScript declarations.
+- `lite-timer.t_pendingCount()` counts pending virtual timers.
+- The development dependency `atb-eslint-plugin` is now 1.3.0 and checks TypeScript tests.
 
 ## What It Does Not Replace
 

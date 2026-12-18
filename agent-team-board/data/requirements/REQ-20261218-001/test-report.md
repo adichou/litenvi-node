@@ -31,8 +31,13 @@ ok 1 - 清单和锁文件的项目版本均为 1.3.0
 
 ## 合回后复验
 
-依赖安装尚未运行。
+- 2026-12-18T15:47:03.170Z · /Users/adichou/Documents/src/litenvi-node · a242b40b8b38f0852325c76d3315ba0cc8d0b4a0 · `npm install` · 通过（退出码 0）
 
-关联用例尚未运行。
+- 2026-12-18T15:47:04.160Z · /Users/adichou/Documents/src/litenvi-node · a242b40b8b38f0852325c76d3315ba0cc8d0b4a0 · `node --import tsx --test --test --test-name-pattern ^(?:清单和锁文件的项目版本均为 1\.3\.0)$ scripts/tests/config/package.test.ts` · 通过（退出码 0）
+
+````text
+ok 1 - 清单和锁文件的项目版本均为 1.3.0
+````
+
 
 完整命令和日志保存在 `/Users/adichou/Documents/src/litenvi-node/agent-team-board/runtime/commits/verification/REQ-20261218-001/1797608802740-4453977f`。

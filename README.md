@@ -6,10 +6,12 @@
 
 旧的 `environment.mjs`、VM/原生 worker 装配、快照与旧浏览器适配入口已退役。调用方直接使用 lite 门面。
 
-## 本版新变化（1.2.0）
+## 本版新变化（1.3.0）
 
-- **内存世界里跑 `node --test` 可以指定报告器和输出了**：`--test-reporter` 与 `--test-reporter-destination` 现在生效，可同时把 TAP 送到标准输出、把自定义报告器的结果写进文件，测试只执行一遍。
-- **内存 Git 的 `git diff --name-only --no-renames <基线> <目标>` 能正确列出两个提交之间的文件差异**：此前成功退出却返回空清单。
+- 内存 Git 支持 `git commit --amend --no-edit`，可将暂存区改动加入最近一次提交并沿用提交说明。
+- 公开的 `lite-*.mjs` 门面随包提供 TypeScript 类型声明。
+- 通过 `lite-timer.t_pendingCount()` 查询等待触发的虚拟定时器数量。
+- 开发依赖 `atb-eslint-plugin` 升级到 1.3.0，支持对 TypeScript 测试执行 ESLint。
 
 完整说明见 [CHANGELOG.md](CHANGELOG.md)，上手步骤见 [GUIDE.md](GUIDE.md)。
 

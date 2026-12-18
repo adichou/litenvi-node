@@ -4,6 +4,13 @@
 
 按版本从新到旧记录每版带来的变化。只写已经合入版本的内容；各功能的完整用法见 [FEATURES.md](FEATURES.md)，上手步骤见 [GUIDE.md](GUIDE.md)。
 
+## 1.3.0
+
+- 内存 Git 支持 `git commit --amend --no-edit`，可将暂存区改动加入最近一次提交并沿用提交说明。
+- 公开的 `lite-*.mjs` 门面随包提供 TypeScript 类型声明。
+- 通过 `lite-timer.t_pendingCount()` 查询等待触发的虚拟定时器数量。
+- 开发依赖 `atb-eslint-plugin` 升级到 1.3.0，支持对 TypeScript 测试执行 ESLint。
+
 ## 1.2.0
 
 本版有三处变化：内置的 `node --test` 可以指定报告器和输出目标了；内存 Git 比较两个提交的文件差异不再返回空清单；页面时钟门面 `lite-browser-timer` 被移除，页面时钟改用 Playwright 自带的 `page.clock`。
