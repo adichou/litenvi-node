@@ -1,0 +1,2048 @@
+## 概览
+
+- 关联提交：2 条（其中纯报告留痕 0 条不计入本报告）
+- 开发变更文件：16 个
+- 变更行数：无变更
+
+## 配置变更
+
+- f3cd545 doc: 1.3.0 发布检查第 1 次 REQ-20261218-001
+  - `package-lock.json`（+1212 −528）
+    - +   "version": "1.3.0",
+    - +       "version": "1.3.0",
+    - +         "atb-eslint-plugin": "1.3.0",
+    - +         "tsx": "4.23.16",
+    - +         "typescript": "5.9.3"
+    - +     "node_modules/@esbuild/aix-ppc64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz",
+    - +       "integrity": "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==",
+    - +       "cpu": [
+    - +         "ppc64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "aix"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/android-arm": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz",
+    - +       "integrity": "sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==",
+    - +       "cpu": [
+    - +         "arm"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "android"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/android-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "android"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/android-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "android"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/darwin-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "darwin"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/darwin-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "darwin"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/freebsd-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "freebsd"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/freebsd-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "freebsd"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-arm": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz",
+    - +       "integrity": "sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==",
+    - +       "cpu": [
+    - +         "arm"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-ia32": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz",
+    - +       "integrity": "sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==",
+    - +       "cpu": [
+    - +         "ia32"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-loong64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz",
+    - +       "integrity": "sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==",
+    - +       "cpu": [
+    - +         "loong64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-mips64el": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz",
+    - +       "integrity": "sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==",
+    - +       "cpu": [
+    - +         "mips64el"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-ppc64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz",
+    - +       "integrity": "sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==",
+    - +       "cpu": [
+    - +         "ppc64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-riscv64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz",
+    - +       "integrity": "sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==",
+    - +       "cpu": [
+    - +         "riscv64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-s390x": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz",
+    - +       "integrity": "sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==",
+    - +       "cpu": [
+    - +         "s390x"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/linux-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "linux"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/netbsd-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "netbsd"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/netbsd-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "netbsd"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/openbsd-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "openbsd"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/openbsd-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "openbsd"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/openharmony-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "openharmony"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/sunos-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "sunos"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/win32-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==",
+    - +       "cpu": [
+    - +         "arm64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "win32"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/win32-ia32": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz",
+    - +       "integrity": "sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==",
+    - +       "cpu": [
+    - +         "ia32"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "win32"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@esbuild/win32-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==",
+    - +       "cpu": [
+    - +         "x64"
+    - +       ],
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "win32"
+    - +       ],
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       }
+    - +     },
+    - +     "node_modules/@typescript-eslint/scope-manager": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/scope-manager/-/scope-manager-8.55.0.tgz",
+    - +       "integrity": "sha512-fVu5Omrd3jeqeQLiB9f1YsuK/iHFOwb04bCtY4BSCLgjNbOD33ZdV6KyEqplHr+IlpgT0QTZ/iJ+wT7hvTx49Q==",
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "@typescript-eslint/visitor-keys": "8.55.0"
+    - +       },
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +     "node_modules/@typescript-eslint/types": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/types/-/types-8.55.0.tgz",
+    - +       "integrity": "sha512-ujT0Je8GI5BJWi+/mMoR0wxwVEQaxM+pi30xuMiJETlX80OPovb2p9E8ss87gnSVtYXtJoU9U1Cowcr6w2FE0w==",
+    - +       "license": "MIT",
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +     "node_modules/@typescript-eslint/visitor-keys": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/visitor-keys/-/visitor-keys-8.55.0.tgz",
+    - +       "integrity": "sha512-AxNRwEie8Nn4eFS1FzDMJWIISMGoXMb037sgCBJ3UR6o0fQTzr2tqN9WT+DkWJPhIdQCfV7T6D387566VtnCJA==",
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "eslint-visitor-keys": "^4.2.1"
+    - +       },
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       "version": "1.3.0",
+    - +       "resolved": "https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.3.0.tgz",
+    - +       "integrity": "sha512-PVxSm6ZcoVm9F/vgu0PbXRRApYCApJsDZ9FNf81LTsXQm5eS/5VVtZrldEfUkYW4yG7ICzwv3Wr26QGVSAH27Q==",
+    - +         "litenvi-node": "1.2.0",
+    - +         "typescript": "5.9.3",
+    - +         "typescript-eslint": "8.55.0"
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/eslint-plugin": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.55.0.tgz",
+    - +       "integrity": "sha512-1y/MVSz0NglV1ijHC8OT49mPJ4qhPYjiK08YUQVbIOyu+5k862LKUHFkpKHWu//zmr7hDR2rhwUm6gnCGNmGBQ==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@eslint-community/regexpp": "^4.12.2",
+    - +         "@typescript-eslint/scope-manager": "8.55.0",
+    - +         "@typescript-eslint/type-utils": "8.55.0",
+    - +         "@typescript-eslint/utils": "8.55.0",
+    - +         "@typescript-eslint/visitor-keys": "8.55.0",
+    - +         "ignore": "^7.0.5",
+    - +         "natural-compare": "^1.4.0",
+    - +         "ts-api-utils": "^2.4.0"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "@typescript-eslint/parser": "^8.55.0",
+    - +         "eslint": "^8.57.0 || ^9.0.0",
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/parser": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/parser/-/parser-8.55.0.tgz",
+    - +       "integrity": "sha512-4z2nCSBfVIMnbuu8uinj+f0o4qOeggYJLbjpPHka3KH1om7e+H9yLKTYgksTaHcGco+NClhhY2vyO3HsMH1RGw==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/scope-manager": "8.55.0",
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "@typescript-eslint/typescript-estree": "8.55.0",
+    - +         "@typescript-eslint/visitor-keys": "8.55.0",
+    - +         "debug": "^4.4.3"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "eslint": "^8.57.0 || ^9.0.0",
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/project-service": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/project-service/-/project-service-8.55.0.tgz",
+    - +       "integrity": "sha512-zRcVVPFUYWa3kNnjaZGXSu3xkKV1zXy8M4nO/pElzQhFweb7PPtluDLQtKArEOGmjXoRjnUZ29NjOiF0eCDkcQ==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/tsconfig-utils": "^8.55.0",
+    - +         "@typescript-eslint/types": "^8.55.0",
+    - +         "debug": "^4.4.3"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/tsconfig-utils": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.55.0.tgz",
+    - +       "integrity": "sha512-1R9cXqY7RQd7WuqSN47PK9EDpgFUK3VqdmbYrvWJZYDd0cavROGn+74ktWBlmJ13NXUQKlZ/iAEQHI/V0kKe0Q==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/type-utils": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/type-utils/-/type-utils-8.55.0.tgz",
+    - +       "integrity": "sha512-x1iH2unH4qAt6I37I2CGlsNs+B9WGxurP2uyZLRz6UJoZWDBx9cJL1xVN/FiOmHEONEg6RIufdvyT0TEYIgC5g==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "@typescript-eslint/typescript-estree": "8.55.0",
+    - +         "@typescript-eslint/utils": "8.55.0",
+    - +         "debug": "^4.4.3",
+    - +         "ts-api-utils": "^2.4.0"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "eslint": "^8.57.0 || ^9.0.0",
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/typescript-estree": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/typescript-estree/-/typescript-estree-8.55.0.tgz",
+    - +       "integrity": "sha512-EwrH67bSWdx/3aRQhCoxDaHM+CrZjotc2UCCpEDVqfCE+7OjKAGWNY2HsCSTEVvWH2clYQK8pdeLp42EVs+xQw==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/project-service": "8.55.0",
+    - +         "@typescript-eslint/tsconfig-utils": "8.55.0",
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "@typescript-eslint/visitor-keys": "8.55.0",
+    - +         "debug": "^4.4.3",
+    - +         "minimatch": "^9.0.5",
+    - +         "semver": "^7.7.3",
+    - +         "tinyglobby": "^0.2.15",
+    - +         "ts-api-utils": "^2.4.0"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/utils": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/utils/-/utils-8.55.0.tgz",
+    - +       "integrity": "sha512-BqZEsnPGdYpgyEIkDC1BadNY8oMwckftxBT+C8W0g1iKPdeqKZBtTfnvcq0nf60u7MkjFO8RBvpRGZBPw4L2ow==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@eslint-community/eslint-utils": "^4.9.1",
+    - +         "@typescript-eslint/scope-manager": "8.55.0",
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "@typescript-eslint/typescript-estree": "8.55.0"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "eslint": "^8.57.0 || ^9.0.0",
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/brace-expansion": {
+    - +       "version": "2.1.8",
+    - +       "resolved": "https://registry.npmmirror.com/brace-expansion/-/brace-expansion-2.1.8.tgz",
+    - +       "integrity": "sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "balanced-match": "^1.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/ignore": {
+    - +       "version": "7.0.18",
+    - +       "resolved": "https://registry.npmmirror.com/ignore/-/ignore-7.0.18.tgz",
+    - +       "integrity": "sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "engines": {
+    - +         "node": ">= 4"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/minimatch": {
+    - +       "version": "9.0.9",
+    - +       "resolved": "https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz",
+    - +       "integrity": "sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==",
+    - +       "dev": true,
+    - +       "license": "ISC",
+    - +       "dependencies": {
+    - +         "brace-expansion": "^2.0.2"
+    - +       },
+    - +       "engines": {
+    - +         "node": ">=16 || 14 >=14.17"
+    - +       },
+    - +       "funding": {
+    - +         "url": "https://github.com/sponsors/isaacs"
+    - +       }
+    - +     },
+    - +     "node_modules/atb-eslint-plugin/node_modules/typescript-eslint": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/typescript-eslint/-/typescript-eslint-8.55.0.tgz",
+    - +       "integrity": "sha512-HE4wj+r5lmDVS9gdaN0/+iqNvPZwGfnJ5lZuz7s5vLlg9ODw0bIiiETaios9LvFI1U94/VBXGm3CB2Y5cNFMpw==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "@typescript-eslint/eslint-plugin": "8.55.0",
+    - +         "@typescript-eslint/parser": "8.55.0",
+    - +         "@typescript-eslint/typescript-estree": "8.55.0",
+    - +         "@typescript-eslint/utils": "8.55.0"
+    - +       },
+    - +       "engines": {
+    - +         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+    - +       },
+    - +       "funding": {
+    - +         "type": "opencollective",
+    - +         "url": "https://opencollective.com/typescript-eslint"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "eslint": "^8.57.0 || ^9.0.0",
+    - +         "typescript": ">=4.8.4 <6.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/esbuild": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz",
+    - +       "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+    - +       "dev": true,
+    - +       "hasInstallScript": true,
+    - +       "license": "MIT",
+    - +       "bin": {
+    - +         "esbuild": "bin/esbuild"
+    - +       },
+    - +       "engines": {
+    - +         "node": ">=18"
+    - +       },
+    - +       "optionalDependencies": {
+    - +         "@esbuild/aix-ppc64": "0.28.2",
+    - +         "@esbuild/android-arm": "0.28.2",
+    - +         "@esbuild/android-arm64": "0.28.2",
+    - +         "@esbuild/android-x64": "0.28.2",
+    - +         "@esbuild/darwin-arm64": "0.28.2",
+    - +         "@esbuild/darwin-x64": "0.28.2",
+    - +         "@esbuild/freebsd-arm64": "0.28.2",
+    - +         "@esbuild/freebsd-x64": "0.28.2",
+    - +         "@esbuild/linux-arm": "0.28.2",
+    - +         "@esbuild/linux-arm64": "0.28.2",
+    - +         "@esbuild/linux-ia32": "0.28.2",
+    - +         "@esbuild/linux-loong64": "0.28.2",
+    - +         "@esbuild/linux-mips64el": "0.28.2",
+    - +         "@esbuild/linux-ppc64": "0.28.2",
+    - +         "@esbuild/linux-riscv64": "0.28.2",
+    - +         "@esbuild/linux-s390x": "0.28.2",
+    - +         "@esbuild/linux-x64": "0.28.2",
+    - +         "@esbuild/netbsd-arm64": "0.28.2",
+    - +         "@esbuild/netbsd-x64": "0.28.2",
+    - +         "@esbuild/openbsd-arm64": "0.28.2",
+    - +         "@esbuild/openbsd-x64": "0.28.2",
+    - +         "@esbuild/openharmony-arm64": "0.28.2",
+    - +         "@esbuild/sunos-x64": "0.28.2",
+    - +         "@esbuild/win32-arm64": "0.28.2",
+    - +         "@esbuild/win32-ia32": "0.28.2",
+    - +         "@esbuild/win32-x64": "0.28.2"
+    - +       }
+    - +     },
+    - +     "node_modules/fsevents": {
+    - +       "version": "2.3.3",
+    - +       "resolved": "https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz",
+    - +       "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
+    - +       "dev": true,
+    - +       "hasInstallScript": true,
+    - +       "license": "MIT",
+    - +       "optional": true,
+    - +       "os": [
+    - +         "darwin"
+    - +       ],
+    - +       "engines": {
+    - +         "node": "^8.16.0 || ^10.6.0 || >=11.0.0"
+    - +       }
+    - +     },
+    - +     "node_modules/ts-api-utils": {
+    - +       "version": "2.5.0",
+    - +       "resolved": "https://registry.npmmirror.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz",
+    - +       "integrity": "sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "engines": {
+    - +         "node": ">=18.12"
+    - +       },
+    - +       "peerDependencies": {
+    - +         "typescript": ">=4.8.4"
+    - +       }
+    - +     },
+    - +     "node_modules/tsx": {
+    - +       "version": "4.23.16",
+    - +       "resolved": "https://registry.npmmirror.com/tsx/-/tsx-4.23.16.tgz",
+    - +       "integrity": "sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==",
+    - +       "dev": true,
+    - +       "license": "MIT",
+    - +       "dependencies": {
+    - +         "esbuild": "~0.28.0"
+    - +       },
+    - +       "bin": {
+    - +         "tsx": "dist/cli.mjs"
+    - +       },
+    - +       "engines": {
+    - +         "node": ">=18.0.0"
+    - +       },
+    - +       "optionalDependencies": {
+    - +         "fsevents": "~2.3.3"
+    - +       }
+    - +     },
+    - +       "version": "5.9.3",
+    - +       "resolved": "https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz",
+    - +       "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+    - +         "tsc": "bin/tsc",
+    - +         "tsserver": "bin/tsserver"
+    - +         "node": ">=14.17"
+    - +     "@esbuild/aix-ppc64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz",
+    - +       "integrity": "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/android-arm": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz",
+    - +       "integrity": "sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/android-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/android-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/darwin-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/darwin-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/freebsd-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/freebsd-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-arm": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz",
+    - +       "integrity": "sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-ia32": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz",
+    - +       "integrity": "sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-loong64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz",
+    - +       "integrity": "sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-mips64el": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz",
+    - +       "integrity": "sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-ppc64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz",
+    - +       "integrity": "sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-riscv64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz",
+    - +       "integrity": "sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-s390x": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz",
+    - +       "integrity": "sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/linux-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/netbsd-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/netbsd-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/openbsd-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/openbsd-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/openharmony-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/sunos-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/win32-arm64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz",
+    - +       "integrity": "sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/win32-ia32": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz",
+    - +       "integrity": "sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@esbuild/win32-x64": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz",
+    - +       "integrity": "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "@typescript-eslint/scope-manager": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/scope-manager/-/scope-manager-8.55.0.tgz",
+    - +       "integrity": "sha512-fVu5Omrd3jeqeQLiB9f1YsuK/iHFOwb04bCtY4BSCLgjNbOD33ZdV6KyEqplHr+IlpgT0QTZ/iJ+wT7hvTx49Q==",
+    - +       "requires": {
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "@typescript-eslint/visitor-keys": "8.55.0"
+    - +       }
+    - +     "@typescript-eslint/types": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/types/-/types-8.55.0.tgz",
+    - +       "integrity": "sha512-ujT0Je8GI5BJWi+/mMoR0wxwVEQaxM+pi30xuMiJETlX80OPovb2p9E8ss87gnSVtYXtJoU9U1Cowcr6w2FE0w==",
+    - +       "dev": true
+    - +     "@typescript-eslint/visitor-keys": {
+    - +       "version": "8.55.0",
+    - +       "resolved": "https://registry.npmmirror.com/@typescript-eslint/visitor-keys/-/visitor-keys-8.55.0.tgz",
+    - +       "integrity": "sha512-AxNRwEie8Nn4eFS1FzDMJWIISMGoXMb037sgCBJ3UR6o0fQTzr2tqN9WT+DkWJPhIdQCfV7T6D387566VtnCJA==",
+    - +       "requires": {
+    - +         "@typescript-eslint/types": "8.55.0",
+    - +         "eslint-visitor-keys": "^4.2.1"
+    - +       }
+    - +       "version": "1.3.0",
+    - +       "resolved": "https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.3.0.tgz",
+    - +       "integrity": "sha512-PVxSm6ZcoVm9F/vgu0PbXRRApYCApJsDZ9FNf81LTsXQm5eS/5VVtZrldEfUkYW4yG7ICzwv3Wr26QGVSAH27Q==",
+    - +         "litenvi-node": "1.2.0",
+    - +         "typescript": "5.9.3",
+    - +         "typescript-eslint": "8.55.0"
+    - +         "@typescript-eslint/eslint-plugin": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.55.0.tgz",
+    - +           "integrity": "sha512-1y/MVSz0NglV1ijHC8OT49mPJ4qhPYjiK08YUQVbIOyu+5k862LKUHFkpKHWu//zmr7hDR2rhwUm6gnCGNmGBQ==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@eslint-community/regexpp": "^4.12.2",
+    - +             "@typescript-eslint/scope-manager": "8.55.0",
+    - +             "@typescript-eslint/type-utils": "8.55.0",
+    - +             "@typescript-eslint/utils": "8.55.0",
+    - +             "@typescript-eslint/visitor-keys": "8.55.0",
+    - +             "ignore": "^7.0.5",
+    - +             "natural-compare": "^1.4.0",
+    - +             "ts-api-utils": "^2.4.0"
+    - +           }
+    - +         },
+    - +         "@typescript-eslint/parser": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/parser/-/parser-8.55.0.tgz",
+    - +           "integrity": "sha512-4z2nCSBfVIMnbuu8uinj+f0o4qOeggYJLbjpPHka3KH1om7e+H9yLKTYgksTaHcGco+NClhhY2vyO3HsMH1RGw==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@typescript-eslint/scope-manager": "8.55.0",
+    - +             "@typescript-eslint/types": "8.55.0",
+    - +             "@typescript-eslint/typescript-estree": "8.55.0",
+    - +             "@typescript-eslint/visitor-keys": "8.55.0",
+    - +             "debug": "^4.4.3"
+    - +           }
+    - +         },
+    - +         "@typescript-eslint/project-service": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/project-service/-/project-service-8.55.0.tgz",
+    - +           "integrity": "sha512-zRcVVPFUYWa3kNnjaZGXSu3xkKV1zXy8M4nO/pElzQhFweb7PPtluDLQtKArEOGmjXoRjnUZ29NjOiF0eCDkcQ==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@typescript-eslint/tsconfig-utils": "^8.55.0",
+    - +             "@typescript-eslint/types": "^8.55.0",
+    - +             "debug": "^4.4.3"
+    - +           }
+    - +         },
+    - +         "@typescript-eslint/tsconfig-utils": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.55.0.tgz",
+    - +           "integrity": "sha512-1R9cXqY7RQd7WuqSN47PK9EDpgFUK3VqdmbYrvWJZYDd0cavROGn+74ktWBlmJ13NXUQKlZ/iAEQHI/V0kKe0Q==",
+    - +           "dev": true,
+    - +           "requires": {}
+    - +         },
+    - +         "@typescript-eslint/type-utils": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/type-utils/-/type-utils-8.55.0.tgz",
+    - +           "integrity": "sha512-x1iH2unH4qAt6I37I2CGlsNs+B9WGxurP2uyZLRz6UJoZWDBx9cJL1xVN/FiOmHEONEg6RIufdvyT0TEYIgC5g==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@typescript-eslint/types": "8.55.0",
+    - +             "@typescript-eslint/typescript-estree": "8.55.0",
+    - +             "@typescript-eslint/utils": "8.55.0",
+    - +             "debug": "^4.4.3",
+    - +             "ts-api-utils": "^2.4.0"
+    - +           }
+    - +         },
+    - +         "@typescript-eslint/typescript-estree": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/typescript-estree/-/typescript-estree-8.55.0.tgz",
+    - +           "integrity": "sha512-EwrH67bSWdx/3aRQhCoxDaHM+CrZjotc2UCCpEDVqfCE+7OjKAGWNY2HsCSTEVvWH2clYQK8pdeLp42EVs+xQw==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@typescript-eslint/project-service": "8.55.0",
+    - +             "@typescript-eslint/tsconfig-utils": "8.55.0",
+    - +             "@typescript-eslint/types": "8.55.0",
+    - +             "@typescript-eslint/visitor-keys": "8.55.0",
+    - +             "debug": "^4.4.3",
+    - +             "minimatch": "^9.0.5",
+    - +             "semver": "^7.7.3",
+    - +             "tinyglobby": "^0.2.15",
+    - +             "ts-api-utils": "^2.4.0"
+    - +           }
+    - +         },
+    - +         "@typescript-eslint/utils": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/@typescript-eslint/utils/-/utils-8.55.0.tgz",
+    - +           "integrity": "sha512-BqZEsnPGdYpgyEIkDC1BadNY8oMwckftxBT+C8W0g1iKPdeqKZBtTfnvcq0nf60u7MkjFO8RBvpRGZBPw4L2ow==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@eslint-community/eslint-utils": "^4.9.1",
+    - +             "@typescript-eslint/scope-manager": "8.55.0",
+    - +             "@typescript-eslint/types": "8.55.0",
+    - +             "@typescript-eslint/typescript-estree": "8.55.0"
+    - +           }
+    - +         },
+    - +         "brace-expansion": {
+    - +           "version": "2.1.8",
+    - +           "resolved": "https://registry.npmmirror.com/brace-expansion/-/brace-expansion-2.1.8.tgz",
+    - +           "integrity": "sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "balanced-match": "^1.0.0"
+    - +           }
+    - +         },
+    - +         },
+    - +         "ignore": {
+    - +           "version": "7.0.18",
+    - +           "resolved": "https://registry.npmmirror.com/ignore/-/ignore-7.0.18.tgz",
+    - +           "integrity": "sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==",
+    - +           "dev": true
+    - +         },
+    - +         "minimatch": {
+    - +           "version": "9.0.9",
+    - +           "resolved": "https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz",
+    - +           "integrity": "sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "brace-expansion": "^2.0.2"
+    - +           }
+    - +         },
+    - +         "typescript-eslint": {
+    - +           "version": "8.55.0",
+    - +           "resolved": "https://registry.npmmirror.com/typescript-eslint/-/typescript-eslint-8.55.0.tgz",
+    - +           "integrity": "sha512-HE4wj+r5lmDVS9gdaN0/+iqNvPZwGfnJ5lZuz7s5vLlg9ODw0bIiiETaios9LvFI1U94/VBXGm3CB2Y5cNFMpw==",
+    - +           "dev": true,
+    - +           "requires": {
+    - +             "@typescript-eslint/eslint-plugin": "8.55.0",
+    - +             "@typescript-eslint/parser": "8.55.0",
+    - +             "@typescript-eslint/typescript-estree": "8.55.0",
+    - +             "@typescript-eslint/utils": "8.55.0"
+    - +           }
+    - +     "esbuild": {
+    - +       "version": "0.28.2",
+    - +       "resolved": "https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz",
+    - +       "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+    - +       "dev": true,
+    - +       "requires": {
+    - +         "@esbuild/aix-ppc64": "0.28.2",
+    - +         "@esbuild/android-arm": "0.28.2",
+    - +         "@esbuild/android-arm64": "0.28.2",
+    - +         "@esbuild/android-x64": "0.28.2",
+    - +         "@esbuild/darwin-arm64": "0.28.2",
+    - +         "@esbuild/darwin-x64": "0.28.2",
+    - +         "@esbuild/freebsd-arm64": "0.28.2",
+    - +         "@esbuild/freebsd-x64": "0.28.2",
+    - +         "@esbuild/linux-arm": "0.28.2",
+    - +         "@esbuild/linux-arm64": "0.28.2",
+    - +         "@esbuild/linux-ia32": "0.28.2",
+    - +         "@esbuild/linux-loong64": "0.28.2",
+    - +         "@esbuild/linux-mips64el": "0.28.2",
+    - +         "@esbuild/linux-ppc64": "0.28.2",
+    - +         "@esbuild/linux-riscv64": "0.28.2",
+    - +         "@esbuild/linux-s390x": "0.28.2",
+    - +         "@esbuild/linux-x64": "0.28.2",
+    - +         "@esbuild/netbsd-arm64": "0.28.2",
+    - +         "@esbuild/netbsd-x64": "0.28.2",
+    - +         "@esbuild/openbsd-arm64": "0.28.2",
+    - +         "@esbuild/openbsd-x64": "0.28.2",
+    - +         "@esbuild/openharmony-arm64": "0.28.2",
+    - +         "@esbuild/sunos-x64": "0.28.2",
+    - +         "@esbuild/win32-arm64": "0.28.2",
+    - +         "@esbuild/win32-ia32": "0.28.2",
+    - +         "@esbuild/win32-x64": "0.28.2"
+    - +       }
+    - +     },
+    - +     "fsevents": {
+    - +       "version": "2.3.3",
+    - +       "resolved": "https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz",
+    - +       "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
+    - +       "dev": true,
+    - +       "optional": true
+    - +     },
+    - +     "ts-api-utils": {
+    - +       "version": "2.5.0",
+    - +       "resolved": "https://registry.npmmirror.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz",
+    - +       "integrity": "sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==",
+    - +       "dev": true,
+    - +       "requires": {}
+    - +     },
+    - +     "tsx": {
+    - +       "version": "4.23.16",
+    - +       "resolved": "https://registry.npmmirror.com/tsx/-/tsx-4.23.16.tgz",
+    - +       "integrity": "sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==",
+    - +       "dev": true,
+    - +       "requires": {
+    - +         "esbuild": "~0.28.0",
+    - +         "fsevents": "~2.3.3"
+    - +       }
+    - +     },
+    - +       "version": "5.9.3",
+    - +       "resolved": "https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz",
+    - +       "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+    - +       "dev": true
+    - −   "version": "1.2.0",
+    - −       "version": "1.2.0",
+    - −         "atb-eslint-plugin": "1.2.0",
+    - −         "typescript": "^7.0.2"
+    - −     "node_modules/@typescript/typescript-aix-ppc64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz",
+    - −       "integrity": "sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==",
+    - −       "cpu": [
+    - −         "ppc64"
+    - −       ],
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "aix"
+    - −       ],
+    - −         "node": ">=16.20.0"
+    - −     "node_modules/@typescript/typescript-darwin-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==",
+    - −       "cpu": [
+    - −         "arm64"
+    - −       ],
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "darwin"
+    - −       ],
+    - −         "node": ">=16.20.0"
+    - −     "node_modules/@typescript/typescript-darwin-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "darwin"
+    - −       ],
+    - −         "node": ">=16.20.0"
+    - −     "node_modules/@typescript/typescript-freebsd-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==",
+    - −       "cpu": [
+    - −         "arm64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "freebsd"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-freebsd-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "freebsd"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-arm": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz",
+    - −       "integrity": "sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==",
+    - −       "cpu": [
+    - −         "arm"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==",
+    - −       "cpu": [
+    - −         "arm64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-loong64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz",
+    - −       "integrity": "sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==",
+    - −       "cpu": [
+    - −         "loong64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-mips64el": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz",
+    - −       "integrity": "sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==",
+    - −       "cpu": [
+    - −         "mips64el"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-ppc64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz",
+    - −       "integrity": "sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==",
+    - −       "cpu": [
+    - −         "ppc64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-riscv64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz",
+    - −       "integrity": "sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==",
+    - −       "cpu": [
+    - −         "riscv64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-s390x": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz",
+    - −       "integrity": "sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==",
+    - −       "cpu": [
+    - −         "s390x"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-linux-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "linux"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-netbsd-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==",
+    - −       "cpu": [
+    - −         "arm64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "netbsd"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-netbsd-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "netbsd"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-openbsd-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==",
+    - −       "cpu": [
+    - −         "arm64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "openbsd"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-openbsd-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "openbsd"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-sunos-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "sunos"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-win32-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==",
+    - −       "cpu": [
+    - −         "arm64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "win32"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −     "node_modules/@typescript/typescript-win32-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==",
+    - −       "cpu": [
+    - −         "x64"
+    - −       ],
+    - −       "dev": true,
+    - −       "license": "Apache-2.0",
+    - −       "optional": true,
+    - −       "os": [
+    - −         "win32"
+    - −       ],
+    - −       "engines": {
+    - −         "node": ">=16.20.0"
+    - −       }
+    - −     },
+    - −       "version": "1.2.0",
+    - −       "resolved": "https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.2.0.tgz",
+    - −       "integrity": "sha512-vKMMu3Tq0W8JdI6mSFPO2p3mzTn6+OPChz07769iOSZKeoInnDT/GByjJkHpHXtjtinEsxAkaAsyMzUnHCFU2A==",
+    - −         "litenvi-node": "1.2.0"
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz",
+    - −       "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+    - −         "tsc": "bin/tsc"
+    - −         "node": ">=16.20.0"
+    - −       },
+    - −       "optionalDependencies": {
+    - −         "@typescript/typescript-aix-ppc64": "7.0.2",
+    - −         "@typescript/typescript-darwin-arm64": "7.0.2",
+    - −         "@typescript/typescript-darwin-x64": "7.0.2",
+    - −         "@typescript/typescript-freebsd-arm64": "7.0.2",
+    - −         "@typescript/typescript-freebsd-x64": "7.0.2",
+    - −         "@typescript/typescript-linux-arm": "7.0.2",
+    - −         "@typescript/typescript-linux-arm64": "7.0.2",
+    - −         "@typescript/typescript-linux-loong64": "7.0.2",
+    - −         "@typescript/typescript-linux-mips64el": "7.0.2",
+    - −         "@typescript/typescript-linux-ppc64": "7.0.2",
+    - −         "@typescript/typescript-linux-riscv64": "7.0.2",
+    - −         "@typescript/typescript-linux-s390x": "7.0.2",
+    - −         "@typescript/typescript-linux-x64": "7.0.2",
+    - −         "@typescript/typescript-netbsd-arm64": "7.0.2",
+    - −         "@typescript/typescript-netbsd-x64": "7.0.2",
+    - −         "@typescript/typescript-openbsd-arm64": "7.0.2",
+    - −         "@typescript/typescript-openbsd-x64": "7.0.2",
+    - −         "@typescript/typescript-sunos-x64": "7.0.2",
+    - −         "@typescript/typescript-win32-arm64": "7.0.2",
+    - −         "@typescript/typescript-win32-x64": "7.0.2"
+    - −     "@typescript/typescript-aix-ppc64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz",
+    - −       "integrity": "sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==",
+    - −       "optional": true
+    - −     "@typescript/typescript-darwin-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     "@typescript/typescript-darwin-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==",
+    - −       "optional": true
+    - −     "@typescript/typescript-freebsd-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-freebsd-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-arm": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz",
+    - −       "integrity": "sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-loong64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz",
+    - −       "integrity": "sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-mips64el": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz",
+    - −       "integrity": "sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-ppc64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz",
+    - −       "integrity": "sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-riscv64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz",
+    - −       "integrity": "sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-s390x": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz",
+    - −       "integrity": "sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-linux-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-netbsd-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-netbsd-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-openbsd-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-openbsd-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-sunos-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-win32-arm64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz",
+    - −       "integrity": "sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −     "@typescript/typescript-win32-x64": {
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz",
+    - −       "integrity": "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==",
+    - −       "dev": true,
+    - −       "optional": true
+    - −     },
+    - −       "version": "1.2.0",
+    - −       "resolved": "https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.2.0.tgz",
+    - −       "integrity": "sha512-vKMMu3Tq0W8JdI6mSFPO2p3mzTn6+OPChz07769iOSZKeoInnDT/GByjJkHpHXtjtinEsxAkaAsyMzUnHCFU2A==",
+    - −         "litenvi-node": "1.2.0"
+    - −       "version": "7.0.2",
+    - −       "resolved": "https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz",
+    - −       "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+    - −       "dev": true,
+    - −       "requires": {
+    - −         "@typescript/typescript-aix-ppc64": "7.0.2",
+    - −         "@typescript/typescript-darwin-arm64": "7.0.2",
+    - −         "@typescript/typescript-darwin-x64": "7.0.2",
+    - −         "@typescript/typescript-freebsd-arm64": "7.0.2",
+    - −         "@typescript/typescript-freebsd-x64": "7.0.2",
+    - −         "@typescript/typescript-linux-arm": "7.0.2",
+    - −         "@typescript/typescript-linux-arm64": "7.0.2",
+    - −         "@typescript/typescript-linux-loong64": "7.0.2",
+    - −         "@typescript/typescript-linux-mips64el": "7.0.2",
+    - −         "@typescript/typescript-linux-ppc64": "7.0.2",
+    - −         "@typescript/typescript-linux-riscv64": "7.0.2",
+    - −         "@typescript/typescript-linux-s390x": "7.0.2",
+    - −         "@typescript/typescript-linux-x64": "7.0.2",
+    - −         "@typescript/typescript-netbsd-arm64": "7.0.2",
+    - −         "@typescript/typescript-netbsd-x64": "7.0.2",
+    - −         "@typescript/typescript-openbsd-arm64": "7.0.2",
+    - −         "@typescript/typescript-openbsd-x64": "7.0.2",
+    - −         "@typescript/typescript-sunos-x64": "7.0.2",
+    - −         "@typescript/typescript-win32-arm64": "7.0.2",
+    - −         "@typescript/typescript-win32-x64": "7.0.2"
+    - −       }
+  - package.json 新增依赖：tsx@4.23.16（devDependencies）
+  - package.json 依赖：atb-eslint-plugin@1.2.0 → 1.3.0（devDependencies）
+  - package.json 依赖：typescript@^7.0.2 → 5.9.3（devDependencies）
+
+## 测试用例变更
+
+- 用例总数：1（test-cases.md 登记引用解析到的现存用例）
+- a242b40 test: 1.3.0 发布检查第 1 次 REQ-20261218-001
+  - `scripts/tests/config/package.test.mjs`（修改文件）：行 +15 −15
+    - + /** 场景：ESLint 工具链升级（REQ-20261218-001）——清单声明锁定 atb-eslint-plugin 1.3.0。
+    - +  * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.3.0'，不带 ^/~ 等范围记号。 */
+    - + test('清单开发依赖锁定 atb-eslint-plugin 1.3.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {
+    - +     assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.3.0', '清单应精确锁定 1.3.0（升级三面之清单声明）');
+    - + /** 场景：ESLint 工具链升级（REQ-20261218-001）——锁文件与清单一致锁定 1.3.0。
+    - +  * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.3.0'；
+    - +  *   packages['node_modules/atb-eslint-plugin'].version 为 '1.3.0'，npm ci 能精确复现升级后的安装面；
+    - + test('锁文件与清单一致锁定 atb-eslint-plugin 1.3.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {
+    - +     assert.equal(declared, '1.3.0', '清单声明应锁定 1.3.0（锁文件一致性以清单为基准）');
+    - +     assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.3.0', '锁文件安装记录应为 1.3.0（npm ci 可复现）');
+    - + /** 场景：ESLint 工具链升级（REQ-20261218-001）——安装面真实生效。
+    - +  *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.3.0'
+    - +  * 说明：插件 exports 不含 ./package.json 子路径，直接解析
+    - + test('安装面解析到 atb-eslint-plugin 1.3.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {
+    - +     assert.equal(expected, '1.3.0', '清单声明应锁定 1.3.0（安装面一致性以清单为基准）');
+    - − /** 场景：ESLint 工具链升级（REQ-20261214-001）——清单声明锁定 atb-eslint-plugin 1.2.0。
+    - −  * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.2.0'，不带 ^/~ 等范围记号。 */
+    - − test('清单开发依赖锁定 atb-eslint-plugin 1.2.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {
+    - −     assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.2.0', '清单应精确锁定 1.2.0（升级三面之清单声明）');
+    - − /** 场景：ESLint 工具链升级（REQ-20261214-001）——锁文件与清单一致锁定 1.2.0。
+    - −  * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.2.0'；
+    - −  *   packages['node_modules/atb-eslint-plugin'].version 为 '1.2.0'，npm ci 能精确复现升级后的安装面；
+    - − test('锁文件与清单一致锁定 atb-eslint-plugin 1.2.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {
+    - −     assert.equal(declared, '1.2.0', '清单声明应锁定 1.2.0（锁文件一致性以清单为基准）');
+    - −     assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.2.0', '锁文件安装记录应为 1.2.0（npm ci 可复现）');
+    - − /** 场景：ESLint 工具链升级（REQ-20261214-001）——安装面真实生效。
+    - −  *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.2.0'
+    - −  * 说明：插件 exports 不含 ./package.json 子路径（1.1.0 与 1.2.0 实测一致），直接解析
+    - − test('安装面解析到 atb-eslint-plugin 1.2.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {
+    - −     assert.equal(expected, '1.2.0', '清单声明应锁定 1.2.0（安装面一致性以清单为基准）');
+  - `scripts/tests/config/package.test.ts`（新增文件）：行 +30 −0
+    - + // 从仓库的发布清单和发布文档读取 1.3.0 检查产物。
+    - + import { test } from 'node:test';
+    - + import assert from 'node:assert/strict';
+    - + import { fileURLToPath } from 'node:url';
+    - + import fs from 'litenvi-node/lite-fs.mjs';
+    - + 
+    - + const REAL_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+    - + 
+    - + /**
+    - +  * 场景：发布前升级项目自身版本。
+    - +  * 输入：真实 package.json 和 package-lock.json。
+    - +  * 预期：清单、锁文件顶层与根包条目同时标记 1.3.0。
+    - +  * 单号：REQ-20261218-001
+    - +  */
+    - + test('清单和锁文件的项目版本均为 1.3.0', function testReleaseVersion() {
+    - +   fs.t_unmock();
+    - +   fs.t_mock({ exclude: [REAL_ROOT] });
+    - +   try {
+    - +     // 输入：读取项目的真实包清单与锁文件。
+    - +     const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
+    - +     const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));
+    - + 
+    - +     // 预期 1：三个自有版本字段使用同一个发布版本。
+    - +     assert.equal(lock.version, manifest.version, '锁文件顶层版本应与包清单一致');
+    - +     assert.equal(lock.packages?.['']?.version, manifest.version, '锁定根包版本应与包清单一致');
+    - +     assert.equal(manifest.version, '1.3.0', '项目包清单版本应升为 1.3.0');
+    - +   } finally {
+    - +     fs.t_unmock();
+    - +   }
+    - + });
+  - `scripts/tests/event-loop.mjs`（新增文件）：行 +14 −0
+    - + // 文件内私有 f_；包内协作 i_；测试专用 t_；无前缀为公开接口。
+    - + 
+    - + /** 等待宿主投递一条消息，让已排队的异步工作有机会执行。 */
+    - + export function i_waitForEventLoopTurn() {
+    - +   const { port1, port2 } = new MessageChannel();
+    - +   return new Promise(resolve => {
+    - +     port1.onmessage = () => {
+    - +       port1.close();
+    - +       port2.close();
+    - +       resolve();
+    - +     };
+    - +     port2.postMessage(null);
+    - +   });
+    - + }
+  - `scripts/tests/export/lite-child_process.test.mjs`（修改文件）：行 +10 −9
+    - + import { i_waitForEventLoopTurn } from '../event-loop.mjs';
+    - +                 await i_waitForEventLoopTurn();
+    - +             await i_waitForEventLoopTurn();
+    - +       await i_waitForEventLoopTurn();
+    - +     await i_waitForEventLoopTurn();
+    - +     await i_waitForEventLoopTurn();
+    - +     await i_waitForEventLoopTurn();
+    - +     await i_waitForEventLoopTurn();
+    - +       await i_waitForEventLoopTurn();
+    - +       await i_waitForEventLoopTurn();
+    - −                 await new Promise(resolve => setImmediate(resolve));
+    - −             await new Promise(resolve => setImmediate(resolve));
+    - −       await new Promise(resolve => setImmediate(resolve));
+    - −     await new Promise(resolve => setImmediate(resolve));
+    - −     await new Promise(resolve => setImmediate(resolve));
+    - −     await new Promise(resolve => setImmediate(resolve));
+    - −     await new Promise(resolve => setImmediate(resolve));
+    - −       await new Promise(resolve => setImmediate(resolve));
+    - −       await new Promise(resolve => setImmediate(resolve));
+  - `scripts/tests/export/lite-cmd-mgr.test.mjs`（修改文件）：行 +2 −1
+    - + import { i_waitForEventLoopTurn } from '../event-loop.mjs';
+    - +     await i_waitForEventLoopTurn(); // 负空间观察：闸门未放行即不得收场
+    - −     await new Promise((resolve) => setImmediate(resolve)); // 负空间观察：闸门未放行即不得收场
+  - `scripts/tests/export/lite-cmd-node.test.mjs`（修改文件）：行 +3 −2
+    - + import { i_waitForEventLoopTurn } from '../event-loop.mjs';
+    - +     await i_waitForEventLoopTurn(); // 负空间观察：终止后无新输出
+    - +     await i_waitForEventLoopTurn(); // 负空间观察：撤销后无新写入
+    - −     await new Promise(resolve => setImmediate(resolve)); // 负空间观察：终止后无新输出
+    - −     await new Promise(resolve => setImmediate(resolve)); // 负空间观察：撤销后无新写入
+  - `scripts/tests/export/lite-server.test.mjs`（修改文件）：行 +4 −3
+    - + import { i_waitForEventLoopTurn } from '../event-loop.mjs';
+    - +   // 输入：注入 wait 闸门的服务端故障，等待一轮事件循环后观察是否有回包
+    - +       const raced = await Promise.race([req, i_waitForEventLoopTurn().then(() => ({ held: true }))]);
+    - +     await i_waitForEventLoopTurn();
+    - −   // 输入：注入 wait 闸门的服务端故障，200ms 内观察是否有回包
+    - −       const raced = await Promise.race([req, new Promise((r) => setTimeout(() => r({ held: true }), 200))]);
+    - −     await Promise.race([done, new Promise(resolve => setTimeout(resolve, 30))]);
+  - `scripts/tests/export/lite-timer.test.mjs`（修改文件）：行 +13 −2
+    - + // 真实时间观察窗口通过 AbortSignal.timeout 驱动，避免推进被测虚拟时钟。
+    - +     // AbortSignal 的宿主计时器不保持进程存活，观察期间用消息端口保持事件循环。
+    - +     const { port1, port2 } = new MessageChannel();
+    - +     const observation = AbortSignal.timeout(250);
+    - +     port1.ref();
+    - +     try {
+    - +       await Promise.race([fired.promise, new Promise(resolve => {
+    - +         observation.addEventListener('abort', resolve, { once: true });
+    - +       })]);
+    - +     } finally {
+    - +       port1.close();
+    - +       port2.close();
+    - +     }
+    - − // 真实时间等待一律显式走 globalThis.setTimeout——用例自身导入的 setTimeout 在 mock 后是虚拟时钟。
+    - −     await Promise.race([fired.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
+  - `scripts/tests/export/native-reference.test.mjs`（修改文件）：行 +19 −18
+    - + import { i_waitForEventLoopTurn } from '../event-loop.mjs';
+    - +     await Promise.race([signal.done, new Promise(resolve => liteSetTimeout(resolve, 40))]);
+    - +       await Promise.race([observed.done, new Promise(resolve => liteSetTimeout(resolve, 20))]);
+    - +     req.on('error', error => { liteClearTimeout(deadline); reject(error); });
+    - +     deadline = liteSetTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);
+    - +       if (snapshot) { liteClearTimeout(deadline); events.push('close'); resolve(snapshot); }
+    - +     const deadline = liteSetTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);
+    - +     req.on('close', () => { liteClearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });
+    - +         // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）
+    - +         else liteSetTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);
+    - +         liteSetTimeout(() => reject(new Error('元数据对照超时')), 2000);
+    - +         // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）
+    - +         else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
+    - +         // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）
+    - +         else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
+    - +     if (destroyAfter > 0) liteSetTimeout(() => req.destroy(), destroyAfter);
+    - +   while (!predicate()) { deadline.throwIfAborted(); await i_waitForEventLoopTurn(); }
+    - +     const early = await Promise.race([held, new Promise(resolve => liteSetTimeout(() => resolve({ held: true }), 200))]);
+    - +   await Promise.race([leaked.promise, new Promise(resolve => liteSetTimeout(resolve, 30))]);
+    - −     await Promise.race([signal.done, new Promise(resolve => setTimeout(resolve, 40))]);
+    - −       await Promise.race([observed.done, new Promise(resolve => setTimeout(resolve, 20))]);
+    - −     req.on('error', error => { clearTimeout(deadline); reject(error); });
+    - −     deadline = setTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);
+    - −       if (snapshot) { clearTimeout(deadline); events.push('close'); resolve(snapshot); }
+    - −     const deadline = setTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);
+    - −     req.on('close', () => { clearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });
+    - −         // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）
+    - −         else setTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);
+    - −         setTimeout(() => reject(new Error('元数据对照超时')), 2000);
+    - −         // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）
+    - −         else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
+    - −         // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）
+    - −         else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);
+    - −     if (destroyAfter > 0) setTimeout(() => req.destroy(), destroyAfter);
+    - −   while (!predicate()) { deadline.throwIfAborted(); await new Promise(resolve => setImmediate(resolve)); }
+    - −     const early = await Promise.race([held, new Promise(resolve => setTimeout(() => resolve({ held: true }), 200))]);
+    - −   await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);
+  - `scripts/tests/fixtures/ts-consumer/wrong-usage.ts`（修改文件）：行 +1 −0
+    - + void NoSuchExport;
+  - `scripts/tests/lite-http-helpers.mjs`（修改文件）：行 +14 −4
+    - +       res.on('end', () => { cleanup(); resolve({ status: res.statusCode, body }); });
+    - +       res.on('error', error => { cleanup(); reject(error); });
+    - +     const deadline = AbortSignal.timeout(2000);
+    - +     // 虚拟请求可能没有宿主句柄，保持事件循环直到请求结束或超时。
+    - +     const { port1, port2 } = new MessageChannel();
+    - +     port1.ref();
+    - +     const onTimeout = () => req.destroy(new Error('URL 注入请求超时'));
+    - +     const cleanup = () => {
+    - +       deadline.removeEventListener('abort', onTimeout);
+    - +       port1.close();
+    - +       port2.close();
+    - +     };
+    - +     deadline.addEventListener('abort', onTimeout, { once: true });
+    - +     req.on('error', error => { cleanup(); reject(error); });
+    - −       res.on('end', () => { clearTimeout(deadline); resolve({ status: res.statusCode, body }); });
+    - −       res.on('error', error => { clearTimeout(deadline); reject(error); });
+    - −     const deadline = setTimeout(() => req.destroy(new Error('URL 注入请求超时')), 2000);
+    - −     req.on('error', error => { clearTimeout(deadline); reject(error); });
+
+## 公开接口变更
+
+- 本轮无
+
+## 需求说明文档变更
+
+- f3cd545 doc: 1.3.0 发布检查第 1 次 REQ-20261218-001
+  - `agent-team-board/data/requirements/REQ-20261218-001/README.md`（修改文件）：行 +21 −5
+    - + - 状态：accepted（已接受）
+    - + ## 背景
+    - + ## 痛点
+    - + 发布前需要核对 dev 上的包版本、各语言发布文档与本版实际合入范围。仅升级版本号会遗漏版本说明，逐份核对后还需留下结论，供人工复查。
+    - + 
+    - + ## 规格
+    - + 
+    - + - 人工确认本单将 atb-eslint-plugin 从 1.2.0 升到 1.3.0，继续采用 .test.ts。插件使用 typescript-eslint 8.55.0 与 TypeScript 5.9.3，仓库测试工具链同步使用 5.9.3，避免共享的 ts-api-utils 加载不兼容的 TypeScript 7。tsx 提供 Node 22 的 TypeScript 测试加载。
+    - + 
+    - + ### 可执行验收规格
+    - + - SPEC-01 当 1.3.0 发布计划进入首次检查时，在 dev 更新项目自有版本字段。package.json、package-lock.json 顶层及 packages[""] 的版本均为 1.3.0，存在的插件清单也使用 1.3.0，除人工确认升级的 atb-eslint-plugin 及其所需工具链依赖外，其他依赖自身的锁定版本保持原值，并能在 dev 上找到对应提交。
+    - + 
+    - + ## 人工发布检查清单
+    - + 
+    - + - 以本次列明的四项已合入条目为范围，逐份核对发布文档及语言变体。CHANGELOG 各既有语言版本含 1.3.0 小节，变更内容可追溯至本版已合入条目；需要优化的文档与其对应翻译同步更新。
+    - + - 逐份核对时如发现约定的发布文档缺失，在本次发布检查中补建。LICENSE.md 缺失时按 MIT 准备。
+    - + - 完成版本与文档核对后，在本条目的 test-report.md 记录第 1 次检查、四项合入依据及逐份文档的处理结论，供人工复核。
+    - + 
+    - + ### 界面展示
+    - + 
+    - + 本次仅核对发布产物，翻译沿用现有流程，不涉及界面改动。
+    - − - 状态：submitted（待人工接受）
+    - − ## 描述
+    - − ## 发布检查（第 1 次）
+    - − ## 验收标准
+    - − - [ ] （待补充）
+  - `agent-team-board/data/requirements/REQ-20261218-001/design.md`（修改文件）：行 +12 −16
+    - + # 设计 · REQ-20261218-001
+    - + 第 1 次发布检查基于 REQ-20261214-001、REQ-20261215-001、REQ-20261215-002、REQ-20261217-002。项目包清单和锁文件的自有版本已同步为 1.3.0。ESLint 插件升级到 1.3.0，并沿用分析阶段的 TypeScript 5.9.3 与 tsx。默认测试和覆盖率入口都包含 .test.ts。
+    - + | 发布文档 | 中英文核对结论 |
+    - + | --- | --- |
+    - + | README | 更新本版变化 |
+    - + | GUIDE | 更新本版导读，保留 1.2.0 历史说明 |
+    - + | CHANGELOG | 增补 1.3.0 记录 |
+    - + | FEATURES | 更新 1.3.0 功能概览 |
+    - + | AGENTS | 现有模块地图已含定时器计数 |
+    - + | DESIGN | 补建中英设计概览 |
+    - + | LICENSE | 现有 MIT 正文适用 |
+    - + 全仓 ESLint 通过。关联 config 与环境测试共 203 项通过。由 ATB 合回后发起项目全量测试。
+    - − # 设计 — REQ-20261218-001 1.3.0 发布检查第 1 次
+    - − > 由 Agent 在 /dev 开发前补充，人可随时批注。
+    - − ## 背景
+    - − ## 方案
+    - − 
+    - − （技术选型、接口设计、影响面）
+    - − 
+    - − **开源选型（REQ-20260909-015）**：动手自研前先评估是否有成熟、维护中的开源库，优先复用——以依赖方式引入
+    - − （Node/Web 项目走 npm，Apple 平台走 SPM / CocoaPods），禁止复制开源库源码进项目仓库；仅当库无包分发渠道
+    - − 且确需使用时才允许 vendor（内嵌源码），须在 licenses.md 标注复制范围与原因。License 只用开源友好白名单：
+    - − MIT / Apache-2.0 / BSD-2-Clause / BSD-3-Clause / ISC / 0BSD / Unlicense；GPL / LGPL / AGPL / SSPL 等
+    - − 强传染许可及 License 不明的库禁止引入。自研须写明理由（三选一）：引用了哪些库 / 无合适库的原因 /
+    - − 引入成本高于自研的原因。引入开源库须在条目目录维护 licenses.md（库名 / 版本 / 引入方式 / License / 仓库地址），
+    - − 未使用开源库的条目不创建该文件。
+    - − 
+    - − ## 风险与边界
+  - `agent-team-board/data/requirements/REQ-20261218-001/licenses.md`（新增文件）：行 +7 −0
+    - + # 开发依赖许可证
+    - + 
+    - + | 依赖 | 版本 | 接入方式 | 许可证 | 来源 |
+    - + | --- | --- | --- | --- | --- |
+    - + | atb-eslint-plugin | 1.3.0 | npm 开发依赖 | MIT | https://www.npmjs.com/package/atb-eslint-plugin |
+    - + | tsx | 4.23.16 | npm 开发依赖 | MIT | https://github.com/privatenumber/tsx |
+    - + | typescript | 5.9.3 | npm 开发依赖 | Apache-2.0 | https://github.com/microsoft/TypeScript |
+## 产品文档变更
+
+- 本轮无
+
+## 本次合回的文件
+
+- `scripts/tests/config/package.test.mjs`
+- `scripts/tests/config/package.test.ts`
+- `scripts/tests/event-loop.mjs`
+- `scripts/tests/export/lite-child_process.test.mjs`
+- `scripts/tests/export/lite-cmd-mgr.test.mjs`
+- `scripts/tests/export/lite-cmd-node.test.mjs`
+- `scripts/tests/export/lite-server.test.mjs`
+- `scripts/tests/export/lite-timer.test.mjs`
+- `scripts/tests/export/native-reference.test.mjs`
+- `scripts/tests/fixtures/ts-consumer/wrong-usage.ts`
+- `scripts/tests/lite-http-helpers.mjs`
+- `agent-team-board/data/requirements/REQ-20261218-001/README.md`
+- `agent-team-board/data/requirements/REQ-20261218-001/design.md`
+- `agent-team-board/data/requirements/REQ-20261218-001/licenses.md`
+- `package-lock.json`
+- `package.json`
+
+## 界面数据
+
+```dev-changes-json
+{"itemId":"REQ-20261218-001","commits":2,"excluded":0,"unreadable":[],"lineStats":{"added":0,"modified":0,"deleted":0},"timeline":[{"short":"f3cd545","subject":"doc: 1.3.0 发布检查第 1 次 REQ-20261218-001","config":[{"path":"package-lock.json","status":"M","lines":{"added":["  \"version\": \"1.3.0\",","      \"version\": \"1.3.0\",","        \"atb-eslint-plugin\": \"1.3.0\",","        \"tsx\": \"4.23.16\",","        \"typescript\": \"5.9.3\"","    \"node_modules/@esbuild/aix-ppc64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz\",","      \"integrity\": \"sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==\",","      \"cpu\": [","        \"ppc64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"aix\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/android-arm\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz\",","      \"integrity\": \"sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==\",","      \"cpu\": [","        \"arm\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"android\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/android-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"android\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/android-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"android\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/darwin-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"darwin\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/darwin-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"darwin\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/freebsd-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"freebsd\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/freebsd-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"freebsd\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-arm\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz\",","      \"integrity\": \"sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==\",","      \"cpu\": [","        \"arm\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-ia32\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz\",","      \"integrity\": \"sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==\",","      \"cpu\": [","        \"ia32\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-loong64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz\",","      \"integrity\": \"sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==\",","      \"cpu\": [","        \"loong64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-mips64el\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz\",","      \"integrity\": \"sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==\",","      \"cpu\": [","        \"mips64el\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-ppc64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz\",","      \"integrity\": \"sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==\",","      \"cpu\": [","        \"ppc64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-riscv64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz\",","      \"integrity\": \"sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==\",","      \"cpu\": [","        \"riscv64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-s390x\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz\",","      \"integrity\": \"sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==\",","      \"cpu\": [","        \"s390x\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/linux-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/netbsd-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"netbsd\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/netbsd-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"netbsd\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/openbsd-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"openbsd\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/openbsd-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"openbsd\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/openharmony-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"openharmony\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/sunos-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"sunos\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/win32-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"win32\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/win32-ia32\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz\",","      \"integrity\": \"sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==\",","      \"cpu\": [","        \"ia32\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"win32\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@esbuild/win32-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"win32\"","      ],","      \"engines\": {","        \"node\": \">=18\"","      }","    },","    \"node_modules/@typescript-eslint/scope-manager\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/scope-manager/-/scope-manager-8.55.0.tgz\",","      \"integrity\": \"sha512-fVu5Omrd3jeqeQLiB9f1YsuK/iHFOwb04bCtY4BSCLgjNbOD33ZdV6KyEqplHr+IlpgT0QTZ/iJ+wT7hvTx49Q==\",","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/types\": \"8.55.0\",","        \"@typescript-eslint/visitor-keys\": \"8.55.0\"","      },","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","    \"node_modules/@typescript-eslint/types\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/types/-/types-8.55.0.tgz\",","      \"integrity\": \"sha512-ujT0Je8GI5BJWi+/mMoR0wxwVEQaxM+pi30xuMiJETlX80OPovb2p9E8ss87gnSVtYXtJoU9U1Cowcr6w2FE0w==\",","      \"license\": \"MIT\",","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","    \"node_modules/@typescript-eslint/visitor-keys\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/visitor-keys/-/visitor-keys-8.55.0.tgz\",","      \"integrity\": \"sha512-AxNRwEie8Nn4eFS1FzDMJWIISMGoXMb037sgCBJ3UR6o0fQTzr2tqN9WT+DkWJPhIdQCfV7T6D387566VtnCJA==\",","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/types\": \"8.55.0\",","        \"eslint-visitor-keys\": \"^4.2.1\"","      },","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      \"version\": \"1.3.0\",","      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.3.0.tgz\",","      \"integrity\": \"sha512-PVxSm6ZcoVm9F/vgu0PbXRRApYCApJsDZ9FNf81LTsXQm5eS/5VVtZrldEfUkYW4yG7ICzwv3Wr26QGVSAH27Q==\",","        \"litenvi-node\": \"1.2.0\",","        \"typescript\": \"5.9.3\",","        \"typescript-eslint\": \"8.55.0\"","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/eslint-plugin\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.55.0.tgz\",","      \"integrity\": \"sha512-1y/MVSz0NglV1ijHC8OT49mPJ4qhPYjiK08YUQVbIOyu+5k862LKUHFkpKHWu//zmr7hDR2rhwUm6gnCGNmGBQ==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@eslint-community/regexpp\": \"^4.12.2\",","        \"@typescript-eslint/scope-manager\": \"8.55.0\",","        \"@typescript-eslint/type-utils\": \"8.55.0\",","        \"@typescript-eslint/utils\": \"8.55.0\",","        \"@typescript-eslint/visitor-keys\": \"8.55.0\",","        \"ignore\": \"^7.0.5\",","        \"natural-compare\": \"^1.4.0\",","        \"ts-api-utils\": \"^2.4.0\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"@typescript-eslint/parser\": \"^8.55.0\",","        \"eslint\": \"^8.57.0 || ^9.0.0\",","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/parser\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/parser/-/parser-8.55.0.tgz\",","      \"integrity\": \"sha512-4z2nCSBfVIMnbuu8uinj+f0o4qOeggYJLbjpPHka3KH1om7e+H9yLKTYgksTaHcGco+NClhhY2vyO3HsMH1RGw==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/scope-manager\": \"8.55.0\",","        \"@typescript-eslint/types\": \"8.55.0\",","        \"@typescript-eslint/typescript-estree\": \"8.55.0\",","        \"@typescript-eslint/visitor-keys\": \"8.55.0\",","        \"debug\": \"^4.4.3\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"eslint\": \"^8.57.0 || ^9.0.0\",","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/project-service\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/project-service/-/project-service-8.55.0.tgz\",","      \"integrity\": \"sha512-zRcVVPFUYWa3kNnjaZGXSu3xkKV1zXy8M4nO/pElzQhFweb7PPtluDLQtKArEOGmjXoRjnUZ29NjOiF0eCDkcQ==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/tsconfig-utils\": \"^8.55.0\",","        \"@typescript-eslint/types\": \"^8.55.0\",","        \"debug\": \"^4.4.3\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/tsconfig-utils\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.55.0.tgz\",","      \"integrity\": \"sha512-1R9cXqY7RQd7WuqSN47PK9EDpgFUK3VqdmbYrvWJZYDd0cavROGn+74ktWBlmJ13NXUQKlZ/iAEQHI/V0kKe0Q==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/type-utils\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/type-utils/-/type-utils-8.55.0.tgz\",","      \"integrity\": \"sha512-x1iH2unH4qAt6I37I2CGlsNs+B9WGxurP2uyZLRz6UJoZWDBx9cJL1xVN/FiOmHEONEg6RIufdvyT0TEYIgC5g==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/types\": \"8.55.0\",","        \"@typescript-eslint/typescript-estree\": \"8.55.0\",","        \"@typescript-eslint/utils\": \"8.55.0\",","        \"debug\": \"^4.4.3\",","        \"ts-api-utils\": \"^2.4.0\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"eslint\": \"^8.57.0 || ^9.0.0\",","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/typescript-estree\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/typescript-estree/-/typescript-estree-8.55.0.tgz\",","      \"integrity\": \"sha512-EwrH67bSWdx/3aRQhCoxDaHM+CrZjotc2UCCpEDVqfCE+7OjKAGWNY2HsCSTEVvWH2clYQK8pdeLp42EVs+xQw==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/project-service\": \"8.55.0\",","        \"@typescript-eslint/tsconfig-utils\": \"8.55.0\",","        \"@typescript-eslint/types\": \"8.55.0\",","        \"@typescript-eslint/visitor-keys\": \"8.55.0\",","        \"debug\": \"^4.4.3\",","        \"minimatch\": \"^9.0.5\",","        \"semver\": \"^7.7.3\",","        \"tinyglobby\": \"^0.2.15\",","        \"ts-api-utils\": \"^2.4.0\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/utils\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/utils/-/utils-8.55.0.tgz\",","      \"integrity\": \"sha512-BqZEsnPGdYpgyEIkDC1BadNY8oMwckftxBT+C8W0g1iKPdeqKZBtTfnvcq0nf60u7MkjFO8RBvpRGZBPw4L2ow==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@eslint-community/eslint-utils\": \"^4.9.1\",","        \"@typescript-eslint/scope-manager\": \"8.55.0\",","        \"@typescript-eslint/types\": \"8.55.0\",","        \"@typescript-eslint/typescript-estree\": \"8.55.0\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"eslint\": \"^8.57.0 || ^9.0.0\",","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/brace-expansion\": {","      \"version\": \"2.1.8\",","      \"resolved\": \"https://registry.npmmirror.com/brace-expansion/-/brace-expansion-2.1.8.tgz\",","      \"integrity\": \"sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"balanced-match\": \"^1.0.0\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/ignore\": {","      \"version\": \"7.0.18\",","      \"resolved\": \"https://registry.npmmirror.com/ignore/-/ignore-7.0.18.tgz\",","      \"integrity\": \"sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"engines\": {","        \"node\": \">= 4\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/minimatch\": {","      \"version\": \"9.0.9\",","      \"resolved\": \"https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz\",","      \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\",","      \"dev\": true,","      \"license\": \"ISC\",","      \"dependencies\": {","        \"brace-expansion\": \"^2.0.2\"","      },","      \"engines\": {","        \"node\": \">=16 || 14 >=14.17\"","      },","      \"funding\": {","        \"url\": \"https://github.com/sponsors/isaacs\"","      }","    },","    \"node_modules/atb-eslint-plugin/node_modules/typescript-eslint\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/typescript-eslint/-/typescript-eslint-8.55.0.tgz\",","      \"integrity\": \"sha512-HE4wj+r5lmDVS9gdaN0/+iqNvPZwGfnJ5lZuz7s5vLlg9ODw0bIiiETaios9LvFI1U94/VBXGm3CB2Y5cNFMpw==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"@typescript-eslint/eslint-plugin\": \"8.55.0\",","        \"@typescript-eslint/parser\": \"8.55.0\",","        \"@typescript-eslint/typescript-estree\": \"8.55.0\",","        \"@typescript-eslint/utils\": \"8.55.0\"","      },","      \"engines\": {","        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\"","      },","      \"funding\": {","        \"type\": \"opencollective\",","        \"url\": \"https://opencollective.com/typescript-eslint\"","      },","      \"peerDependencies\": {","        \"eslint\": \"^8.57.0 || ^9.0.0\",","        \"typescript\": \">=4.8.4 <6.0.0\"","      }","    },","    \"node_modules/esbuild\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz\",","      \"integrity\": \"sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==\",","      \"dev\": true,","      \"hasInstallScript\": true,","      \"license\": \"MIT\",","      \"bin\": {","        \"esbuild\": \"bin/esbuild\"","      },","      \"engines\": {","        \"node\": \">=18\"","      },","      \"optionalDependencies\": {","        \"@esbuild/aix-ppc64\": \"0.28.2\",","        \"@esbuild/android-arm\": \"0.28.2\",","        \"@esbuild/android-arm64\": \"0.28.2\",","        \"@esbuild/android-x64\": \"0.28.2\",","        \"@esbuild/darwin-arm64\": \"0.28.2\",","        \"@esbuild/darwin-x64\": \"0.28.2\",","        \"@esbuild/freebsd-arm64\": \"0.28.2\",","        \"@esbuild/freebsd-x64\": \"0.28.2\",","        \"@esbuild/linux-arm\": \"0.28.2\",","        \"@esbuild/linux-arm64\": \"0.28.2\",","        \"@esbuild/linux-ia32\": \"0.28.2\",","        \"@esbuild/linux-loong64\": \"0.28.2\",","        \"@esbuild/linux-mips64el\": \"0.28.2\",","        \"@esbuild/linux-ppc64\": \"0.28.2\",","        \"@esbuild/linux-riscv64\": \"0.28.2\",","        \"@esbuild/linux-s390x\": \"0.28.2\",","        \"@esbuild/linux-x64\": \"0.28.2\",","        \"@esbuild/netbsd-arm64\": \"0.28.2\",","        \"@esbuild/netbsd-x64\": \"0.28.2\",","        \"@esbuild/openbsd-arm64\": \"0.28.2\",","        \"@esbuild/openbsd-x64\": \"0.28.2\",","        \"@esbuild/openharmony-arm64\": \"0.28.2\",","        \"@esbuild/sunos-x64\": \"0.28.2\",","        \"@esbuild/win32-arm64\": \"0.28.2\",","        \"@esbuild/win32-ia32\": \"0.28.2\",","        \"@esbuild/win32-x64\": \"0.28.2\"","      }","    },","    \"node_modules/fsevents\": {","      \"version\": \"2.3.3\",","      \"resolved\": \"https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz\",","      \"integrity\": \"sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==\",","      \"dev\": true,","      \"hasInstallScript\": true,","      \"license\": \"MIT\",","      \"optional\": true,","      \"os\": [","        \"darwin\"","      ],","      \"engines\": {","        \"node\": \"^8.16.0 || ^10.6.0 || >=11.0.0\"","      }","    },","    \"node_modules/ts-api-utils\": {","      \"version\": \"2.5.0\",","      \"resolved\": \"https://registry.npmmirror.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz\",","      \"integrity\": \"sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"engines\": {","        \"node\": \">=18.12\"","      },","      \"peerDependencies\": {","        \"typescript\": \">=4.8.4\"","      }","    },","    \"node_modules/tsx\": {","      \"version\": \"4.23.16\",","      \"resolved\": \"https://registry.npmmirror.com/tsx/-/tsx-4.23.16.tgz\",","      \"integrity\": \"sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==\",","      \"dev\": true,","      \"license\": \"MIT\",","      \"dependencies\": {","        \"esbuild\": \"~0.28.0\"","      },","      \"bin\": {","        \"tsx\": \"dist/cli.mjs\"","      },","      \"engines\": {","        \"node\": \">=18.0.0\"","      },","      \"optionalDependencies\": {","        \"fsevents\": \"~2.3.3\"","      }","    },","      \"version\": \"5.9.3\",","      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz\",","      \"integrity\": \"sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==\",","        \"tsc\": \"bin/tsc\",","        \"tsserver\": \"bin/tsserver\"","        \"node\": \">=14.17\"","    \"@esbuild/aix-ppc64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz\",","      \"integrity\": \"sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/android-arm\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz\",","      \"integrity\": \"sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/android-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/android-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/darwin-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/darwin-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/freebsd-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/freebsd-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-arm\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz\",","      \"integrity\": \"sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-ia32\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz\",","      \"integrity\": \"sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-loong64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz\",","      \"integrity\": \"sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-mips64el\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz\",","      \"integrity\": \"sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-ppc64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz\",","      \"integrity\": \"sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-riscv64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz\",","      \"integrity\": \"sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-s390x\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz\",","      \"integrity\": \"sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/linux-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/netbsd-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/netbsd-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/openbsd-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/openbsd-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/openharmony-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/sunos-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/win32-arm64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz\",","      \"integrity\": \"sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/win32-ia32\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz\",","      \"integrity\": \"sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@esbuild/win32-x64\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz\",","      \"integrity\": \"sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript-eslint/scope-manager\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/scope-manager/-/scope-manager-8.55.0.tgz\",","      \"integrity\": \"sha512-fVu5Omrd3jeqeQLiB9f1YsuK/iHFOwb04bCtY4BSCLgjNbOD33ZdV6KyEqplHr+IlpgT0QTZ/iJ+wT7hvTx49Q==\",","      \"requires\": {","        \"@typescript-eslint/types\": \"8.55.0\",","        \"@typescript-eslint/visitor-keys\": \"8.55.0\"","      }","    \"@typescript-eslint/types\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/types/-/types-8.55.0.tgz\",","      \"integrity\": \"sha512-ujT0Je8GI5BJWi+/mMoR0wxwVEQaxM+pi30xuMiJETlX80OPovb2p9E8ss87gnSVtYXtJoU9U1Cowcr6w2FE0w==\",","      \"dev\": true","    \"@typescript-eslint/visitor-keys\": {","      \"version\": \"8.55.0\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/visitor-keys/-/visitor-keys-8.55.0.tgz\",","      \"integrity\": \"sha512-AxNRwEie8Nn4eFS1FzDMJWIISMGoXMb037sgCBJ3UR6o0fQTzr2tqN9WT+DkWJPhIdQCfV7T6D387566VtnCJA==\",","      \"requires\": {","        \"@typescript-eslint/types\": \"8.55.0\",","        \"eslint-visitor-keys\": \"^4.2.1\"","      }","      \"version\": \"1.3.0\",","      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.3.0.tgz\",","      \"integrity\": \"sha512-PVxSm6ZcoVm9F/vgu0PbXRRApYCApJsDZ9FNf81LTsXQm5eS/5VVtZrldEfUkYW4yG7ICzwv3Wr26QGVSAH27Q==\",","        \"litenvi-node\": \"1.2.0\",","        \"typescript\": \"5.9.3\",","        \"typescript-eslint\": \"8.55.0\"","        \"@typescript-eslint/eslint-plugin\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.55.0.tgz\",","          \"integrity\": \"sha512-1y/MVSz0NglV1ijHC8OT49mPJ4qhPYjiK08YUQVbIOyu+5k862LKUHFkpKHWu//zmr7hDR2rhwUm6gnCGNmGBQ==\",","          \"dev\": true,","          \"requires\": {","            \"@eslint-community/regexpp\": \"^4.12.2\",","            \"@typescript-eslint/scope-manager\": \"8.55.0\",","            \"@typescript-eslint/type-utils\": \"8.55.0\",","            \"@typescript-eslint/utils\": \"8.55.0\",","            \"@typescript-eslint/visitor-keys\": \"8.55.0\",","            \"ignore\": \"^7.0.5\",","            \"natural-compare\": \"^1.4.0\",","            \"ts-api-utils\": \"^2.4.0\"","          }","        },","        \"@typescript-eslint/parser\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/parser/-/parser-8.55.0.tgz\",","          \"integrity\": \"sha512-4z2nCSBfVIMnbuu8uinj+f0o4qOeggYJLbjpPHka3KH1om7e+H9yLKTYgksTaHcGco+NClhhY2vyO3HsMH1RGw==\",","          \"dev\": true,","          \"requires\": {","            \"@typescript-eslint/scope-manager\": \"8.55.0\",","            \"@typescript-eslint/types\": \"8.55.0\",","            \"@typescript-eslint/typescript-estree\": \"8.55.0\",","            \"@typescript-eslint/visitor-keys\": \"8.55.0\",","            \"debug\": \"^4.4.3\"","          }","        },","        \"@typescript-eslint/project-service\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/project-service/-/project-service-8.55.0.tgz\",","          \"integrity\": \"sha512-zRcVVPFUYWa3kNnjaZGXSu3xkKV1zXy8M4nO/pElzQhFweb7PPtluDLQtKArEOGmjXoRjnUZ29NjOiF0eCDkcQ==\",","          \"dev\": true,","          \"requires\": {","            \"@typescript-eslint/tsconfig-utils\": \"^8.55.0\",","            \"@typescript-eslint/types\": \"^8.55.0\",","            \"debug\": \"^4.4.3\"","          }","        },","        \"@typescript-eslint/tsconfig-utils\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.55.0.tgz\",","          \"integrity\": \"sha512-1R9cXqY7RQd7WuqSN47PK9EDpgFUK3VqdmbYrvWJZYDd0cavROGn+74ktWBlmJ13NXUQKlZ/iAEQHI/V0kKe0Q==\",","          \"dev\": true,","          \"requires\": {}","        },","        \"@typescript-eslint/type-utils\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/type-utils/-/type-utils-8.55.0.tgz\",","          \"integrity\": \"sha512-x1iH2unH4qAt6I37I2CGlsNs+B9WGxurP2uyZLRz6UJoZWDBx9cJL1xVN/FiOmHEONEg6RIufdvyT0TEYIgC5g==\",","          \"dev\": true,","          \"requires\": {","            \"@typescript-eslint/types\": \"8.55.0\",","            \"@typescript-eslint/typescript-estree\": \"8.55.0\",","            \"@typescript-eslint/utils\": \"8.55.0\",","            \"debug\": \"^4.4.3\",","            \"ts-api-utils\": \"^2.4.0\"","          }","        },","        \"@typescript-eslint/typescript-estree\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/typescript-estree/-/typescript-estree-8.55.0.tgz\",","          \"integrity\": \"sha512-EwrH67bSWdx/3aRQhCoxDaHM+CrZjotc2UCCpEDVqfCE+7OjKAGWNY2HsCSTEVvWH2clYQK8pdeLp42EVs+xQw==\",","          \"dev\": true,","          \"requires\": {","            \"@typescript-eslint/project-service\": \"8.55.0\",","            \"@typescript-eslint/tsconfig-utils\": \"8.55.0\",","            \"@typescript-eslint/types\": \"8.55.0\",","            \"@typescript-eslint/visitor-keys\": \"8.55.0\",","            \"debug\": \"^4.4.3\",","            \"minimatch\": \"^9.0.5\",","            \"semver\": \"^7.7.3\",","            \"tinyglobby\": \"^0.2.15\",","            \"ts-api-utils\": \"^2.4.0\"","          }","        },","        \"@typescript-eslint/utils\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/utils/-/utils-8.55.0.tgz\",","          \"integrity\": \"sha512-BqZEsnPGdYpgyEIkDC1BadNY8oMwckftxBT+C8W0g1iKPdeqKZBtTfnvcq0nf60u7MkjFO8RBvpRGZBPw4L2ow==\",","          \"dev\": true,","          \"requires\": {","            \"@eslint-community/eslint-utils\": \"^4.9.1\",","            \"@typescript-eslint/scope-manager\": \"8.55.0\",","            \"@typescript-eslint/types\": \"8.55.0\",","            \"@typescript-eslint/typescript-estree\": \"8.55.0\"","          }","        },","        \"brace-expansion\": {","          \"version\": \"2.1.8\",","          \"resolved\": \"https://registry.npmmirror.com/brace-expansion/-/brace-expansion-2.1.8.tgz\",","          \"integrity\": \"sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==\",","          \"dev\": true,","          \"requires\": {","            \"balanced-match\": \"^1.0.0\"","          }","        },","        },","        \"ignore\": {","          \"version\": \"7.0.18\",","          \"resolved\": \"https://registry.npmmirror.com/ignore/-/ignore-7.0.18.tgz\",","          \"integrity\": \"sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==\",","          \"dev\": true","        },","        \"minimatch\": {","          \"version\": \"9.0.9\",","          \"resolved\": \"https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz\",","          \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\",","          \"dev\": true,","          \"requires\": {","            \"brace-expansion\": \"^2.0.2\"","          }","        },","        \"typescript-eslint\": {","          \"version\": \"8.55.0\",","          \"resolved\": \"https://registry.npmmirror.com/typescript-eslint/-/typescript-eslint-8.55.0.tgz\",","          \"integrity\": \"sha512-HE4wj+r5lmDVS9gdaN0/+iqNvPZwGfnJ5lZuz7s5vLlg9ODw0bIiiETaios9LvFI1U94/VBXGm3CB2Y5cNFMpw==\",","          \"dev\": true,","          \"requires\": {","            \"@typescript-eslint/eslint-plugin\": \"8.55.0\",","            \"@typescript-eslint/parser\": \"8.55.0\",","            \"@typescript-eslint/typescript-estree\": \"8.55.0\",","            \"@typescript-eslint/utils\": \"8.55.0\"","          }","    \"esbuild\": {","      \"version\": \"0.28.2\",","      \"resolved\": \"https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz\",","      \"integrity\": \"sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==\",","      \"dev\": true,","      \"requires\": {","        \"@esbuild/aix-ppc64\": \"0.28.2\",","        \"@esbuild/android-arm\": \"0.28.2\",","        \"@esbuild/android-arm64\": \"0.28.2\",","        \"@esbuild/android-x64\": \"0.28.2\",","        \"@esbuild/darwin-arm64\": \"0.28.2\",","        \"@esbuild/darwin-x64\": \"0.28.2\",","        \"@esbuild/freebsd-arm64\": \"0.28.2\",","        \"@esbuild/freebsd-x64\": \"0.28.2\",","        \"@esbuild/linux-arm\": \"0.28.2\",","        \"@esbuild/linux-arm64\": \"0.28.2\",","        \"@esbuild/linux-ia32\": \"0.28.2\",","        \"@esbuild/linux-loong64\": \"0.28.2\",","        \"@esbuild/linux-mips64el\": \"0.28.2\",","        \"@esbuild/linux-ppc64\": \"0.28.2\",","        \"@esbuild/linux-riscv64\": \"0.28.2\",","        \"@esbuild/linux-s390x\": \"0.28.2\",","        \"@esbuild/linux-x64\": \"0.28.2\",","        \"@esbuild/netbsd-arm64\": \"0.28.2\",","        \"@esbuild/netbsd-x64\": \"0.28.2\",","        \"@esbuild/openbsd-arm64\": \"0.28.2\",","        \"@esbuild/openbsd-x64\": \"0.28.2\",","        \"@esbuild/openharmony-arm64\": \"0.28.2\",","        \"@esbuild/sunos-x64\": \"0.28.2\",","        \"@esbuild/win32-arm64\": \"0.28.2\",","        \"@esbuild/win32-ia32\": \"0.28.2\",","        \"@esbuild/win32-x64\": \"0.28.2\"","      }","    },","    \"fsevents\": {","      \"version\": \"2.3.3\",","      \"resolved\": \"https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz\",","      \"integrity\": \"sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"ts-api-utils\": {","      \"version\": \"2.5.0\",","      \"resolved\": \"https://registry.npmmirror.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz\",","      \"integrity\": \"sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==\",","      \"dev\": true,","      \"requires\": {}","    },","    \"tsx\": {","      \"version\": \"4.23.16\",","      \"resolved\": \"https://registry.npmmirror.com/tsx/-/tsx-4.23.16.tgz\",","      \"integrity\": \"sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==\",","      \"dev\": true,","      \"requires\": {","        \"esbuild\": \"~0.28.0\",","        \"fsevents\": \"~2.3.3\"","      }","    },","      \"version\": \"5.9.3\",","      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz\",","      \"integrity\": \"sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==\",","      \"dev\": true"],"removed":["  \"version\": \"1.2.0\",","      \"version\": \"1.2.0\",","        \"atb-eslint-plugin\": \"1.2.0\",","        \"typescript\": \"^7.0.2\"","    \"node_modules/@typescript/typescript-aix-ppc64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz\",","      \"integrity\": \"sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==\",","      \"cpu\": [","        \"ppc64\"","      ],","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"aix\"","      ],","        \"node\": \">=16.20.0\"","    \"node_modules/@typescript/typescript-darwin-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"darwin\"","      ],","        \"node\": \">=16.20.0\"","    \"node_modules/@typescript/typescript-darwin-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==\",","      \"cpu\": [","        \"x64\"","      ],","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"darwin\"","      ],","        \"node\": \">=16.20.0\"","    \"node_modules/@typescript/typescript-freebsd-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"freebsd\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-freebsd-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"freebsd\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-arm\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz\",","      \"integrity\": \"sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==\",","      \"cpu\": [","        \"arm\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-loong64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz\",","      \"integrity\": \"sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==\",","      \"cpu\": [","        \"loong64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-mips64el\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz\",","      \"integrity\": \"sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==\",","      \"cpu\": [","        \"mips64el\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-ppc64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz\",","      \"integrity\": \"sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==\",","      \"cpu\": [","        \"ppc64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-riscv64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz\",","      \"integrity\": \"sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==\",","      \"cpu\": [","        \"riscv64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-s390x\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz\",","      \"integrity\": \"sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==\",","      \"cpu\": [","        \"s390x\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-linux-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"linux\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-netbsd-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"netbsd\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-netbsd-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"netbsd\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-openbsd-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"openbsd\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-openbsd-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"openbsd\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-sunos-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"sunos\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-win32-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==\",","      \"cpu\": [","        \"arm64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"win32\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","    \"node_modules/@typescript/typescript-win32-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==\",","      \"cpu\": [","        \"x64\"","      ],","      \"dev\": true,","      \"license\": \"Apache-2.0\",","      \"optional\": true,","      \"os\": [","        \"win32\"","      ],","      \"engines\": {","        \"node\": \">=16.20.0\"","      }","    },","      \"version\": \"1.2.0\",","      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.2.0.tgz\",","      \"integrity\": \"sha512-vKMMu3Tq0W8JdI6mSFPO2p3mzTn6+OPChz07769iOSZKeoInnDT/GByjJkHpHXtjtinEsxAkaAsyMzUnHCFU2A==\",","        \"litenvi-node\": \"1.2.0\"","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz\",","      \"integrity\": \"sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==\",","        \"tsc\": \"bin/tsc\"","        \"node\": \">=16.20.0\"","      },","      \"optionalDependencies\": {","        \"@typescript/typescript-aix-ppc64\": \"7.0.2\",","        \"@typescript/typescript-darwin-arm64\": \"7.0.2\",","        \"@typescript/typescript-darwin-x64\": \"7.0.2\",","        \"@typescript/typescript-freebsd-arm64\": \"7.0.2\",","        \"@typescript/typescript-freebsd-x64\": \"7.0.2\",","        \"@typescript/typescript-linux-arm\": \"7.0.2\",","        \"@typescript/typescript-linux-arm64\": \"7.0.2\",","        \"@typescript/typescript-linux-loong64\": \"7.0.2\",","        \"@typescript/typescript-linux-mips64el\": \"7.0.2\",","        \"@typescript/typescript-linux-ppc64\": \"7.0.2\",","        \"@typescript/typescript-linux-riscv64\": \"7.0.2\",","        \"@typescript/typescript-linux-s390x\": \"7.0.2\",","        \"@typescript/typescript-linux-x64\": \"7.0.2\",","        \"@typescript/typescript-netbsd-arm64\": \"7.0.2\",","        \"@typescript/typescript-netbsd-x64\": \"7.0.2\",","        \"@typescript/typescript-openbsd-arm64\": \"7.0.2\",","        \"@typescript/typescript-openbsd-x64\": \"7.0.2\",","        \"@typescript/typescript-sunos-x64\": \"7.0.2\",","        \"@typescript/typescript-win32-arm64\": \"7.0.2\",","        \"@typescript/typescript-win32-x64\": \"7.0.2\"","    \"@typescript/typescript-aix-ppc64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz\",","      \"integrity\": \"sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==\",","      \"optional\": true","    \"@typescript/typescript-darwin-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==\",","      \"dev\": true,","      \"optional\": true","    \"@typescript/typescript-darwin-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==\",","      \"optional\": true","    \"@typescript/typescript-freebsd-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-freebsd-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-arm\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz\",","      \"integrity\": \"sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-loong64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz\",","      \"integrity\": \"sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-mips64el\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz\",","      \"integrity\": \"sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-ppc64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz\",","      \"integrity\": \"sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-riscv64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz\",","      \"integrity\": \"sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-s390x\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz\",","      \"integrity\": \"sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-linux-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-netbsd-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-netbsd-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-openbsd-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-openbsd-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-sunos-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-win32-arm64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz\",","      \"integrity\": \"sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==\",","      \"dev\": true,","      \"optional\": true","    },","    \"@typescript/typescript-win32-x64\": {","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz\",","      \"integrity\": \"sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==\",","      \"dev\": true,","      \"optional\": true","    },","      \"version\": \"1.2.0\",","      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.2.0.tgz\",","      \"integrity\": \"sha512-vKMMu3Tq0W8JdI6mSFPO2p3mzTn6+OPChz07769iOSZKeoInnDT/GByjJkHpHXtjtinEsxAkaAsyMzUnHCFU2A==\",","        \"litenvi-node\": \"1.2.0\"","      \"version\": \"7.0.2\",","      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz\",","      \"integrity\": \"sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==\",","      \"dev\": true,","      \"requires\": {","        \"@typescript/typescript-aix-ppc64\": \"7.0.2\",","        \"@typescript/typescript-darwin-arm64\": \"7.0.2\",","        \"@typescript/typescript-darwin-x64\": \"7.0.2\",","        \"@typescript/typescript-freebsd-arm64\": \"7.0.2\",","        \"@typescript/typescript-freebsd-x64\": \"7.0.2\",","        \"@typescript/typescript-linux-arm\": \"7.0.2\",","        \"@typescript/typescript-linux-arm64\": \"7.0.2\",","        \"@typescript/typescript-linux-loong64\": \"7.0.2\",","        \"@typescript/typescript-linux-mips64el\": \"7.0.2\",","        \"@typescript/typescript-linux-ppc64\": \"7.0.2\",","        \"@typescript/typescript-linux-riscv64\": \"7.0.2\",","        \"@typescript/typescript-linux-s390x\": \"7.0.2\",","        \"@typescript/typescript-linux-x64\": \"7.0.2\",","        \"@typescript/typescript-netbsd-arm64\": \"7.0.2\",","        \"@typescript/typescript-netbsd-x64\": \"7.0.2\",","        \"@typescript/typescript-openbsd-arm64\": \"7.0.2\",","        \"@typescript/typescript-openbsd-x64\": \"7.0.2\",","        \"@typescript/typescript-sunos-x64\": \"7.0.2\",","        \"@typescript/typescript-win32-arm64\": \"7.0.2\",","        \"@typescript/typescript-win32-x64\": \"7.0.2\"","      }"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"ctx","t":"{"},{"k":"ctx","t":"  \"name\": \"litenvi-node\","},{"k":"del","t":"  \"version\": \"1.2.0\","},{"k":"add","t":"  \"version\": \"1.3.0\","},{"k":"ctx","t":"  \"lockfileVersion\": 2,"},{"k":"ctx","t":"  \"requires\": true,"},{"k":"ctx","t":"  \"packages\": {"},{"k":"ctx","t":"    \"\": {"},{"k":"ctx","t":"      \"name\": \"litenvi-node\","},{"k":"del","t":"      \"version\": \"1.2.0\","},{"k":"add","t":"      \"version\": \"1.3.0\","},{"k":"ctx","t":"      \"license\": \"MIT\","},{"k":"ctx","t":"      \"dependencies\": {"},{"k":"ctx","t":"        \"@sinonjs/fake-timers\": \"15.4.0\","}]},{"start":19,"rows":[{"k":"ctx","t":"      \"devDependencies\": {"},{"k":"ctx","t":"        \"@playwright/test\": \"^1.64.1\","},{"k":"ctx","t":"        \"@types/node\": \"^26.6.12\","},{"k":"del","t":"        \"atb-eslint-plugin\": \"1.2.0\","},{"k":"add","t":"        \"atb-eslint-plugin\": \"1.3.0\","},{"k":"ctx","t":"        \"eslint\": \"9.39.4\","},{"k":"del","t":"        \"typescript\": \"^7.0.2\""},{"k":"add","t":"        \"tsx\": \"4.23.16\","},{"k":"add","t":"        \"typescript\": \"5.9.3\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"../atb-eslint-rules\": {"}]},{"start":48,"rows":[{"k":"ctx","t":"      \"dev\": true,"},{"k":"ctx","t":"      \"license\": \"ISC\""},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/aix-ppc64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"ppc64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"aix\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/android-arm\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"android\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/android-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"android\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/android-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"android\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/darwin-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"darwin\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/darwin-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"darwin\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/freebsd-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"freebsd\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/freebsd-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"freebsd\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-arm\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-ia32\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"ia32\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-loong64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"loong64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-mips64el\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"mips64el\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-ppc64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"ppc64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-riscv64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"riscv64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-s390x\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"s390x\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/linux-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"linux\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/netbsd-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"netbsd\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/netbsd-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"netbsd\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/openbsd-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"openbsd\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/openbsd-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"openbsd\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/openharmony-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"openharmony\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/sunos-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"sunos\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/win32-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"arm64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"win32\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/win32-ia32\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"ia32\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"win32\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/@esbuild/win32-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==\","},{"k":"add","t":"      \"cpu\": ["},{"k":"add","t":"        \"x64\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"win32\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"node_modules/@eslint-community/eslint-utils\": {"},{"k":"ctx","t":"      \"version\": \"4.10.1\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz\","}]},{"start":314,"rows":[{"k":"ctx","t":"        \"undici-types\": \"~8.9.0\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-aix-ppc64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"ppc64\""},{"k":"del","t":"      ],"},{"k":"add","t":"    \"node_modules/@typescript-eslint/scope-manager\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/scope-manager/-/scope-manager-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-fVu5Omrd3jeqeQLiB9f1YsuK/iHFOwb04bCtY4BSCLgjNbOD33ZdV6KyEqplHr+IlpgT0QTZ/iJ+wT7hvTx49Q==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"aix\""},{"k":"del","t":"      ],"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/visitor-keys\": \"8.55.0\""},{"k":"add","t":"      },"},{"k":"ctx","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-darwin-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm64\""},{"k":"del","t":"      ],"},{"k":"add","t":"    \"node_modules/@typescript-eslint/types\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/types/-/types-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-ujT0Je8GI5BJWi+/mMoR0wxwVEQaxM+pi30xuMiJETlX80OPovb2p9E8ss87gnSVtYXtJoU9U1Cowcr6w2FE0w==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"darwin\""},{"k":"del","t":"      ],"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"ctx","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-darwin-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"add","t":"    \"node_modules/@typescript-eslint/visitor-keys\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/visitor-keys/-/visitor-keys-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-AxNRwEie8Nn4eFS1FzDMJWIISMGoXMb037sgCBJ3UR6o0fQTzr2tqN9WT+DkWJPhIdQCfV7T6D387566VtnCJA==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"darwin\""},{"k":"del","t":"      ],"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"eslint-visitor-keys\": \"^4.2.1\""},{"k":"add","t":"      },"},{"k":"ctx","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-freebsd-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"freebsd\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-freebsd-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"freebsd\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-arm\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-loong64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"loong64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-mips64el\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"mips64el\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-ppc64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"ppc64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-riscv64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"riscv64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-s390x\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"s390x\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-linux-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"linux\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-netbsd-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"netbsd\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-netbsd-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"netbsd\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-openbsd-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"openbsd\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-openbsd-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"openbsd\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-sunos-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"sunos\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-win32-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"arm64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"win32\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"del","t":"    \"node_modules/@typescript/typescript-win32-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==\","},{"k":"del","t":"      \"cpu\": ["},{"k":"del","t":"        \"x64\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"license\": \"Apache-2.0\","},{"k":"del","t":"      \"optional\": true,"},{"k":"del","t":"      \"os\": ["},{"k":"del","t":"        \"win32\""},{"k":"del","t":"      ],"},{"k":"del","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      }"},{"k":"del","t":"    },"},{"k":"ctx","t":"    \"node_modules/acorn\": {"},{"k":"ctx","t":"      \"version\": \"8.19.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/acorn/-/acorn-8.19.0.tgz\","}]},{"start":718,"rows":[{"k":"ctx","t":"      \"license\": \"Python-2.0\""},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"node_modules/atb-eslint-plugin\": {"},{"k":"del","t":"      \"version\": \"1.2.0\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.2.0.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-vKMMu3Tq0W8JdI6mSFPO2p3mzTn6+OPChz07769iOSZKeoInnDT/GByjJkHpHXtjtinEsxAkaAsyMzUnHCFU2A==\","},{"k":"add","t":"      \"version\": \"1.3.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.3.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-PVxSm6ZcoVm9F/vgu0PbXRRApYCApJsDZ9FNf81LTsXQm5eS/5VVtZrldEfUkYW4yG7ICzwv3Wr26QGVSAH27Q==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"ctx","t":"      \"license\": \"MIT\","},{"k":"ctx","t":"      \"dependencies\": {"},{"k":"ctx","t":"        \"eslint-plugin-package-json\": \"0.91.2\","},{"k":"ctx","t":"        \"globals\": \"17.14.0\","},{"k":"del","t":"        \"litenvi-node\": \"1.2.0\""},{"k":"add","t":"        \"litenvi-node\": \"1.2.0\","},{"k":"add","t":"        \"typescript\": \"5.9.3\","},{"k":"add","t":"        \"typescript-eslint\": \"8.55.0\""},{"k":"ctx","t":"      },"},{"k":"ctx","t":"      \"engines\": {"},{"k":"ctx","t":"        \"node\": \">=22.12.0\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/eslint-plugin\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-1y/MVSz0NglV1ijHC8OT49mPJ4qhPYjiK08YUQVbIOyu+5k862LKUHFkpKHWu//zmr7hDR2rhwUm6gnCGNmGBQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@eslint-community/regexpp\": \"^4.12.2\","},{"k":"add","t":"        \"@typescript-eslint/scope-manager\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/type-utils\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/utils\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/visitor-keys\": \"8.55.0\","},{"k":"add","t":"        \"ignore\": \"^7.0.5\","},{"k":"add","t":"        \"natural-compare\": \"^1.4.0\","},{"k":"add","t":"        \"ts-api-utils\": \"^2.4.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/parser\": \"^8.55.0\","},{"k":"add","t":"        \"eslint\": \"^8.57.0 || ^9.0.0\","},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/parser\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/parser/-/parser-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-4z2nCSBfVIMnbuu8uinj+f0o4qOeggYJLbjpPHka3KH1om7e+H9yLKTYgksTaHcGco+NClhhY2vyO3HsMH1RGw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/scope-manager\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/typescript-estree\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/visitor-keys\": \"8.55.0\","},{"k":"add","t":"        \"debug\": \"^4.4.3\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"eslint\": \"^8.57.0 || ^9.0.0\","},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/project-service\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/project-service/-/project-service-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-zRcVVPFUYWa3kNnjaZGXSu3xkKV1zXy8M4nO/pElzQhFweb7PPtluDLQtKArEOGmjXoRjnUZ29NjOiF0eCDkcQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/tsconfig-utils\": \"^8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/types\": \"^8.55.0\","},{"k":"add","t":"        \"debug\": \"^4.4.3\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/tsconfig-utils\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-1R9cXqY7RQd7WuqSN47PK9EDpgFUK3VqdmbYrvWJZYDd0cavROGn+74ktWBlmJ13NXUQKlZ/iAEQHI/V0kKe0Q==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/type-utils\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/type-utils/-/type-utils-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-x1iH2unH4qAt6I37I2CGlsNs+B9WGxurP2uyZLRz6UJoZWDBx9cJL1xVN/FiOmHEONEg6RIufdvyT0TEYIgC5g==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/typescript-estree\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/utils\": \"8.55.0\","},{"k":"add","t":"        \"debug\": \"^4.4.3\","},{"k":"add","t":"        \"ts-api-utils\": \"^2.4.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"eslint\": \"^8.57.0 || ^9.0.0\","},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/typescript-estree\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/typescript-estree/-/typescript-estree-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-EwrH67bSWdx/3aRQhCoxDaHM+CrZjotc2UCCpEDVqfCE+7OjKAGWNY2HsCSTEVvWH2clYQK8pdeLp42EVs+xQw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/project-service\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/tsconfig-utils\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/visitor-keys\": \"8.55.0\","},{"k":"add","t":"        \"debug\": \"^4.4.3\","},{"k":"add","t":"        \"minimatch\": \"^9.0.5\","},{"k":"add","t":"        \"semver\": \"^7.7.3\","},{"k":"add","t":"        \"tinyglobby\": \"^0.2.15\","},{"k":"add","t":"        \"ts-api-utils\": \"^2.4.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/@typescript-eslint/utils\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/utils/-/utils-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-BqZEsnPGdYpgyEIkDC1BadNY8oMwckftxBT+C8W0g1iKPdeqKZBtTfnvcq0nf60u7MkjFO8RBvpRGZBPw4L2ow==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@eslint-community/eslint-utils\": \"^4.9.1\","},{"k":"add","t":"        \"@typescript-eslint/scope-manager\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/typescript-estree\": \"8.55.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"eslint\": \"^8.57.0 || ^9.0.0\","},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/brace-expansion\": {"},{"k":"add","t":"      \"version\": \"2.1.8\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/brace-expansion/-/brace-expansion-2.1.8.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"balanced-match\": \"^1.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"node_modules/atb-eslint-plugin/node_modules/globals\": {"},{"k":"ctx","t":"      \"version\": \"17.14.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmjs.org/globals/-/globals-17.14.0.tgz\","}]},{"start":745,"rows":[{"k":"ctx","t":"        \"url\": \"https://github.com/sponsors/sindresorhus\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/ignore\": {"},{"k":"add","t":"      \"version\": \"7.0.18\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/ignore/-/ignore-7.0.18.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">= 4\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/minimatch\": {"},{"k":"add","t":"      \"version\": \"9.0.9\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"ISC\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"brace-expansion\": \"^2.0.2\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=16 || 14 >=14.17\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"url\": \"https://github.com/sponsors/isaacs\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/atb-eslint-plugin/node_modules/typescript-eslint\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/typescript-eslint/-/typescript-eslint-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-HE4wj+r5lmDVS9gdaN0/+iqNvPZwGfnJ5lZuz7s5vLlg9ODw0bIiiETaios9LvFI1U94/VBXGm3CB2Y5cNFMpw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/eslint-plugin\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/parser\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/typescript-estree\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/utils\": \"8.55.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^18.18.0 || ^20.9.0 || >=21.1.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"funding\": {"},{"k":"add","t":"        \"type\": \"opencollective\","},{"k":"add","t":"        \"url\": \"https://opencollective.com/typescript-eslint\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"eslint\": \"^8.57.0 || ^9.0.0\","},{"k":"add","t":"        \"typescript\": \">=4.8.4 <6.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"node_modules/balanced-match\": {"},{"k":"ctx","t":"      \"version\": \"1.0.2\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/balanced-match/-/balanced-match-1.0.2.tgz\","}]},{"start":896,"rows":[{"k":"ctx","t":"        \"node\": \">=0.3.1\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"node_modules/esbuild\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"hasInstallScript\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"bin\": {"},{"k":"add","t":"        \"esbuild\": \"bin/esbuild\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"optionalDependencies\": {"},{"k":"add","t":"        \"@esbuild/aix-ppc64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/android-arm\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/android-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/android-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/darwin-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/darwin-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/freebsd-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/freebsd-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-arm\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-ia32\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-loong64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-mips64el\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-ppc64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-riscv64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-s390x\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/netbsd-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/netbsd-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/openbsd-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/openbsd-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/openharmony-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/sunos-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/win32-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/win32-ia32\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/win32-x64\": \"0.28.2\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"node_modules/escape-string-regexp\": {"},{"k":"ctx","t":"      \"version\": \"4.0.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz\","}]},{"start":1198,"rows":[{"k":"ctx","t":"      \"dev\": true,"},{"k":"ctx","t":"      \"license\": \"ISC\""},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"node_modules/fsevents\": {"},{"k":"add","t":"      \"version\": \"2.3.3\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"hasInstallScript\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"optional\": true,"},{"k":"add","t":"      \"os\": ["},{"k":"add","t":"        \"darwin\""},{"k":"add","t":"      ],"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \"^8.16.0 || ^10.6.0 || >=11.0.0\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"node_modules/git-hooks-list\": {"},{"k":"ctx","t":"      \"version\": \"4.2.1\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmjs.org/git-hooks-list/-/git-hooks-list-4.2.1.tgz\","}]},{"start":1882,"rows":[{"k":"ctx","t":"        \"url\": \"https://github.com/sponsors/SuperchupuDev\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"node_modules/ts-api-utils\": {"},{"k":"add","t":"      \"version\": \"2.5.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18.12\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"peerDependencies\": {"},{"k":"add","t":"        \"typescript\": \">=4.8.4\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"add","t":"    \"node_modules/tsx\": {"},{"k":"add","t":"      \"version\": \"4.23.16\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/tsx/-/tsx-4.23.16.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"license\": \"MIT\","},{"k":"add","t":"      \"dependencies\": {"},{"k":"add","t":"        \"esbuild\": \"~0.28.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"bin\": {"},{"k":"add","t":"        \"tsx\": \"dist/cli.mjs\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"engines\": {"},{"k":"add","t":"        \"node\": \">=18.0.0\""},{"k":"add","t":"      },"},{"k":"add","t":"      \"optionalDependencies\": {"},{"k":"add","t":"        \"fsevents\": \"~2.3.3\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"node_modules/type-check\": {"},{"k":"ctx","t":"      \"version\": \"0.4.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/type-check/-/type-check-0.4.0.tgz\","}]},{"start":1904,"rows":[{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"node_modules/typescript\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==\","},{"k":"add","t":"      \"version\": \"5.9.3\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"ctx","t":"      \"license\": \"Apache-2.0\","},{"k":"ctx","t":"      \"bin\": {"},{"k":"del","t":"        \"tsc\": \"bin/tsc\""},{"k":"add","t":"        \"tsc\": \"bin/tsc\","},{"k":"add","t":"        \"tsserver\": \"bin/tsserver\""},{"k":"ctx","t":"      },"},{"k":"ctx","t":"      \"engines\": {"},{"k":"del","t":"        \"node\": \">=16.20.0\""},{"k":"del","t":"      },"},{"k":"del","t":"      \"optionalDependencies\": {"},{"k":"del","t":"        \"@typescript/typescript-aix-ppc64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-darwin-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-darwin-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-freebsd-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-freebsd-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-arm\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-loong64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-mips64el\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-ppc64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-riscv64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-s390x\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-netbsd-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-netbsd-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-openbsd-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-openbsd-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-sunos-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-win32-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-win32-x64\": \"7.0.2\""},{"k":"add","t":"        \"node\": \">=14.17\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"node_modules/undici-types\": {"}]},{"start":2023,"rows":[{"k":"ctx","t":"      \"integrity\": \"sha512-XziG37d1GILC6KDfGyormXDGXra8yGhJ5ux/QqhQZ0HtDrJ6pzxjVeZDtI1ikfnOMrPju5WkmnmRL4OujOVPLA==\","},{"k":"ctx","t":"      \"dev\": true"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"@esbuild/aix-ppc64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/android-arm\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm/-/android-arm-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/android-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/android-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/android-x64/-/android-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/darwin-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/darwin-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/freebsd-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/freebsd-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-arm\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-ia32\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-loong64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-mips64el\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-ppc64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-riscv64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-s390x\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/linux-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/netbsd-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/netbsd-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/openbsd-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/openbsd-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/openharmony-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/sunos-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/win32-arm64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/win32-ia32\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"add","t":"    \"@esbuild/win32-x64\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"@eslint-community/eslint-utils\": {"},{"k":"ctx","t":"      \"version\": \"4.10.1\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz\","}]},{"start":2198,"rows":[{"k":"ctx","t":"        \"undici-types\": \"~8.9.0\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-aix-ppc64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==\","},{"k":"add","t":"    \"@typescript-eslint/scope-manager\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/scope-manager/-/scope-manager-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-fVu5Omrd3jeqeQLiB9f1YsuK/iHFOwb04bCtY4BSCLgjNbOD33ZdV6KyEqplHr+IlpgT0QTZ/iJ+wT7hvTx49Q==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"add","t":"      \"requires\": {"},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"@typescript-eslint/visitor-keys\": \"8.55.0\""},{"k":"add","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-darwin-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"add","t":"    \"@typescript-eslint/types\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/types/-/types-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-ujT0Je8GI5BJWi+/mMoR0wxwVEQaxM+pi30xuMiJETlX80OPovb2p9E8ss87gnSVtYXtJoU9U1Cowcr6w2FE0w==\","},{"k":"add","t":"      \"dev\": true"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-darwin-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==\","},{"k":"add","t":"    \"@typescript-eslint/visitor-keys\": {"},{"k":"add","t":"      \"version\": \"8.55.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/visitor-keys/-/visitor-keys-8.55.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-AxNRwEie8Nn4eFS1FzDMJWIISMGoXMb037sgCBJ3UR6o0fQTzr2tqN9WT+DkWJPhIdQCfV7T6D387566VtnCJA==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"add","t":"      \"requires\": {"},{"k":"add","t":"        \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"        \"eslint-visitor-keys\": \"^4.2.1\""},{"k":"add","t":"      }"},{"k":"ctx","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-freebsd-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-freebsd-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-arm\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-loong64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-mips64el\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-ppc64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-riscv64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-s390x\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-linux-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-netbsd-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-netbsd-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-openbsd-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-openbsd-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-sunos-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-win32-arm64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"del","t":"    \"@typescript/typescript-win32-x64\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"optional\": true"},{"k":"del","t":"    },"},{"k":"ctx","t":"    \"acorn\": {"},{"k":"ctx","t":"      \"version\": \"8.19.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/acorn/-/acorn-8.19.0.tgz\","}]},{"start":2379,"rows":[{"k":"ctx","t":"      \"dev\": true"},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"atb-eslint-plugin\": {"},{"k":"del","t":"      \"version\": \"1.2.0\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.2.0.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-vKMMu3Tq0W8JdI6mSFPO2p3mzTn6+OPChz07769iOSZKeoInnDT/GByjJkHpHXtjtinEsxAkaAsyMzUnHCFU2A==\","},{"k":"add","t":"      \"version\": \"1.3.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/atb-eslint-plugin/-/atb-eslint-plugin-1.3.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-PVxSm6ZcoVm9F/vgu0PbXRRApYCApJsDZ9FNf81LTsXQm5eS/5VVtZrldEfUkYW4yG7ICzwv3Wr26QGVSAH27Q==\","},{"k":"ctx","t":"      \"dev\": true,"},{"k":"ctx","t":"      \"requires\": {"},{"k":"ctx","t":"        \"eslint-plugin-package-json\": \"0.91.2\","},{"k":"ctx","t":"        \"globals\": \"17.14.0\","},{"k":"del","t":"        \"litenvi-node\": \"1.2.0\""},{"k":"add","t":"        \"litenvi-node\": \"1.2.0\","},{"k":"add","t":"        \"typescript\": \"5.9.3\","},{"k":"add","t":"        \"typescript-eslint\": \"8.55.0\""},{"k":"ctx","t":"      },"},{"k":"ctx","t":"      \"dependencies\": {"},{"k":"add","t":"        \"@typescript-eslint/eslint-plugin\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-1y/MVSz0NglV1ijHC8OT49mPJ4qhPYjiK08YUQVbIOyu+5k862LKUHFkpKHWu//zmr7hDR2rhwUm6gnCGNmGBQ==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@eslint-community/regexpp\": \"^4.12.2\","},{"k":"add","t":"            \"@typescript-eslint/scope-manager\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/type-utils\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/utils\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/visitor-keys\": \"8.55.0\","},{"k":"add","t":"            \"ignore\": \"^7.0.5\","},{"k":"add","t":"            \"natural-compare\": \"^1.4.0\","},{"k":"add","t":"            \"ts-api-utils\": \"^2.4.0\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"@typescript-eslint/parser\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/parser/-/parser-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-4z2nCSBfVIMnbuu8uinj+f0o4qOeggYJLbjpPHka3KH1om7e+H9yLKTYgksTaHcGco+NClhhY2vyO3HsMH1RGw==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@typescript-eslint/scope-manager\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/typescript-estree\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/visitor-keys\": \"8.55.0\","},{"k":"add","t":"            \"debug\": \"^4.4.3\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"@typescript-eslint/project-service\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/project-service/-/project-service-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-zRcVVPFUYWa3kNnjaZGXSu3xkKV1zXy8M4nO/pElzQhFweb7PPtluDLQtKArEOGmjXoRjnUZ29NjOiF0eCDkcQ==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@typescript-eslint/tsconfig-utils\": \"^8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/types\": \"^8.55.0\","},{"k":"add","t":"            \"debug\": \"^4.4.3\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"@typescript-eslint/tsconfig-utils\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-1R9cXqY7RQd7WuqSN47PK9EDpgFUK3VqdmbYrvWJZYDd0cavROGn+74ktWBlmJ13NXUQKlZ/iAEQHI/V0kKe0Q==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {}"},{"k":"add","t":"        },"},{"k":"add","t":"        \"@typescript-eslint/type-utils\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/type-utils/-/type-utils-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-x1iH2unH4qAt6I37I2CGlsNs+B9WGxurP2uyZLRz6UJoZWDBx9cJL1xVN/FiOmHEONEg6RIufdvyT0TEYIgC5g==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/typescript-estree\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/utils\": \"8.55.0\","},{"k":"add","t":"            \"debug\": \"^4.4.3\","},{"k":"add","t":"            \"ts-api-utils\": \"^2.4.0\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"@typescript-eslint/typescript-estree\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/typescript-estree/-/typescript-estree-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-EwrH67bSWdx/3aRQhCoxDaHM+CrZjotc2UCCpEDVqfCE+7OjKAGWNY2HsCSTEVvWH2clYQK8pdeLp42EVs+xQw==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@typescript-eslint/project-service\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/tsconfig-utils\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/visitor-keys\": \"8.55.0\","},{"k":"add","t":"            \"debug\": \"^4.4.3\","},{"k":"add","t":"            \"minimatch\": \"^9.0.5\","},{"k":"add","t":"            \"semver\": \"^7.7.3\","},{"k":"add","t":"            \"tinyglobby\": \"^0.2.15\","},{"k":"add","t":"            \"ts-api-utils\": \"^2.4.0\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"@typescript-eslint/utils\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/@typescript-eslint/utils/-/utils-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-BqZEsnPGdYpgyEIkDC1BadNY8oMwckftxBT+C8W0g1iKPdeqKZBtTfnvcq0nf60u7MkjFO8RBvpRGZBPw4L2ow==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@eslint-community/eslint-utils\": \"^4.9.1\","},{"k":"add","t":"            \"@typescript-eslint/scope-manager\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/types\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/typescript-estree\": \"8.55.0\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"brace-expansion\": {"},{"k":"add","t":"          \"version\": \"2.1.8\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/brace-expansion/-/brace-expansion-2.1.8.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"balanced-match\": \"^1.0.0\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"ctx","t":"        \"globals\": {"},{"k":"ctx","t":"          \"version\": \"17.14.0\","},{"k":"ctx","t":"          \"resolved\": \"https://registry.npmjs.org/globals/-/globals-17.14.0.tgz\","},{"k":"ctx","t":"          \"integrity\": \"sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==\","},{"k":"ctx","t":"          \"dev\": true"},{"k":"add","t":"        },"},{"k":"add","t":"        \"ignore\": {"},{"k":"add","t":"          \"version\": \"7.0.18\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/ignore/-/ignore-7.0.18.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==\","},{"k":"add","t":"          \"dev\": true"},{"k":"add","t":"        },"},{"k":"add","t":"        \"minimatch\": {"},{"k":"add","t":"          \"version\": \"9.0.9\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/minimatch/-/minimatch-9.0.9.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"brace-expansion\": \"^2.0.2\""},{"k":"add","t":"          }"},{"k":"add","t":"        },"},{"k":"add","t":"        \"typescript-eslint\": {"},{"k":"add","t":"          \"version\": \"8.55.0\","},{"k":"add","t":"          \"resolved\": \"https://registry.npmmirror.com/typescript-eslint/-/typescript-eslint-8.55.0.tgz\","},{"k":"add","t":"          \"integrity\": \"sha512-HE4wj+r5lmDVS9gdaN0/+iqNvPZwGfnJ5lZuz7s5vLlg9ODw0bIiiETaios9LvFI1U94/VBXGm3CB2Y5cNFMpw==\","},{"k":"add","t":"          \"dev\": true,"},{"k":"add","t":"          \"requires\": {"},{"k":"add","t":"            \"@typescript-eslint/eslint-plugin\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/parser\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/typescript-estree\": \"8.55.0\","},{"k":"add","t":"            \"@typescript-eslint/utils\": \"8.55.0\""},{"k":"add","t":"          }"},{"k":"ctx","t":"        }"},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"}]},{"start":2496,"rows":[{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/diff/-/diff-9.0.0.tgz\","},{"k":"ctx","t":"      \"integrity\": \"sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==\""},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"esbuild\": {"},{"k":"add","t":"      \"version\": \"0.28.2\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/esbuild/-/esbuild-0.28.2.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"requires\": {"},{"k":"add","t":"        \"@esbuild/aix-ppc64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/android-arm\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/android-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/android-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/darwin-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/darwin-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/freebsd-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/freebsd-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-arm\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-ia32\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-loong64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-mips64el\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-ppc64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-riscv64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-s390x\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/linux-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/netbsd-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/netbsd-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/openbsd-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/openbsd-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/openharmony-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/sunos-x64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/win32-arm64\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/win32-ia32\": \"0.28.2\","},{"k":"add","t":"        \"@esbuild/win32-x64\": \"0.28.2\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"escape-string-regexp\": {"},{"k":"ctx","t":"      \"version\": \"4.0.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz\","}]},{"start":2686,"rows":[{"k":"ctx","t":"      \"integrity\": \"sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==\","},{"k":"ctx","t":"      \"dev\": true"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"fsevents\": {"},{"k":"add","t":"      \"version\": \"2.3.3\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/fsevents/-/fsevents-2.3.3.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"optional\": true"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"git-hooks-list\": {"},{"k":"ctx","t":"      \"version\": \"4.2.1\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmjs.org/git-hooks-list/-/git-hooks-list-4.2.1.tgz\","}]},{"start":3129,"rows":[{"k":"ctx","t":"        \"picomatch\": \"^4.0.4\""},{"k":"ctx","t":"      }"},{"k":"ctx","t":"    },"},{"k":"add","t":"    \"ts-api-utils\": {"},{"k":"add","t":"      \"version\": \"2.5.0\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"requires\": {}"},{"k":"add","t":"    },"},{"k":"add","t":"    \"tsx\": {"},{"k":"add","t":"      \"version\": \"4.23.16\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/tsx/-/tsx-4.23.16.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==\","},{"k":"add","t":"      \"dev\": true,"},{"k":"add","t":"      \"requires\": {"},{"k":"add","t":"        \"esbuild\": \"~0.28.0\","},{"k":"add","t":"        \"fsevents\": \"~2.3.3\""},{"k":"add","t":"      }"},{"k":"add","t":"    },"},{"k":"ctx","t":"    \"type-check\": {"},{"k":"ctx","t":"      \"version\": \"0.4.0\","},{"k":"ctx","t":"      \"resolved\": \"https://registry.npmmirror.com/type-check/-/type-check-0.4.0.tgz\","}]},{"start":3144,"rows":[{"k":"ctx","t":"      \"integrity\": \"sha512-0fr/mIH1dlO+x7TlcMy+bIDqKPsw/70tVyeHW787goQjhmqaZe10uwLujubK9q9Lg6Fiho1KUKDYz0Z7k7g5/g==\""},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"typescript\": {"},{"k":"del","t":"      \"version\": \"7.0.2\","},{"k":"del","t":"      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz\","},{"k":"del","t":"      \"integrity\": \"sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==\","},{"k":"del","t":"      \"dev\": true,"},{"k":"del","t":"      \"requires\": {"},{"k":"del","t":"        \"@typescript/typescript-aix-ppc64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-darwin-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-darwin-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-freebsd-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-freebsd-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-arm\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-loong64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-mips64el\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-ppc64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-riscv64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-s390x\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-linux-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-netbsd-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-netbsd-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-openbsd-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-openbsd-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-sunos-x64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-win32-arm64\": \"7.0.2\","},{"k":"del","t":"        \"@typescript/typescript-win32-x64\": \"7.0.2\""},{"k":"del","t":"      }"},{"k":"add","t":"      \"version\": \"5.9.3\","},{"k":"add","t":"      \"resolved\": \"https://registry.npmmirror.com/typescript/-/typescript-5.9.3.tgz\","},{"k":"add","t":"      \"integrity\": \"sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==\","},{"k":"add","t":"      \"dev\": true"},{"k":"ctx","t":"    },"},{"k":"ctx","t":"    \"undici-types\": {"},{"k":"ctx","t":"      \"version\": \"8.9.0\","}]}]}},{"path":"package.json","status":"M","lines":{"added":["  \"version\": \"1.3.0\",","    \"test\": \"node --import tsx --test \\\"scripts/tests/**/*.test.mjs\\\" \\\"scripts/tests/**/*.test.ts\\\"\",","    \"test:coverage\": \"node --import tsx --test --experimental-test-coverage \\\"scripts/tests/**/*.test.mjs\\\" \\\"scripts/tests/**/*.test.ts\\\"\",","    \"atb-eslint-plugin\": \"1.3.0\",","    \"tsx\": \"4.23.16\",","    \"typescript\": \"5.9.3\"","  },","  \"overrides\": {}"],"removed":["  \"version\": \"1.2.0\",","    \"test\": \"node --test \\\"scripts/tests/**/*.test.mjs\\\"\",","    \"test:coverage\": \"node --test --experimental-test-coverage \\\"scripts/tests/**/*.test.mjs\\\"\",","    \"atb-eslint-plugin\": \"1.2.0\",","    \"typescript\": \"^7.0.2\"","  }"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"ctx","t":"{"},{"k":"ctx","t":"  \"name\": \"litenvi-node\","},{"k":"del","t":"  \"version\": \"1.2.0\","},{"k":"add","t":"  \"version\": \"1.3.0\","},{"k":"ctx","t":"  \"description\": \"可切换的 Node 与浏览器环境门面：文件系统、进程、Git、HTTP、时钟和 Playwright，测试通过 lite-* 组件装配内存环境。\","},{"k":"ctx","t":"  \"type\": \"module\","},{"k":"ctx","t":"  \"exports\": {"}]},{"start":14,"rows":[{"k":"ctx","t":"    \"FEATURE.md\""},{"k":"ctx","t":"  ],"},{"k":"ctx","t":"  \"scripts\": {"},{"k":"del","t":"    \"test\": \"node --test \\\"scripts/tests/**/*.test.mjs\\\"\","},{"k":"add","t":"    \"test\": \"node --import tsx --test \\\"scripts/tests/**/*.test.mjs\\\" \\\"scripts/tests/**/*.test.ts\\\"\","},{"k":"ctx","t":"    \"pretest\": \"npm run lint\","},{"k":"del","t":"    \"test:coverage\": \"node --test --experimental-test-coverage \\\"scripts/tests/**/*.test.mjs\\\"\","},{"k":"add","t":"    \"test:coverage\": \"node --import tsx --test --experimental-test-coverage \\\"scripts/tests/**/*.test.mjs\\\" \\\"scripts/tests/**/*.test.ts\\\"\","},{"k":"ctx","t":"    \"lint\": \"eslint . --max-warnings 0\""},{"k":"ctx","t":"  },"},{"k":"ctx","t":"  \"license\": \"MIT\","}]},{"start":38,"rows":[{"k":"ctx","t":"  \"devDependencies\": {"},{"k":"ctx","t":"    \"@playwright/test\": \"^1.64.1\","},{"k":"ctx","t":"    \"@types/node\": \"^26.6.12\","},{"k":"del","t":"    \"atb-eslint-plugin\": \"1.2.0\","},{"k":"add","t":"    \"atb-eslint-plugin\": \"1.3.0\","},{"k":"ctx","t":"    \"eslint\": \"9.39.4\","},{"k":"del","t":"    \"typescript\": \"^7.0.2\""},{"k":"del","t":"  }"},{"k":"add","t":"    \"tsx\": \"4.23.16\","},{"k":"add","t":"    \"typescript\": \"5.9.3\""},{"k":"add","t":"  },"},{"k":"add","t":"  \"overrides\": {}"},{"k":"ctx","t":"}"}]}]},"deps":{"added":[{"name":"tsx","version":"4.23.16","section":"devDependencies"}],"changed":[{"name":"atb-eslint-plugin","section":"devDependencies","from":"1.2.0","to":"1.3.0"},{"name":"typescript","section":"devDependencies","from":"^7.0.2","to":"5.9.3"}],"removed":[]}}],"tests":[],"api":[],"docs":[{"path":"agent-team-board/data/requirements/REQ-20261218-001/README.md","status":"M","lines":{"added":["- 状态：accepted（已接受）","## 背景","## 痛点","发布前需要核对 dev 上的包版本、各语言发布文档与本版实际合入范围。仅升级版本号会遗漏版本说明，逐份核对后还需留下结论，供人工复查。","","## 规格","","- 人工确认本单将 atb-eslint-plugin 从 1.2.0 升到 1.3.0，继续采用 .test.ts。插件使用 typescript-eslint 8.55.0 与 TypeScript 5.9.3，仓库测试工具链同步使用 5.9.3，避免共享的 ts-api-utils 加载不兼容的 TypeScript 7。tsx 提供 Node 22 的 TypeScript 测试加载。","","### 可执行验收规格","- SPEC-01 当 1.3.0 发布计划进入首次检查时，在 dev 更新项目自有版本字段。package.json、package-lock.json 顶层及 packages[\"\"] 的版本均为 1.3.0，存在的插件清单也使用 1.3.0，除人工确认升级的 atb-eslint-plugin 及其所需工具链依赖外，其他依赖自身的锁定版本保持原值，并能在 dev 上找到对应提交。","","## 人工发布检查清单","","- 以本次列明的四项已合入条目为范围，逐份核对发布文档及语言变体。CHANGELOG 各既有语言版本含 1.3.0 小节，变更内容可追溯至本版已合入条目；需要优化的文档与其对应翻译同步更新。","- 逐份核对时如发现约定的发布文档缺失，在本次发布检查中补建。LICENSE.md 缺失时按 MIT 准备。","- 完成版本与文档核对后，在本条目的 test-report.md 记录第 1 次检查、四项合入依据及逐份文档的处理结论，供人工复核。","","### 界面展示","","本次仅核对发布产物，翻译沿用现有流程，不涉及界面改动。"],"removed":["- 状态：submitted（待人工接受）","## 描述","## 发布检查（第 1 次）","## 验收标准","- [ ] （待补充）"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"ctx","t":"# REQ-20261218-001 1.3.0 发布检查第 1 次"},{"k":"ctx","t":""},{"k":"del","t":"- 状态：submitted（待人工接受）"},{"k":"add","t":"- 状态：accepted（已接受）"},{"k":"ctx","t":"- 创建：2026-12-18T07:39:14.804Z"},{"k":"ctx","t":""},{"k":"del","t":"## 描述"},{"k":"add","t":"## 背景"},{"k":"ctx","t":""},{"k":"ctx","t":"本需求由看板在版本从不稳定变为稳定时自动创建，是发布前的例行检查：人工接受后交 AI 开发按说明执行，处理结论写进本需求的 test-report.md，便于人工核对。"},{"k":"ctx","t":""},{"k":"del","t":"## 发布检查（第 1 次）"},{"k":"add","t":"## 痛点"},{"k":"ctx","t":""},{"k":"add","t":"发布前需要核对 dev 上的包版本、各语言发布文档与本版实际合入范围。仅升级版本号会遗漏版本说明，逐份核对后还需留下结论，供人工复查。"},{"k":"add","t":""},{"k":"add","t":"## 规格"},{"k":"add","t":""},{"k":"ctx","t":"- 版本计划：BLD-20261218-001 · 1.3.0"},{"k":"ctx","t":"- 本次是第 1 次发布检查。"},{"k":"ctx","t":"- 依据当前已合入条目（4 个）：REQ-20261214-001（atb-eslint-plugin 依赖升级到 1.2.0）、REQ-20261215-001（内存 Git 支持 commit --amend --no-edit）、REQ-20261215-002（为 lite-* 门面补 TypeScript 类型声明）、REQ-20261217-002（lite-timer 增加查询：当前有几个虚拟定时器在等待）"},{"k":"ctx","t":""},{"k":"ctx","t":"### 一、把版本号写入 dev 并提交"},{"k":"ctx","t":""},{"k":"add","t":"- 人工确认本单将 atb-eslint-plugin 从 1.2.0 升到 1.3.0，继续采用 .test.ts。插件使用 typescript-eslint 8.55.0 与 TypeScript 5.9.3，仓库测试工具链同步使用 5.9.3，避免共享的 ts-api-utils 加载不兼容的 TypeScript 7。tsx 提供 Node 22 的 TypeScript 测试加载。"},{"k":"add","t":""},{"k":"ctx","t":"- 把版本号 1.3.0 写入项目里所有带版本字段的位置（package.json、package-lock.json、存在的插件清单等），并提交到 dev 分支。"},{"k":"ctx","t":""},{"k":"ctx","t":"### 二、逐份核对发布文档是否需要优化"}]},{"start":28,"rows":[{"k":"ctx","t":""},{"k":"ctx","t":"- 开发完成后在本需求 test-report.md 写明：本次是第几次、依据了哪些条目或 Bug、每份文档的处理结论。"},{"k":"ctx","t":""},{"k":"del","t":"## 验收标准"},{"k":"add","t":"### 可执行验收规格"},{"k":"ctx","t":""},{"k":"del","t":"- [ ] （待补充）"},{"k":"add","t":"- SPEC-01 当 1.3.0 发布计划进入首次检查时，在 dev 更新项目自有版本字段。package.json、package-lock.json 顶层及 packages[\"\"] 的版本均为 1.3.0，存在的插件清单也使用 1.3.0，除人工确认升级的 atb-eslint-plugin 及其所需工具链依赖外，其他依赖自身的锁定版本保持原值，并能在 dev 上找到对应提交。"},{"k":"add","t":""},{"k":"add","t":"## 人工发布检查清单"},{"k":"add","t":""},{"k":"add","t":"- 以本次列明的四项已合入条目为范围，逐份核对发布文档及语言变体。CHANGELOG 各既有语言版本含 1.3.0 小节，变更内容可追溯至本版已合入条目；需要优化的文档与其对应翻译同步更新。"},{"k":"add","t":"- 逐份核对时如发现约定的发布文档缺失，在本次发布检查中补建。LICENSE.md 缺失时按 MIT 准备。"},{"k":"add","t":"- 完成版本与文档核对后，在本条目的 test-report.md 记录第 1 次检查、四项合入依据及逐份文档的处理结论，供人工复核。"},{"k":"add","t":""},{"k":"add","t":"### 界面展示"},{"k":"add","t":""},{"k":"add","t":"本次仅核对发布产物，翻译沿用现有流程，不涉及界面改动。"}]}]}},{"path":"agent-team-board/data/requirements/REQ-20261218-001/design.md","status":"M","lines":{"added":["# 设计 · REQ-20261218-001","第 1 次发布检查基于 REQ-20261214-001、REQ-20261215-001、REQ-20261215-002、REQ-20261217-002。项目包清单和锁文件的自有版本已同步为 1.3.0。ESLint 插件升级到 1.3.0，并沿用分析阶段的 TypeScript 5.9.3 与 tsx。默认测试和覆盖率入口都包含 .test.ts。","| 发布文档 | 中英文核对结论 |","| --- | --- |","| README | 更新本版变化 |","| GUIDE | 更新本版导读，保留 1.2.0 历史说明 |","| CHANGELOG | 增补 1.3.0 记录 |","| FEATURES | 更新 1.3.0 功能概览 |","| AGENTS | 现有模块地图已含定时器计数 |","| DESIGN | 补建中英设计概览 |","| LICENSE | 现有 MIT 正文适用 |","全仓 ESLint 通过。关联 config 与环境测试共 203 项通过。由 ATB 合回后发起项目全量测试。"],"removed":["# 设计 — REQ-20261218-001 1.3.0 发布检查第 1 次","> 由 Agent 在 /dev 开发前补充，人可随时批注。","## 背景","## 方案","","（技术选型、接口设计、影响面）","","**开源选型（REQ-20260909-015）**：动手自研前先评估是否有成熟、维护中的开源库，优先复用——以依赖方式引入","（Node/Web 项目走 npm，Apple 平台走 SPM / CocoaPods），禁止复制开源库源码进项目仓库；仅当库无包分发渠道","且确需使用时才允许 vendor（内嵌源码），须在 licenses.md 标注复制范围与原因。License 只用开源友好白名单：","MIT / Apache-2.0 / BSD-2-Clause / BSD-3-Clause / ISC / 0BSD / Unlicense；GPL / LGPL / AGPL / SSPL 等","强传染许可及 License 不明的库禁止引入。自研须写明理由（三选一）：引用了哪些库 / 无合适库的原因 /","引入成本高于自研的原因。引入开源库须在条目目录维护 licenses.md（库名 / 版本 / 引入方式 / License / 仓库地址），","未使用开源库的条目不创建该文件。","","## 风险与边界"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"del","t":"# 设计 — REQ-20261218-001 1.3.0 发布检查第 1 次"},{"k":"add","t":"# 设计 · REQ-20261218-001"},{"k":"ctx","t":""},{"k":"del","t":"> 由 Agent 在 /dev 开发前补充，人可随时批注。"},{"k":"add","t":"第 1 次发布检查基于 REQ-20261214-001、REQ-20261215-001、REQ-20261215-002、REQ-20261217-002。项目包清单和锁文件的自有版本已同步为 1.3.0。ESLint 插件升级到 1.3.0，并沿用分析阶段的 TypeScript 5.9.3 与 tsx。默认测试和覆盖率入口都包含 .test.ts。"},{"k":"ctx","t":""},{"k":"del","t":"## 背景"},{"k":"add","t":"| 发布文档 | 中英文核对结论 |"},{"k":"add","t":"| --- | --- |"},{"k":"add","t":"| README | 更新本版变化 |"},{"k":"add","t":"| GUIDE | 更新本版导读，保留 1.2.0 历史说明 |"},{"k":"add","t":"| CHANGELOG | 增补 1.3.0 记录 |"},{"k":"add","t":"| FEATURES | 更新 1.3.0 功能概览 |"},{"k":"add","t":"| AGENTS | 现有模块地图已含定时器计数 |"},{"k":"add","t":"| DESIGN | 补建中英设计概览 |"},{"k":"add","t":"| LICENSE | 现有 MIT 正文适用 |"},{"k":"ctx","t":""},{"k":"del","t":"## 方案"},{"k":"del","t":""},{"k":"del","t":"（技术选型、接口设计、影响面）"},{"k":"del","t":""},{"k":"del","t":"**开源选型（REQ-20260909-015）**：动手自研前先评估是否有成熟、维护中的开源库，优先复用——以依赖方式引入"},{"k":"del","t":"（Node/Web 项目走 npm，Apple 平台走 SPM / CocoaPods），禁止复制开源库源码进项目仓库；仅当库无包分发渠道"},{"k":"del","t":"且确需使用时才允许 vendor（内嵌源码），须在 licenses.md 标注复制范围与原因。License 只用开源友好白名单："},{"k":"del","t":"MIT / Apache-2.0 / BSD-2-Clause / BSD-3-Clause / ISC / 0BSD / Unlicense；GPL / LGPL / AGPL / SSPL 等"},{"k":"del","t":"强传染许可及 License 不明的库禁止引入。自研须写明理由（三选一）：引用了哪些库 / 无合适库的原因 /"},{"k":"del","t":"引入成本高于自研的原因。引入开源库须在条目目录维护 licenses.md（库名 / 版本 / 引入方式 / License / 仓库地址），"},{"k":"del","t":"未使用开源库的条目不创建该文件。"},{"k":"del","t":""},{"k":"del","t":"## 风险与边界"},{"k":"add","t":"全仓 ESLint 通过。关联 config 与环境测试共 203 项通过。由 ATB 合回后发起项目全量测试。"}]}]}},{"path":"agent-team-board/data/requirements/REQ-20261218-001/licenses.md","status":"A","lines":{"added":["# 开发依赖许可证","","| 依赖 | 版本 | 接入方式 | 许可证 | 来源 |","| --- | --- | --- | --- | --- |","| atb-eslint-plugin | 1.3.0 | npm 开发依赖 | MIT | https://www.npmjs.com/package/atb-eslint-plugin |","| tsx | 4.23.16 | npm 开发依赖 | MIT | https://github.com/privatenumber/tsx |","| typescript | 5.9.3 | npm 开发依赖 | Apache-2.0 | https://github.com/microsoft/TypeScript |"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"add","t":"# 开发依赖许可证"},{"k":"add","t":""},{"k":"add","t":"| 依赖 | 版本 | 接入方式 | 许可证 | 来源 |"},{"k":"add","t":"| --- | --- | --- | --- | --- |"},{"k":"add","t":"| atb-eslint-plugin | 1.3.0 | npm 开发依赖 | MIT | https://www.npmjs.com/package/atb-eslint-plugin |"},{"k":"add","t":"| tsx | 4.23.16 | npm 开发依赖 | MIT | https://github.com/privatenumber/tsx |"},{"k":"add","t":"| typescript | 5.9.3 | npm 开发依赖 | Apache-2.0 | https://github.com/microsoft/TypeScript |"}]}]}}],"productDocs":[],"entryFields":[]},{"short":"a242b40","subject":"test: 1.3.0 发布检查第 1 次 REQ-20261218-001","config":[],"tests":[{"path":"scripts/tests/config/package.test.mjs","status":"M","added":["清单开发依赖锁定 atb-eslint-plugin 1.3.0","锁文件与清单一致锁定 atb-eslint-plugin 1.3.0","安装面解析到 atb-eslint-plugin 1.3.0"],"removed":["清单开发依赖锁定 atb-eslint-plugin 1.2.0","锁文件与清单一致锁定 atb-eslint-plugin 1.2.0","安装面解析到 atb-eslint-plugin 1.2.0"],"modified":[],"unchanged":["清单公开 lite 门面并在测试前执行 lint","每个对外导出的 lite-*.mjs 门面都有同名声明文件","exports 保持字符串形态且每个门面的同名兄弟声明齐全","files 白名单覆盖每个门面的同名声明文件"],"harness":true,"unknown":false,"lines":{"added":["/** 场景：ESLint 工具链升级（REQ-20261218-001）——清单声明锁定 atb-eslint-plugin 1.3.0。"," * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.3.0'，不带 ^/~ 等范围记号。 */","test('清单开发依赖锁定 atb-eslint-plugin 1.3.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.3.0', '清单应精确锁定 1.3.0（升级三面之清单声明）');","/** 场景：ESLint 工具链升级（REQ-20261218-001）——锁文件与清单一致锁定 1.3.0。"," * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.3.0'；"," *   packages['node_modules/atb-eslint-plugin'].version 为 '1.3.0'，npm ci 能精确复现升级后的安装面；","test('锁文件与清单一致锁定 atb-eslint-plugin 1.3.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(declared, '1.3.0', '清单声明应锁定 1.3.0（锁文件一致性以清单为基准）');","    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.3.0', '锁文件安装记录应为 1.3.0（npm ci 可复现）');","/** 场景：ESLint 工具链升级（REQ-20261218-001）——安装面真实生效。"," *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.3.0'"," * 说明：插件 exports 不含 ./package.json 子路径，直接解析","test('安装面解析到 atb-eslint-plugin 1.3.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {","    assert.equal(expected, '1.3.0', '清单声明应锁定 1.3.0（安装面一致性以清单为基准）');"],"removed":["/** 场景：ESLint 工具链升级（REQ-20261214-001）——清单声明锁定 atb-eslint-plugin 1.2.0。"," * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.2.0'，不带 ^/~ 等范围记号。 */","test('清单开发依赖锁定 atb-eslint-plugin 1.2.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.2.0', '清单应精确锁定 1.2.0（升级三面之清单声明）');","/** 场景：ESLint 工具链升级（REQ-20261214-001）——锁文件与清单一致锁定 1.2.0。"," * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.2.0'；"," *   packages['node_modules/atb-eslint-plugin'].version 为 '1.2.0'，npm ci 能精确复现升级后的安装面；","test('锁文件与清单一致锁定 atb-eslint-plugin 1.2.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(declared, '1.2.0', '清单声明应锁定 1.2.0（锁文件一致性以清单为基准）');","    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.2.0', '锁文件安装记录应为 1.2.0（npm ci 可复现）');","/** 场景：ESLint 工具链升级（REQ-20261214-001）——安装面真实生效。"," *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.2.0'"," * 说明：插件 exports 不含 ./package.json 子路径（1.1.0 与 1.2.0 实测一致），直接解析","test('安装面解析到 atb-eslint-plugin 1.2.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {","    assert.equal(expected, '1.2.0', '清单声明应锁定 1.2.0（安装面一致性以清单为基准）');"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":34,"rows":[{"k":"ctx","t":"  } finally { fs.t_unmock(); }"},{"k":"ctx","t":"});"},{"k":"ctx","t":""},{"k":"del","t":"/** 场景：ESLint 工具链升级（REQ-20261214-001）——清单声明锁定 atb-eslint-plugin 1.2.0。"},{"k":"add","t":"/** 场景：ESLint 工具链升级（REQ-20261218-001）——清单声明锁定 atb-eslint-plugin 1.3.0。"},{"k":"ctx","t":" * 输入：真实 package.json（lite-fs 排除仓库根后透传读取）。"},{"k":"del","t":" * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.2.0'，不带 ^/~ 等范围记号。 */"},{"k":"del","t":"test('清单开发依赖锁定 atb-eslint-plugin 1.2.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {"},{"k":"add","t":" * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.3.0'，不带 ^/~ 等范围记号。 */"},{"k":"add","t":"test('清单开发依赖锁定 atb-eslint-plugin 1.3.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {"},{"k":"ctx","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"ctx","t":"  try {"},{"k":"ctx","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"del","t":"    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.2.0', '清单应精确锁定 1.2.0（升级三面之清单声明）');"},{"k":"add","t":"    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.3.0', '清单应精确锁定 1.3.0（升级三面之清单声明）');"},{"k":"ctx","t":"  } finally { fs.t_unmock(); }"},{"k":"ctx","t":"});"},{"k":"ctx","t":""},{"k":"del","t":"/** 场景：ESLint 工具链升级（REQ-20261214-001）——锁文件与清单一致锁定 1.2.0。"},{"k":"add","t":"/** 场景：ESLint 工具链升级（REQ-20261218-001）——锁文件与清单一致锁定 1.3.0。"},{"k":"ctx","t":" * 输入：真实 package.json 与 package-lock.json（透传读取），以清单声明为基准核对锁文件两处记录。"},{"k":"del","t":" * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.2.0'；"},{"k":"del","t":" *   packages['node_modules/atb-eslint-plugin'].version 为 '1.2.0'，npm ci 能精确复现升级后的安装面；"},{"k":"add","t":" * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.3.0'；"},{"k":"add","t":" *   packages['node_modules/atb-eslint-plugin'].version 为 '1.3.0'，npm ci 能精确复现升级后的安装面；"},{"k":"ctx","t":" *   只改清单文本不更新锁文件在此红灯。 */"},{"k":"del","t":"test('锁文件与清单一致锁定 atb-eslint-plugin 1.2.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {"},{"k":"add","t":"test('锁文件与清单一致锁定 atb-eslint-plugin 1.3.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {"},{"k":"ctx","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"ctx","t":"  try {"},{"k":"ctx","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"ctx","t":"    const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));"},{"k":"ctx","t":"    const declared = manifest.devDependencies['atb-eslint-plugin'];"},{"k":"ctx","t":"    const packages = lock.packages || {};"},{"k":"del","t":"    assert.equal(declared, '1.2.0', '清单声明应锁定 1.2.0（锁文件一致性以清单为基准）');"},{"k":"add","t":"    assert.equal(declared, '1.3.0', '清单声明应锁定 1.3.0（锁文件一致性以清单为基准）');"},{"k":"ctx","t":"    assert.equal(packages['']?.devDependencies?.['atb-eslint-plugin'], declared, '锁文件根清单记录应与清单声明一致');"},{"k":"del","t":"    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.2.0', '锁文件安装记录应为 1.2.0（npm ci 可复现）');"},{"k":"add","t":"    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.3.0', '锁文件安装记录应为 1.3.0（npm ci 可复现）');"},{"k":"ctx","t":"  } finally { fs.t_unmock(); }"},{"k":"ctx","t":"});"},{"k":"ctx","t":""},{"k":"del","t":"/** 场景：ESLint 工具链升级（REQ-20261214-001）——安装面真实生效。"},{"k":"add","t":"/** 场景：ESLint 工具链升级（REQ-20261218-001）——安装面真实生效。"},{"k":"ctx","t":" * 输入：清单声明，加上从本仓测试模块按 Node 解析规则实际解析到的 atb-eslint-plugin 主入口。"},{"k":"ctx","t":" * 预期：解析落在本仓 node_modules 内（不由上层目录兜底）；由主入口定位的包根安装清单"},{"k":"del","t":" *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.2.0'"},{"k":"add","t":" *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.3.0'"},{"k":"ctx","t":" *   ——lint 真实加载的插件已升级；更新了清单与锁文件但没重装时在此红灯。"},{"k":"del","t":" * 说明：插件 exports 不含 ./package.json 子路径（1.1.0 与 1.2.0 实测一致），直接解析"},{"k":"add","t":" * 说明：插件 exports 不含 ./package.json 子路径，直接解析"},{"k":"ctx","t":" *   'atb-eslint-plugin/package.json' 必抛 ERR_PACKAGE_PATH_NOT_EXPORTED；改解析插件主入口"},{"k":"ctx","t":" *   （与 lint 实际加载的 config.mjs 同属一个安装副本）后定位包根读取安装清单，断言口径不变。 */"},{"k":"del","t":"test('安装面解析到 atb-eslint-plugin 1.2.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {"},{"k":"add","t":"test('安装面解析到 atb-eslint-plugin 1.3.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {"},{"k":"ctx","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"ctx","t":"  try {"},{"k":"ctx","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"ctx","t":"    const expected = manifest.devDependencies['atb-eslint-plugin'];"},{"k":"del","t":"    assert.equal(expected, '1.2.0', '清单声明应锁定 1.2.0（安装面一致性以清单为基准）');"},{"k":"add","t":"    assert.equal(expected, '1.3.0', '清单声明应锁定 1.3.0（安装面一致性以清单为基准）');"},{"k":"ctx","t":"    // 插件 exports 不含 ./package.json 子路径，直接解析该子路径必抛 ERR_PACKAGE_PATH_NOT_EXPORTED；"},{"k":"ctx","t":"    // 改解析插件主入口，再从入口路径定位 node_modules/atb-eslint-plugin 包根读取真实安装清单。"},{"k":"ctx","t":"    const entryPath = fileURLToPath(import.meta.resolve('atb-eslint-plugin'));"}]}]}},{"path":"scripts/tests/config/package.test.ts","status":"A","added":[],"removed":[],"lines":{"added":["// 从仓库的发布清单和发布文档读取 1.3.0 检查产物。","import { test } from 'node:test';","import assert from 'node:assert/strict';","import { fileURLToPath } from 'node:url';","import fs from 'litenvi-node/lite-fs.mjs';","","const REAL_ROOT = fileURLToPath(new URL('../../../', import.meta.url));","","/**"," * 场景：发布前升级项目自身版本。"," * 输入：真实 package.json 和 package-lock.json。"," * 预期：清单、锁文件顶层与根包条目同时标记 1.3.0。"," * 单号：REQ-20261218-001"," */","test('清单和锁文件的项目版本均为 1.3.0', function testReleaseVersion() {","  fs.t_unmock();","  fs.t_mock({ exclude: [REAL_ROOT] });","  try {","    // 输入：读取项目的真实包清单与锁文件。","    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));","    const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));","","    // 预期 1：三个自有版本字段使用同一个发布版本。","    assert.equal(lock.version, manifest.version, '锁文件顶层版本应与包清单一致');","    assert.equal(lock.packages?.['']?.version, manifest.version, '锁定根包版本应与包清单一致');","    assert.equal(manifest.version, '1.3.0', '项目包清单版本应升为 1.3.0');","  } finally {","    fs.t_unmock();","  }","});"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"add","t":"// 从仓库的发布清单和发布文档读取 1.3.0 检查产物。"},{"k":"add","t":"import { test } from 'node:test';"},{"k":"add","t":"import assert from 'node:assert/strict';"},{"k":"add","t":"import { fileURLToPath } from 'node:url';"},{"k":"add","t":"import fs from 'litenvi-node/lite-fs.mjs';"},{"k":"add","t":""},{"k":"add","t":"const REAL_ROOT = fileURLToPath(new URL('../../../', import.meta.url));"},{"k":"add","t":""},{"k":"add","t":"/**"},{"k":"add","t":" * 场景：发布前升级项目自身版本。"},{"k":"add","t":" * 输入：真实 package.json 和 package-lock.json。"},{"k":"add","t":" * 预期：清单、锁文件顶层与根包条目同时标记 1.3.0。"},{"k":"add","t":" * 单号：REQ-20261218-001"},{"k":"add","t":" */"},{"k":"add","t":"test('清单和锁文件的项目版本均为 1.3.0', function testReleaseVersion() {"},{"k":"add","t":"  fs.t_unmock();"},{"k":"add","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"add","t":"  try {"},{"k":"add","t":"    // 输入：读取项目的真实包清单与锁文件。"},{"k":"add","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"add","t":"    const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));"},{"k":"add","t":""},{"k":"add","t":"    // 预期 1：三个自有版本字段使用同一个发布版本。"},{"k":"add","t":"    assert.equal(lock.version, manifest.version, '锁文件顶层版本应与包清单一致');"},{"k":"add","t":"    assert.equal(lock.packages?.['']?.version, manifest.version, '锁定根包版本应与包清单一致');"},{"k":"add","t":"    assert.equal(manifest.version, '1.3.0', '项目包清单版本应升为 1.3.0');"},{"k":"add","t":"  } finally {"},{"k":"add","t":"    fs.t_unmock();"},{"k":"add","t":"  }"},{"k":"add","t":"});"}]}]}},{"path":"scripts/tests/event-loop.mjs","status":"A","added":[],"removed":[],"modified":[],"unchanged":[],"harness":false,"unknown":false,"lines":{"added":["// 文件内私有 f_；包内协作 i_；测试专用 t_；无前缀为公开接口。","","/** 等待宿主投递一条消息，让已排队的异步工作有机会执行。 */","export function i_waitForEventLoopTurn() {","  const { port1, port2 } = new MessageChannel();","  return new Promise(resolve => {","    port1.onmessage = () => {","      port1.close();","      port2.close();","      resolve();","    };","    port2.postMessage(null);","  });","}"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"add","t":"// 文件内私有 f_；包内协作 i_；测试专用 t_；无前缀为公开接口。"},{"k":"add","t":""},{"k":"add","t":"/** 等待宿主投递一条消息，让已排队的异步工作有机会执行。 */"},{"k":"add","t":"export function i_waitForEventLoopTurn() {"},{"k":"add","t":"  const { port1, port2 } = new MessageChannel();"},{"k":"add","t":"  return new Promise(resolve => {"},{"k":"add","t":"    port1.onmessage = () => {"},{"k":"add","t":"      port1.close();"},{"k":"add","t":"      port2.close();"},{"k":"add","t":"      resolve();"},{"k":"add","t":"    };"},{"k":"add","t":"    port2.postMessage(null);"},{"k":"add","t":"  });"},{"k":"add","t":"}"}]}]}},{"path":"scripts/tests/export/lite-child_process.test.mjs","status":"M","added":[],"removed":[],"modified":["异步钩子：故障优先与生命周期隔离","异步钩子：包装内置命令期间的资源清理","异步故障统一调度：Git/npm/node/OS 与用户命令等待同一 wait 规则","同步回落：once 消费、钩子保留、kill 与卸载后丢弃迟到故障","exec 资源清理：unmock 取消超时与在途命令，不再触发回调","暂停后的完成：同步回落与异步命令均在 SIGCONT 后输出和关闭"],"unchanged":["异步钩子：Node 测试命令替换、受控等待与退出结果","异步钩子：内置回落、惰性包装和错误结算","同步钩子：拒绝 Promise 结果","spawn 生命周期：spawn/data/exit/close、退出字段与重复 kill","spawn stdio ignore 与迟到回调：不暴露管道、不重复退出","内存实现：调用入账、替身子进程带 pid/unref、不起真实进程","defineUserCommand：定制命令 data 消息响应按事件序到达","kill 命令：spawn kill 按 pid 发 SIGTERM、退出码 null、再杀无此进程","spawnSync 分派：echo 回包经 onRun 前后加标记、node -v 探测、未注册命令 ENOENT","ls 桥接 lite-fs：内存卷目录回命令行形态名单、缺失目录按 ls 失败","mock 幂等：重复 mock 保留账本，unmock 后丢弃回真实语义","reset：统一清空 git/node/os/用户命令与失败调用，保留钩子、故障和子进程","calls：参数与选项快照隔离，缺少同步实现的命令也入账","异常分派：同步和异步的退出意图与普通异常均入统一账本","waitForClose 错误拒绝与 child.kill 缺省信号","嵌套 exec：Node 入口复用内存命令，Promise.child 与回包保持原生形状","shell 边界：转义、追加新文件、错误重定向与语法错误","包自引用 specifier 与相对导入共享同一单例","exec 独立命令输出实时转发"],"harness":true,"unknown":false,"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","                await i_waitForEventLoopTurn();","            await i_waitForEventLoopTurn();","      await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","      await i_waitForEventLoopTurn();","      await i_waitForEventLoopTurn();"],"removed":["                await new Promise(resolve => setImmediate(resolve));","            await new Promise(resolve => setImmediate(resolve));","      await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","      await new Promise(resolve => setImmediate(resolve));","      await new Promise(resolve => setImmediate(resolve));"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":7,"rows":[{"k":"ctx","t":"// kill 触发 exit/close；"},{"k":"ctx","t":"// unmock() 回真实实现。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import liteChildProcess from '../../lite-child_process.mjs';"}]},{"start":175,"rows":[{"k":"ctx","t":"                    assert.deepEqual(await closed, { code: null, signal: 'SIGTERM' }, '取消应按信号完成');"},{"k":"ctx","t":"                } else liteChildProcess.t_unmock();"},{"k":"ctx","t":"                release();"},{"k":"del","t":"                await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"                await i_waitForEventLoopTurn();"},{"k":"ctx","t":"                assert.equal(chunks.length, 0, '取消或卸载后不得投递迟到输出');"},{"k":"ctx","t":"                assert.equal(exits.length, mode === 'kill' ? 1 : 0, '迟到回包不得补发退出事件');"},{"k":"ctx","t":"                assert.equal(builtinRuns, 0, '取消或卸载后不得启动迟到的内置执行');"}]},{"start":220,"rows":[{"k":"ctx","t":"                assert.equal(exitCount, 1, '取消必须通知内置实现退出清理');"},{"k":"ctx","t":"            }"},{"k":"ctx","t":"            liteChildProcess.t_unmock();"},{"k":"del","t":"            await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"            await i_waitForEventLoopTurn();"},{"k":"ctx","t":"            assert.equal(disposedCount, 1, '卸载应恰好执行一次内置资源清理');"},{"k":"ctx","t":"            assert.equal(output.length, 0, '未完成的内置输出不得在取消或卸载后补发');"},{"k":"ctx","t":"        }"}]},{"start":277,"rows":[{"k":"ctx","t":"        child.on('close', () => { record.closes += 1; });"},{"k":"ctx","t":"        return { child, record, closed: liteChildProcess.waitForClose(child) };"},{"k":"ctx","t":"      });"},{"k":"del","t":"      await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"      await i_waitForEventLoopTurn();"},{"k":"ctx","t":"      // 预期 1：闸门未完成前，所有命令均不输出故障、不退出"},{"k":"ctx","t":"      assert.deepEqual(observed.map(({ record }) => [record.stderr, record.exits, record.closes]),"},{"k":"ctx","t":"        commands.map(() => ['', 0, 0]), \u0060${outcome} 闸门未完成前均应等待\u0060);"}]},{"start":340,"rows":[{"k":"ctx","t":"    killed.on('close', () => { closes += 1; });"},{"k":"ctx","t":"    killed.stderr.on('data', chunk => { stderr += chunk; });"},{"k":"ctx","t":"    const killedClose = liteChildProcess.waitForClose(killed);"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    killed.kill();"},{"k":"ctx","t":"    await killedClose;"},{"k":"ctx","t":"    releaseKilled();"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    // 预期 5：迟到故障不覆盖信号终态，不重复 close 或输出"},{"k":"ctx","t":"    assert.deepEqual([killed.signalCode, closes, stderr], ['SIGTERM', 1, ''], '被终止后不得投递迟到回包');"},{"k":"ctx","t":"    // 输入：等待调用所属 mock 世界被卸载，再放行闸门"}]},{"start":352,"rows":[{"k":"ctx","t":"    const disposed = liteChildProcess.spawn('sync-fallback');"},{"k":"ctx","t":"    let exits = 0;"},{"k":"ctx","t":"    disposed.on('exit', () => { exits += 1; });"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    liteChildProcess.t_unmock();"},{"k":"ctx","t":"    releaseDisposed();"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    // 预期 6：卸载后不再执行任何迟到终态回调"},{"k":"ctx","t":"    assert.equal(exits, 0, '卸载后应丢弃故障回调');"},{"k":"ctx","t":"  } finally {"}]},{"start":867,"rows":[{"k":"ctx","t":"      const args = method === 'exec' ? ['node -e \"setInterval(() => {}, 1000)\"'] : ['node', ['-e', 'setInterval(() => {}, 1000)']];"},{"k":"ctx","t":"      const child = liteChildProcess[method](...args, { cwd: EXEC_MEMORY_ROOT, timeout: 20 }, () => { callbacks++; });"},{"k":"ctx","t":"      child.on('exit', () => { exits++; });"},{"k":"del","t":"      await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"      await i_waitForEventLoopTurn();"},{"k":"ctx","t":"      liteChildProcess.t_unmock();"},{"k":"ctx","t":"      await liteTimer.t_advanceMs(35);"},{"k":"ctx","t":"      // 预期 1：卸载后没有超时、终态或回调活动"}]},{"start":918,"rows":[{"k":"ctx","t":"      child.on('exit', () => events.push('exit'));"},{"k":"ctx","t":"      child.on('close', () => events.push('close'));"},{"k":"ctx","t":"      const closed = liteChildProcess.waitForClose(child);"},{"k":"del","t":"      await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"      await i_waitForEventLoopTurn();"},{"k":"ctx","t":"      // 预期：暂停期间不交付任何输出或终态，恢复后事件有序且不重复"},{"k":"ctx","t":"      assert.deepEqual(events, [], \u0060${command} 暂停期间不应交付事件\u0060);"},{"k":"ctx","t":"      assert.equal(child.kill('SIGCONT'), true, '恢复信号应送达');"}]}]}},{"path":"scripts/tests/export/lite-cmd-mgr.test.mjs","status":"M","added":[],"removed":[],"modified":["inject wait：异步面闸门放行后收场、同步面直接回包"],"unchanged":["晚安装落卷：导入 Git 无副作用，t_install 后命令可执行","方法隔离：公共接口、内部名称与私有实现边界","接口约定：command 对象公开 inject/onRun，内部执行方法使用 i_","inject 支持命令定义的检查点","命令执行协议：仅保留 i_run/i_runSync，经子进程公共入口分派","故障领取：once 在闸门等待前消费，持续故障保留至移除","命令登记：defined 含完整路径，command 按名称与路径返回同一句柄","自动安装：执行命令建系统卷，重复执行保留文件与用户命令","惰性安装：执行入口自动落系统卷并命中","PATH 解析：用户命令优先，绝对路径映射与命名空间路径均可执行","执行失败：未定义命令与文件缺失的已定义命令","系统卷持久：卷复位后 /mock-cmd 仍在、用户数据被清、命令继续可执行","markPersistent：自定义持久根跨卷存活、缺席根保持缺席","inject exit：同步面回包替换、异步面退出码替换","inject once：命中即毁","inject 句柄形态与命中顺序：command().inject、按注入序、移除让位","inject 非法 fault：各非法形态逐一拒绝","register：用户级临时命令可执行、遮蔽系统同名、卷复位即清","register 校验：裸名/impl/先 mock lite-fs","包自引用 specifier 与相对导入共享同一单例"],"harness":true,"unknown":false,"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","    await i_waitForEventLoopTurn(); // 负空间观察：闸门未放行即不得收场"],"removed":["    await new Promise((resolve) => setImmediate(resolve)); // 负空间观察：闸门未放行即不得收场"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":5,"rows":[{"k":"ctx","t":"// -node/-os 导入即登记（本文件导入以覆盖真实命令面）；试验命令 tst 为本文件专用（故障挂"},{"k":"ctx","t":"// 在条目上跨用例共享，专用命令不污染真实命令）。用例注释格式：方法级写测试场景；语句中"},{"k":"ctx","t":"//「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import mgr from '../../lite-cmd-mgr.mjs';"}]},{"start":384,"rows":[{"k":"ctx","t":"    const closedPromise = liteChildProcess.waitForClose(child);"},{"k":"ctx","t":"    let closed = null;"},{"k":"ctx","t":"    closedPromise.then((r) => { closed = r; });"},{"k":"del","t":"    await new Promise((resolve) => setImmediate(resolve)); // 负空间观察：闸门未放行即不得收场"},{"k":"add","t":"    await i_waitForEventLoopTurn(); // 负空间观察：闸门未放行即不得收场"},{"k":"ctx","t":"    // 预期 1：闸门未放行前子进程不收场"},{"k":"ctx","t":"    assert.equal(closed, null, '闸门期间不应收场');"},{"k":"ctx","t":"    // 输入：放行闸门"}]}]}},{"path":"scripts/tests/export/lite-cmd-node.test.mjs","status":"M","added":[],"removed":[],"modified":["长驻任务：定时器保持存活，kill 后停止输出并关闭","撤销环境：unmock 后定时器不再产生文件副作用"],"unchanged":["npm install 后运行 bin，以实际业务结果验收安装","npm 安装的 Shell 入口转交参数和退出码","npm 本地安装接受已准备的依赖并登记 bin","npm bin 登记不跨内存世界泄漏","npm 本地目录安装和卸载形成闭环","npm 本地安装边界与 dry-run","npm 本地命令：异步目录安装、冲突与错误","npm 全局安装拒绝档案和复制模式并说明原因","npm pack 返回文件清单并保存包快照","npm pack 异步预览与无副作用失败","npm 从包快照发布并查询指定仓库的版本","npm 发布失败可通过查询核对仓库状态","npm 模拟仓库拒绝无效产物且随内存卷复位","npm 固定版本：空 PATH 也返回 10.9.0","node --test：真实断言、名称过滤、重复执行及覆盖率","node --test 边界：非法参数、缺失源码与内存独有源码明确失败","node --test 信号：终止等待中的真实 Worker 并清理资源","node --test 报告器：等号与空格写法均生效","node --test 报告器：内置报告器按名称送到 stdout 或 stderr","node --test 报告器：文件目标写入并可重读","node --test 报告器：多报告器按出现顺序成对","node --test 报告器：自定义报告器真实加载执行","node --test 报告器：与覆盖率旗标共存","node --test 报告器：文件目标遵守 lite-fs 门面","node --test 报告器：经 npm run 追加参数生效","node --test 报告器：数量不匹配明确失败","node --test 报告器：取值缺失与原生一致","node --test 报告器：加载失败与目标打不开明确失败","node --test 报告器：终止时保留信号回执","显式文件边界：lite-fs 读写与故障传播","嵌套命令：spawn/spawnSync 统一入账，未实现的 fork 明确失败","导入即登记：node/npm 在 mgr 登记名单、node 命令路径为 execPath 常量","版本探测：node 回宿主版本，npm 回固定 10.9.0","入口脚本执行：真实源码、env 落位、argv 子进程口径、旗标剔除","假世界文件入口：argv 双视图一致、并发隔离与父世界保持","假世界文件入口：异常退出与 kill 保持父世界 argv","入口加载失败：stderr 带错误信息、退出码 1","内联求值：-e 输出进入 stdout，执行结束正常退出","共享服务门面：内存服务关闭后 Node 正常退出","同步入口限制：spawnSync 入口按失败收场并指引改用 spawn","npm 参数边界：非 -v 参数按失败收场","Node 选项终止符：-- 后运行脚本，无脚本时读取 stdin","Process 字段写入：脚本与宿主环境保持各自视图","内存 Node 收到信号时执行处理器，未处理信号仍直接终止","内存 Node 通过 process.kill 检查虚拟进程存活","信号关停遇到服务关闭挂起时仍触发进程内兜底退出","stdin 同步读面：脚本 liteFs.readFileSync(0) 收到 spawn input，无输入为空","stdin 暂存跨运行隔离：第二次运行不残留第一次输入","stdin 并发隔离：两条并发命令各读各的输入，先结束不影响后结束","stdin 测试槽位兼容：t_stageStdin 与在途命令并存互不干扰","包自引用 specifier 与相对导入共享同一单例","npm run：内存执行脚本、banner 与退出码透传","npm run：同步面限制与信号转发","npm 项目安装接受 --no-audit 与 --no-fund"],"harness":true,"unknown":false,"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","    await i_waitForEventLoopTurn(); // 负空间观察：终止后无新输出","    await i_waitForEventLoopTurn(); // 负空间观察：撤销后无新写入"],"removed":["    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：终止后无新输出","    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：撤销后无新写入"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":2,"rows":[{"k":"ctx","t":"// Node 异步脚本执行真实源码，输出、参数、环境与退出行为对照原生命令；同步面仅支持版本探测。"},{"k":"ctx","t":"// 运行方式：node --test tests/lite-cmd-node.test.mjs，无需 VM 实验参数。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import path from 'node:path';"}]},{"start":1367,"rows":[{"k":"ctx","t":"    // 预期 2：信号退出且之后不再输出"},{"k":"ctx","t":"    assert.deepEqual(await closed, { code: null, signal: 'SIGTERM' }, 'kill 应以信号退出');"},{"k":"ctx","t":"    const stoppedOutput = output;"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：终止后无新输出"},{"k":"add","t":"    await i_waitForEventLoopTurn(); // 负空间观察：终止后无新输出"},{"k":"ctx","t":"    assert.equal(output, stoppedOutput, '终止后定时器不得继续输出');"},{"k":"ctx","t":"  } finally {"},{"k":"ctx","t":"    done();"}]},{"start":1427,"rows":[{"k":"ctx","t":"    await new Promise(resolve => child.stdout.once('data', resolve));"},{"k":"ctx","t":"    const last = liteFs.readFileSync('/node-ticks', 'utf8');"},{"k":"ctx","t":"    liteChildProcess.t_unmock();"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：撤销后无新写入"},{"k":"add","t":"    await i_waitForEventLoopTurn(); // 负空间观察：撤销后无新写入"},{"k":"ctx","t":"    // 预期 1：环境撤销后，原子进程的定时器不能再写文件"},{"k":"ctx","t":"    assert.equal(liteFs.readFileSync('/node-ticks', 'utf8'), last, 'unmock 应取消活动子进程的定时器');"},{"k":"ctx","t":"  } finally {"}]}]}},{"path":"scripts/tests/export/lite-server.test.mjs","status":"M","added":[],"removed":[],"modified":["wait 闸门：放行前无回包、放行后真实回包不带故障标记","服务关闭故障闸门延迟关闭回调并可释放"],"unchanged":["虚拟服务关闭同样遵守故障闸门且立即停止路由","内存路由基本面：loopback GET 回包来自真实 handler","无监听服务：未登记服务/端口不符按 ECONNREFUSED 拒连","服务端故障：注入 503 替换回包、handler 已执行、回包带故障标记","once 自毁与注入校验：只拦一次、2xx/phase/未 mock 注入拒绝","未 listen 即 close：回调即时送达","包自引用 specifier 与相对导入共享同一单例","服务端复位撤销旧路由并保留客户端故障"],"harness":true,"unknown":false,"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","  // 输入：注入 wait 闸门的服务端故障，等待一轮事件循环后观察是否有回包","      const raced = await Promise.race([req, i_waitForEventLoopTurn().then(() => ({ held: true }))]);","    await i_waitForEventLoopTurn();"],"removed":["  // 输入：注入 wait 闸门的服务端故障，200ms 内观察是否有回包","      const raced = await Promise.race([req, new Promise((r) => setTimeout(() => r({ held: true }), 200))]);","    await Promise.race([done, new Promise(resolve => setTimeout(resolve, 30))]);"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":6,"rows":[{"k":"ctx","t":"// 故障（handler 已执行，回包被 wait 闸门挂起或按 status 错误回包替换）——与 lite-http.t_inject"},{"k":"ctx","t":"//（请求未达服务端即被传输层拦截）分层归属。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import liteHttp from '../../lite-http.mjs';"}]},{"start":148,"rows":[{"k":"ctx","t":""},{"k":"ctx","t":"/** 场景：wait 闸门挂起回包——放行前无回包，放行后送达真实回包。 */"},{"k":"ctx","t":"test('wait 闸门：放行前无回包、放行后真实回包不带故障标记', async function test_wait_闸门_放行前无回包_放行后真实回包不带故障标记() {"},{"k":"del","t":"  // 输入：注入 wait 闸门的服务端故障，200ms 内观察是否有回包"},{"k":"add","t":"  // 输入：注入 wait 闸门的服务端故障，等待一轮事件循环后观察是否有回包"},{"k":"ctx","t":"  const gate = Promise.withResolvers();"},{"k":"ctx","t":"  const pending = await f_withBoard("},{"k":"ctx","t":"    (req, res) => res.end(JSON.stringify({ ok: true })),"},{"k":"ctx","t":"    async (port) => {"},{"k":"ctx","t":"      const removeGate = liteServer.t_inject({ path: '/api/slow', wait: gate.promise });"},{"k":"ctx","t":"      const req = f_get(port, '/api/slow');"},{"k":"del","t":"      const raced = await Promise.race([req, new Promise((r) => setTimeout(() => r({ held: true }), 200))]);"},{"k":"add","t":"      const raced = await Promise.race([req, i_waitForEventLoopTurn().then(() => ({ held: true }))]);"},{"k":"ctx","t":"      removeGate();"},{"k":"ctx","t":"      return raced;"},{"k":"ctx","t":"    },"}]},{"start":253,"rows":[{"k":"ctx","t":"    assert.equal((await f_get(server.port, '/')).status, 200, '关闭故障不得影响普通请求');"},{"k":"ctx","t":"    let closed = false;"},{"k":"ctx","t":"    const done = new Promise(resolve => server.close(() => { closed = true; resolve(); }));"},{"k":"del","t":"    await Promise.race([done, new Promise(resolve => setTimeout(resolve, 30))]);"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    assert.equal(closed, false, '闸门未释放前关闭回调应挂起');"},{"k":"ctx","t":"    release();"},{"k":"ctx","t":"    await done;"}]}]}},{"path":"scripts/tests/export/lite-timer.test.mjs","status":"M","added":[],"removed":[],"modified":["虚拟时钟：纪元冻结、手动推进、到期序与回调内新建定时器"],"unchanged":["幂等 mock：纪元不被改写、在途定时器保留","周期定时器与取消：interval 逐次到期、clear 系生效","入参校验：mock 形状/纪元、advanceMs 数值与状态","包自引用 specifier 与相对导入共享同一单例","挂起计数：登记返回总数、推进触发与 clear 后相应减少","interval 计数：到期不减少、clearInterval 后减少","未 mock：挂起计数返回 0 不抛错","挂起计数只读：不推进时钟、不触发回调、不改变状态","复位计数：unmock 归零、重新 mock 从零开始","接口面契约：t_pendingCount 进默认导出与具名导出、成员集合不增不减"],"harness":true,"unknown":false,"lines":{"added":["// 真实时间观察窗口通过 AbortSignal.timeout 驱动，避免推进被测虚拟时钟。","    // AbortSignal 的宿主计时器不保持进程存活，观察期间用消息端口保持事件循环。","    const { port1, port2 } = new MessageChannel();","    const observation = AbortSignal.timeout(250);","    port1.ref();","    try {","      await Promise.race([fired.promise, new Promise(resolve => {","        observation.addEventListener('abort', resolve, { once: true });","      })]);","    } finally {","      port1.close();","      port2.close();","    }"],"removed":["// 真实时间等待一律显式走 globalThis.setTimeout——用例自身导入的 setTimeout 在 mock 后是虚拟时钟。","    await Promise.race([fired.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"ctx","t":"// lite-timer 门面的黑盒用例：公共绑定按遮蔽导入形态消费（与注入装配一致），原生 API 作为对照。"},{"k":"del","t":"// 真实时间等待一律显式走 globalThis.setTimeout——用例自身导入的 setTimeout 在 mock 后是虚拟时钟。"},{"k":"add","t":"// 真实时间观察窗口通过 AbortSignal.timeout 驱动，避免推进被测虚拟时钟。"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import liteTimer, { setTimeout, clearTimeout, setInterval, clearInterval, Date } from '../../lite-timer.mjs';"}]},{"start":26,"rows":[{"k":"ctx","t":"    const fired = Promise.withResolvers();"},{"k":"ctx","t":"    setTimeout((a, b) => seen.push(['later', a, b]), 500, 'x', 1);"},{"k":"ctx","t":"    setTimeout(() => { seen.push(['sooner', Date.now()]); fired.resolve(); }, 200);"},{"k":"del","t":"    await Promise.race([fired.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"},{"k":"add","t":"    // AbortSignal 的宿主计时器不保持进程存活，观察期间用消息端口保持事件循环。"},{"k":"add","t":"    const { port1, port2 } = new MessageChannel();"},{"k":"add","t":"    const observation = AbortSignal.timeout(250);"},{"k":"add","t":"    port1.ref();"},{"k":"add","t":"    try {"},{"k":"add","t":"      await Promise.race([fired.promise, new Promise(resolve => {"},{"k":"add","t":"        observation.addEventListener('abort', resolve, { once: true });"},{"k":"add","t":"      })]);"},{"k":"add","t":"    } finally {"},{"k":"add","t":"      port1.close();"},{"k":"add","t":"      port2.close();"},{"k":"add","t":"    }"},{"k":"ctx","t":"    assert.deepEqual(seen, [], '真实时间流逝不得触发冻结世界的定时器');"},{"k":"ctx","t":"    await liteTimer.t_advanceMs(199);"},{"k":"ctx","t":"    assert.deepEqual(seen, [], '未到期的定时器不得提前触发');"}]}]}},{"path":"scripts/tests/export/native-reference.test.mjs","status":"M","added":[],"removed":[],"modified":["真实 child_process 对照：参数校验、输入流、暂停恢复与退出状态","真实 HTTP 对照：拒连错误字段、statusMessage 与响应头小写键","真实 Server 对照：未运行 close 回调错误一致；handler 抛错按声明回 500 JSON","socket 故障：传输层 503/服务端闸门对真 socket 生效、账本 serverResponse 区分","unmock：在途定时器丢弃、原生计时恢复"],"unchanged":["真实 npm 对照：本地目录安装与卸载","排除目录系统本体：mock 后读源码文件原样走真实 fs、不经内存卷","目录项类型和从排除目录复制到内存卷与真实文件系统一致","真实 FS 对照：读写、目录、fd、读流与错误字段","默认真实实现：未 mock 时读系统本体文件与 node:fs 完全一致","真实 FS 对照：目录改名与删除、访问失败、符号链接和读流","真实 FS 对照：符号链接读取支持相对路径、链式链接、目录链接与循环报错","真实 FS 对照：mkdir 返回值、rename 覆盖口径、append 建文件与 rm 边缘","真实 FS 对照：stat 跟随链接、lstat 链接条目、utimes 回写与 EXCL 复制","真实 FS 对照：fd 定位读、EOF、关闭后 EBADF 与 wx 排他创建","真实 child_process 对照：ref/unref 控制运行引用，unmock 释放引用","真实 Node 对照：spawnSync 编码、stdio、ENOENT 与 ENOTDIR","真实 Node 对照：spawn 缺失命令的错误字段与事件顺序","真实 Node 对照：参数校验与 options 重载","真实 Node 对照：信号探测、SIGKILL、退出状态与 ref/unref","默认真实实现：未 mock 时 spawn 真实 node 空脚本退出码 0","恢复默认：unmock 后 spawn/spawnSync 回真实子进程语义","真实 exec 对照：参数、编码、shell、输入、失败回包与 Promise","真实 execFile 对照：超时、取消和回调仅一次","真实 exec 对照：可选参数重载与非法参数","真实 Node 对照：spawn 超时 killSignal 终止与 stdio ignore","原生对照环境：调试器与颜色设置不污染输出，业务 stderr 保留","真实 Node 对照：版本、脚本输出、argv/env、模块加载与退出码","真实 Node 对照：stdin 脚本执行与 -p 求值打印","node --test 覆盖率范围：include/exclude glob 生效","普通 import：共享宿主全局、重复入口执行、并发输出与宿主环境恢复","显式文件边界：运行中原生 fs 保持不变","活动服务清理：终止 Node 后关闭其监听端口","真实 OS 对照：文件命令、相对路径、错误输出与同步/异步退出码","真实 OS 对照：kill 探测、信号终止、失效 PID 与 exit 退出码","真实 Git 对照：两提交净差异排除临时、暂存和工作区改动","真实 Git 对照：两提交净差异包含增删路径并支持空结果","真实 Git 对照：两提交比较拒绝任一无效引用","真实 Git 对照：合并提交默认不输出变更路径","真实 Git 对照：暂存删除、无匹配 add 与限定提交","真实 Git 对照：错误输出、分支切换、引用、写命令与退出码","真实 Git 对照：Unicode 分支与标签名称及引用排序","真实 Git 对照：非法分支与标签名称仍拒绝","真实 Git 对照：祖先引用、路径恢复、分离 HEAD 与快进合并","真实 Git 对照：log 格式引擎、只读引用族与忽略模型","真实 Git 对照：合并冲突回包与解决后恢复","diff --no-index：与真实 git 输出逐字节一致","真实 Git 对照：索引锁阻止写入但不阻止状态读取","真实 Process 对照：cwd/chdir、argv/env、字段、信号与退出码","真实 Node 对照：同延迟 FIFO、setInterval 额外实参与 clear 幂等","真实 HTTP 对照：request/get、URL 重载、请求头、二进制正文与取消事件","默认真实实现：未 mock 时无人监听端口按真实 ECONNREFUSED 拒连","真实 Server 对照：监听地址、回调、响应头、字节与关闭事件","多个服务按域名和端口独立路由，关闭互不影响","两个回环服务及同端口不同域名的虚拟服务彼此隔离","socket 前端：真 TCP GET/POST 回灌管线、账本契约、缓存头区分","socket 中断：弃连联动取消投递、账本停在 status 0、服务继续可用","闸门失败：wait 拒绝按请求错误收场、连接拆除、账本不回填","防误用守卫：lite-http 未 mock 时 socket 前端 500 明确报错、无真实外联","端口策略与关停：动态/显式口、unmock 关停拒连、未 mock 空态","URL 回灌：两层故障、Host 来源、方法、查询与 once 一致","URL 闸门：两层 wait 只挂目标、未命中直通、once 放行前自毁","异步 handler 失败：拒绝转为 500，后续请求仍成功","真实 lite-ai-agent 对照：未 mock 时钩子为真实子进程并按退出码判定","默认透传：真实定时器、原生 Date、advanceMs 拒绝","前置约束：未 mock 即 calls() 拒绝，信号原语不作为公共入口","幂等与恢复：重复 mock 保留卷、unmock 后卷内路径按真实 fs 语义","幂等与恢复：重复 mock 保留规则、unmock 回真实实现","真实子进程对照：未 mock 读真实 stdin，mock 未登记 fd 0 报 EBADF","正确用法样例在三种解析模式下类型检查零错误","错误用法样例报类型级错误且无缺声明类错误"],"harness":true,"unknown":false,"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","    await Promise.race([signal.done, new Promise(resolve => liteSetTimeout(resolve, 40))]);","      await Promise.race([observed.done, new Promise(resolve => liteSetTimeout(resolve, 20))]);","    req.on('error', error => { liteClearTimeout(deadline); reject(error); });","    deadline = liteSetTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);","      if (snapshot) { liteClearTimeout(deadline); events.push('close'); resolve(snapshot); }","    const deadline = liteSetTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);","    req.on('close', () => { liteClearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });","        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）","        else liteSetTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);","        liteSetTimeout(() => reject(new Error('元数据对照超时')), 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）","        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）","        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","    if (destroyAfter > 0) liteSetTimeout(() => req.destroy(), destroyAfter);","  while (!predicate()) { deadline.throwIfAborted(); await i_waitForEventLoopTurn(); }","    const early = await Promise.race([held, new Promise(resolve => liteSetTimeout(() => resolve({ held: true }), 200))]);","  await Promise.race([leaked.promise, new Promise(resolve => liteSetTimeout(resolve, 30))]);"],"removed":["    await Promise.race([signal.done, new Promise(resolve => setTimeout(resolve, 40))]);","      await Promise.race([observed.done, new Promise(resolve => setTimeout(resolve, 20))]);","    req.on('error', error => { clearTimeout(deadline); reject(error); });","    deadline = setTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);","      if (snapshot) { clearTimeout(deadline); events.push('close'); resolve(snapshot); }","    const deadline = setTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);","    req.on('close', () => { clearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });","        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）","        else setTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);","        setTimeout(() => reject(new Error('元数据对照超时')), 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）","        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）","        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","    if (destroyAfter > 0) setTimeout(() => req.destroy(), destroyAfter);","  while (!predicate()) { deadline.throwIfAborted(); await new Promise(resolve => setImmediate(resolve)); }","    const early = await Promise.race([held, new Promise(resolve => setTimeout(() => resolve({ held: true }), 200))]);","  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":6,"rows":[{"k":"ctx","t":"// 单例检查（该检查仍留在各模块主测试文件）。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"ctx","t":""},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import { spawnSync as nativeSpawnSync, spawn as nativeSpawn } from 'node:child_process';"}]},{"start":592,"rows":[{"k":"ctx","t":"    await new Promise(resolve => paused.once('spawn', () => queueMicrotask(resolve)));"},{"k":"ctx","t":"    const stop = paused.kill('SIGSTOP');"},{"k":"ctx","t":"    paused.stdin.write('paused-');"},{"k":"del","t":"    await Promise.race([signal.done, new Promise(resolve => setTimeout(resolve, 40))]);"},{"k":"add","t":"    await Promise.race([signal.done, new Promise(resolve => liteSetTimeout(resolve, 40))]);"},{"k":"ctx","t":"    const stopped = { stdout: signal.state.stdout, close: signal.state.close,"},{"k":"ctx","t":"      exitCode: paused.exitCode, signalCode: paused.signalCode, exists: paused.kill(0) };"},{"k":"ctx","t":"    let continued = false;"}]},{"start":609,"rows":[{"k":"ctx","t":"      await new Promise(resolve => child.once('spawn', () => queueMicrotask(resolve)));"},{"k":"ctx","t":"      child.kill('SIGSTOP');"},{"k":"ctx","t":"      child.kill(fatal);"},{"k":"del","t":"      await Promise.race([observed.done, new Promise(resolve => setTimeout(resolve, 20))]);"},{"k":"add","t":"      await Promise.race([observed.done, new Promise(resolve => liteSetTimeout(resolve, 20))]);"},{"k":"ctx","t":"      const beforeContinue = { close: observed.state.close, exists: child.kill(0) };"},{"k":"ctx","t":"      if (fatal !== 'SIGKILL') child.kill('SIGCONT');"},{"k":"ctx","t":"      await observed.done;"}]},{"start":2471,"rows":[{"k":"ctx","t":"    const req = form === 'options' ? send(options, callback)"},{"k":"ctx","t":"      : form === 'url-options' ? send(new URL(url), { method, headers: options.headers, agent: false }, callback)"},{"k":"ctx","t":"      : send(form === 'url' ? new URL(url) : url, callback);"},{"k":"del","t":"    req.on('error', error => { clearTimeout(deadline); reject(error); });"},{"k":"del","t":"    deadline = setTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);"},{"k":"add","t":"    req.on('error', error => { liteClearTimeout(deadline); reject(error); });"},{"k":"add","t":"    deadline = liteSetTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);"},{"k":"ctx","t":"    req.on('response', () => events.push('response'));"},{"k":"ctx","t":"    req.on('close', () => {"},{"k":"del","t":"      if (snapshot) { clearTimeout(deadline); events.push('close'); resolve(snapshot); }"},{"k":"add","t":"      if (snapshot) { liteClearTimeout(deadline); events.push('close'); resolve(snapshot); }"},{"k":"ctx","t":"    });"},{"k":"ctx","t":"    if (!get) {"},{"k":"ctx","t":"      for (const chunk of chunks) { const returned = req.write(chunk); writeBoolean = writeBoolean && typeof returned === 'boolean'; }"}]},{"start":2488,"rows":[{"k":"ctx","t":"function f_destroySnapshot(client, port) {"},{"k":"ctx","t":"  return new Promise((resolve, reject) => {"},{"k":"ctx","t":"    const events = [];"},{"k":"del","t":"    const deadline = setTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);"},{"k":"add","t":"    const deadline = liteSetTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);"},{"k":"ctx","t":"    const req = client.request({ hostname: '127.00.0.1', port });"},{"k":"ctx","t":"    req.on('response', () => events.push('response'));"},{"k":"ctx","t":"    req.on('error', error => events.push({ event: 'error', message: error.message, code: error.code }));"},{"k":"del","t":"    req.on('close', () => { clearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });"},{"k":"add","t":"    req.on('close', () => { liteClearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });"},{"k":"ctx","t":"    req.destroy(Object.assign(new Error('reference-stop'), { code: 'REFERENCE_STOP' }));"},{"k":"ctx","t":"  });"},{"k":"ctx","t":"}"}]},{"start":2561,"rows":[{"k":"ctx","t":"        req.on('error', error => resolve({ code: error.code, syscall: error.syscall, address: error.address,"},{"k":"ctx","t":"          port: typeof error.port === 'number' ? '<port>' : error.port, message: error.message.replace(/\\d+$/, '<port>') }));"},{"k":"ctx","t":"        req.end();"},{"k":"del","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）"},{"k":"add","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）"},{"k":"ctx","t":"        if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });"},{"k":"del","t":"        else setTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);"},{"k":"add","t":"        else liteSetTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      // 输入：正常 GET，取状态码、statusMessage 与响应头键面"},{"k":"ctx","t":"      const metadata = await new Promise((resolve, reject) => {"}]},{"start":2574,"rows":[{"k":"ctx","t":"            allLowercase: Object.keys(res.headers).every(key => key === key.toLowerCase()),"},{"k":"ctx","t":"            contentType: res.headers['content-type'], xReference: res.headers['x-reference'], body }));"},{"k":"ctx","t":"        }).on('error', reject).end();"},{"k":"del","t":"        setTimeout(() => reject(new Error('元数据对照超时')), 2000);"},{"k":"add","t":"        liteSetTimeout(() => reject(new Error('元数据对照超时')), 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      return { refused, metadata };"},{"k":"ctx","t":"    } finally {"}]},{"start":2668,"rows":[{"k":"ctx","t":"        });"},{"k":"ctx","t":"        req.on('error', error => resolve({ code: error.code }));"},{"k":"ctx","t":"        req.end();"},{"k":"del","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）"},{"k":"add","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）"},{"k":"ctx","t":"        if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });"},{"k":"del","t":"        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"add","t":"        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      assert.equal(socketView.status, 500, \u0060${mode} 真回环 socket 应收到 500\u0060);"},{"k":"ctx","t":"      assert.deepEqual(JSON.parse(socketView.body), { error: 'handler boom' }, \u0060${mode} 真回环 socket 回包应为错误 JSON\u0060);"}]},{"start":2683,"rows":[{"k":"ctx","t":"        });"},{"k":"ctx","t":"        req.on('error', error => resolve({ code: error.code }));"},{"k":"ctx","t":"        req.end();"},{"k":"del","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）"},{"k":"add","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）"},{"k":"ctx","t":"        if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });"},{"k":"del","t":"        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"add","t":"        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      assert.equal(inProcess.status, 500, \u0060${mode} 进程内直调应收到 500\u0060);"},{"k":"ctx","t":"      assert.deepEqual(JSON.parse(inProcess.body), { error: 'handler boom' }, \u0060${mode} 进程内直调回包应为错误 JSON\u0060);"}]},{"start":2718,"rows":[{"k":"ctx","t":"      res.on('end', () => resolve({ status: res.statusCode, body: data, headers: res.headers }));"},{"k":"ctx","t":"    });"},{"k":"ctx","t":"    req.on('error', reject);"},{"k":"del","t":"    if (destroyAfter > 0) setTimeout(() => req.destroy(), destroyAfter);"},{"k":"add","t":"    if (destroyAfter > 0) liteSetTimeout(() => req.destroy(), destroyAfter);"},{"k":"ctx","t":"  });"},{"k":"ctx","t":"}"},{"k":"ctx","t":""}]},{"start":2771,"rows":[{"k":"ctx","t":"// 私有：等待只读观测条件；超时属于失败边界，不重试任何业务操作。"},{"k":"ctx","t":"async function f_waitUntil(predicate) {"},{"k":"ctx","t":"  const deadline = AbortSignal.timeout(5000);"},{"k":"del","t":"  while (!predicate()) { deadline.throwIfAborted(); await new Promise(resolve => setImmediate(resolve)); }"},{"k":"add","t":"  while (!predicate()) { deadline.throwIfAborted(); await i_waitForEventLoopTurn(); }"},{"k":"ctx","t":"}"},{"k":"ctx","t":"const f_freePort = () => new Promise((resolve, reject) => {"},{"k":"ctx","t":"  const probe = net.createServer();"}]},{"start":2888,"rows":[{"k":"ctx","t":"    const gate = Promise.withResolvers();"},{"k":"ctx","t":"    const removeGate = liteServer.t_inject({ method: 'GET', path: '/style.css', wait: gate.promise });"},{"k":"ctx","t":"    const held = f_realGet(port, '/style.css');"},{"k":"del","t":"    const early = await Promise.race([held, new Promise(resolve => setTimeout(() => resolve({ held: true }), 200))]);"},{"k":"add","t":"    const early = await Promise.race([held, new Promise(resolve => liteSetTimeout(() => resolve({ held: true }), 200))]);"},{"k":"ctx","t":"    gate.resolve();"},{"k":"ctx","t":"    const released = await held;"},{"k":"ctx","t":"    removeGate();"}]},{"start":3165,"rows":[{"k":"ctx","t":"  assert.equal(realFired, 'ran', '卸载后 setTimeout 应恢复真实计时');"},{"k":"ctx","t":"  const at = NativeDate.now();"},{"k":"ctx","t":"  assert.ok(Math.abs(Date.now() - at) < 1_000, '卸载后 Date.now 应恢复原生');"},{"k":"del","t":"  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"},{"k":"add","t":"  await Promise.race([leaked.promise, new Promise(resolve => liteSetTimeout(resolve, 30))]);"},{"k":"ctx","t":"  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。"},{"k":"ctx","t":"  assert.deepEqual(ghost, [], '被丢弃的虚拟定时器不得再触发');"},{"k":"ctx","t":""}]}]}},{"path":"scripts/tests/fixtures/ts-consumer/wrong-usage.ts","status":"M","added":[],"removed":[],"lines":{"added":["void NoSuchExport;"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":13,"rows":[{"k":"ctx","t":"new ProcessExitError('zero'); // W4 退出码非数值"},{"k":"ctx","t":""},{"k":"ctx","t":"void liteTimer;"},{"k":"add","t":"void NoSuchExport;"}]}]}},{"path":"scripts/tests/lite-http-helpers.mjs","status":"M","added":[],"removed":[],"modified":[],"unchanged":[],"harness":true,"unknown":false,"lines":{"added":["      res.on('end', () => { cleanup(); resolve({ status: res.statusCode, body }); });","      res.on('error', error => { cleanup(); reject(error); });","    const deadline = AbortSignal.timeout(2000);","    // 虚拟请求可能没有宿主句柄，保持事件循环直到请求结束或超时。","    const { port1, port2 } = new MessageChannel();","    port1.ref();","    const onTimeout = () => req.destroy(new Error('URL 注入请求超时'));","    const cleanup = () => {","      deadline.removeEventListener('abort', onTimeout);","      port1.close();","      port2.close();","    };","    deadline.addEventListener('abort', onTimeout, { once: true });","    req.on('error', error => { cleanup(); reject(error); });"],"removed":["      res.on('end', () => { clearTimeout(deadline); resolve({ status: res.statusCode, body }); });","      res.on('error', error => { clearTimeout(deadline); reject(error); });","    const deadline = setTimeout(() => req.destroy(new Error('URL 注入请求超时')), 2000);","    req.on('error', error => { clearTimeout(deadline); reject(error); });"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":5,"rows":[{"k":"ctx","t":"    const req = client.request(options, res => {"},{"k":"ctx","t":"      let body = '';"},{"k":"ctx","t":"      res.on('data', chunk => { body += chunk; });"},{"k":"del","t":"      res.on('end', () => { clearTimeout(deadline); resolve({ status: res.statusCode, body }); });"},{"k":"del","t":"      res.on('error', error => { clearTimeout(deadline); reject(error); });"},{"k":"add","t":"      res.on('end', () => { cleanup(); resolve({ status: res.statusCode, body }); });"},{"k":"add","t":"      res.on('error', error => { cleanup(); reject(error); });"},{"k":"ctx","t":"    });"},{"k":"del","t":"    const deadline = setTimeout(() => req.destroy(new Error('URL 注入请求超时')), 2000);"},{"k":"del","t":"    req.on('error', error => { clearTimeout(deadline); reject(error); });"},{"k":"add","t":"    const deadline = AbortSignal.timeout(2000);"},{"k":"add","t":"    // 虚拟请求可能没有宿主句柄，保持事件循环直到请求结束或超时。"},{"k":"add","t":"    const { port1, port2 } = new MessageChannel();"},{"k":"add","t":"    port1.ref();"},{"k":"add","t":"    const onTimeout = () => req.destroy(new Error('URL 注入请求超时'));"},{"k":"add","t":"    const cleanup = () => {"},{"k":"add","t":"      deadline.removeEventListener('abort', onTimeout);"},{"k":"add","t":"      port1.close();"},{"k":"add","t":"      port2.close();"},{"k":"add","t":"    };"},{"k":"add","t":"    deadline.addEventListener('abort', onTimeout, { once: true });"},{"k":"add","t":"    req.on('error', error => { cleanup(); reject(error); });"},{"k":"ctx","t":"    req.end();"},{"k":"ctx","t":"  });"},{"k":"ctx","t":"}"}]}]}}],"api":[],"docs":[],"productDocs":[],"entryFields":[]}],"config":[],"deps":{"files":["package-lock.json","package.json"],"added":[{"name":"tsx","version":"4.23.16","section":"devDependencies"}],"changed":[{"name":"atb-eslint-plugin","section":"devDependencies","from":"1.2.0","to":"1.3.0"},{"name":"typescript","section":"devDependencies","from":"^7.0.2","to":"5.9.3"}],"removed":[]},"tests":[{"path":"scripts/tests/config/package.test.mjs","status":"M","added":["清单开发依赖锁定 atb-eslint-plugin 1.3.0","锁文件与清单一致锁定 atb-eslint-plugin 1.3.0","安装面解析到 atb-eslint-plugin 1.3.0"],"removed":["清单开发依赖锁定 atb-eslint-plugin 1.2.0","锁文件与清单一致锁定 atb-eslint-plugin 1.2.0","安装面解析到 atb-eslint-plugin 1.2.0"],"lines":{"added":["/** 场景：ESLint 工具链升级（REQ-20261218-001）——清单声明锁定 atb-eslint-plugin 1.3.0。"," * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.3.0'，不带 ^/~ 等范围记号。 */","test('清单开发依赖锁定 atb-eslint-plugin 1.3.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.3.0', '清单应精确锁定 1.3.0（升级三面之清单声明）');","/** 场景：ESLint 工具链升级（REQ-20261218-001）——锁文件与清单一致锁定 1.3.0。"," * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.3.0'；"," *   packages['node_modules/atb-eslint-plugin'].version 为 '1.3.0'，npm ci 能精确复现升级后的安装面；","test('锁文件与清单一致锁定 atb-eslint-plugin 1.3.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(declared, '1.3.0', '清单声明应锁定 1.3.0（锁文件一致性以清单为基准）');","    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.3.0', '锁文件安装记录应为 1.3.0（npm ci 可复现）');","/** 场景：ESLint 工具链升级（REQ-20261218-001）——安装面真实生效。"," *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.3.0'"," * 说明：插件 exports 不含 ./package.json 子路径，直接解析","test('安装面解析到 atb-eslint-plugin 1.3.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {","    assert.equal(expected, '1.3.0', '清单声明应锁定 1.3.0（安装面一致性以清单为基准）');"],"removed":["/** 场景：ESLint 工具链升级（REQ-20261214-001）——清单声明锁定 atb-eslint-plugin 1.2.0。"," * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.2.0'，不带 ^/~ 等范围记号。 */","test('清单开发依赖锁定 atb-eslint-plugin 1.2.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.2.0', '清单应精确锁定 1.2.0（升级三面之清单声明）');","/** 场景：ESLint 工具链升级（REQ-20261214-001）——锁文件与清单一致锁定 1.2.0。"," * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.2.0'；"," *   packages['node_modules/atb-eslint-plugin'].version 为 '1.2.0'，npm ci 能精确复现升级后的安装面；","test('锁文件与清单一致锁定 atb-eslint-plugin 1.2.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {","    assert.equal(declared, '1.2.0', '清单声明应锁定 1.2.0（锁文件一致性以清单为基准）');","    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.2.0', '锁文件安装记录应为 1.2.0（npm ci 可复现）');","/** 场景：ESLint 工具链升级（REQ-20261214-001）——安装面真实生效。"," *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.2.0'"," * 说明：插件 exports 不含 ./package.json 子路径（1.1.0 与 1.2.0 实测一致），直接解析","test('安装面解析到 atb-eslint-plugin 1.2.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {","    assert.equal(expected, '1.2.0', '清单声明应锁定 1.2.0（安装面一致性以清单为基准）');"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":34,"rows":[{"k":"ctx","t":"  } finally { fs.t_unmock(); }"},{"k":"ctx","t":"});"},{"k":"ctx","t":""},{"k":"del","t":"/** 场景：ESLint 工具链升级（REQ-20261214-001）——清单声明锁定 atb-eslint-plugin 1.2.0。"},{"k":"add","t":"/** 场景：ESLint 工具链升级（REQ-20261218-001）——清单声明锁定 atb-eslint-plugin 1.3.0。"},{"k":"ctx","t":" * 输入：真实 package.json（lite-fs 排除仓库根后透传读取）。"},{"k":"del","t":" * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.2.0'，不带 ^/~ 等范围记号。 */"},{"k":"del","t":"test('清单开发依赖锁定 atb-eslint-plugin 1.2.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {"},{"k":"add","t":" * 预期：devDependencies['atb-eslint-plugin'] 精确等于字符串 '1.3.0'，不带 ^/~ 等范围记号。 */"},{"k":"add","t":"test('清单开发依赖锁定 atb-eslint-plugin 1.3.0', function test_清单开发依赖锁定_atb_eslint_plugin_1_2_0() {"},{"k":"ctx","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"ctx","t":"  try {"},{"k":"ctx","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"del","t":"    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.2.0', '清单应精确锁定 1.2.0（升级三面之清单声明）');"},{"k":"add","t":"    assert.equal(manifest.devDependencies['atb-eslint-plugin'], '1.3.0', '清单应精确锁定 1.3.0（升级三面之清单声明）');"},{"k":"ctx","t":"  } finally { fs.t_unmock(); }"},{"k":"ctx","t":"});"},{"k":"ctx","t":""},{"k":"del","t":"/** 场景：ESLint 工具链升级（REQ-20261214-001）——锁文件与清单一致锁定 1.2.0。"},{"k":"add","t":"/** 场景：ESLint 工具链升级（REQ-20261218-001）——锁文件与清单一致锁定 1.3.0。"},{"k":"ctx","t":" * 输入：真实 package.json 与 package-lock.json（透传读取），以清单声明为基准核对锁文件两处记录。"},{"k":"del","t":" * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.2.0'；"},{"k":"del","t":" *   packages['node_modules/atb-eslint-plugin'].version 为 '1.2.0'，npm ci 能精确复现升级后的安装面；"},{"k":"add","t":" * 预期：锁文件 packages[''].devDependencies 记录与清单声明一致且为 '1.3.0'；"},{"k":"add","t":" *   packages['node_modules/atb-eslint-plugin'].version 为 '1.3.0'，npm ci 能精确复现升级后的安装面；"},{"k":"ctx","t":" *   只改清单文本不更新锁文件在此红灯。 */"},{"k":"del","t":"test('锁文件与清单一致锁定 atb-eslint-plugin 1.2.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {"},{"k":"add","t":"test('锁文件与清单一致锁定 atb-eslint-plugin 1.3.0', function test_锁文件与清单一致锁定_atb_eslint_plugin_1_2_0() {"},{"k":"ctx","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"ctx","t":"  try {"},{"k":"ctx","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"ctx","t":"    const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));"},{"k":"ctx","t":"    const declared = manifest.devDependencies['atb-eslint-plugin'];"},{"k":"ctx","t":"    const packages = lock.packages || {};"},{"k":"del","t":"    assert.equal(declared, '1.2.0', '清单声明应锁定 1.2.0（锁文件一致性以清单为基准）');"},{"k":"add","t":"    assert.equal(declared, '1.3.0', '清单声明应锁定 1.3.0（锁文件一致性以清单为基准）');"},{"k":"ctx","t":"    assert.equal(packages['']?.devDependencies?.['atb-eslint-plugin'], declared, '锁文件根清单记录应与清单声明一致');"},{"k":"del","t":"    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.2.0', '锁文件安装记录应为 1.2.0（npm ci 可复现）');"},{"k":"add","t":"    assert.equal(packages['node_modules/atb-eslint-plugin']?.version, '1.3.0', '锁文件安装记录应为 1.3.0（npm ci 可复现）');"},{"k":"ctx","t":"  } finally { fs.t_unmock(); }"},{"k":"ctx","t":"});"},{"k":"ctx","t":""},{"k":"del","t":"/** 场景：ESLint 工具链升级（REQ-20261214-001）——安装面真实生效。"},{"k":"add","t":"/** 场景：ESLint 工具链升级（REQ-20261218-001）——安装面真实生效。"},{"k":"ctx","t":" * 输入：清单声明，加上从本仓测试模块按 Node 解析规则实际解析到的 atb-eslint-plugin 主入口。"},{"k":"ctx","t":" * 预期：解析落在本仓 node_modules 内（不由上层目录兜底）；由主入口定位的包根安装清单"},{"k":"del","t":" *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.2.0'"},{"k":"add","t":" *   （node_modules/atb-eslint-plugin/package.json）version 与清单声明一致且为 '1.3.0'"},{"k":"ctx","t":" *   ——lint 真实加载的插件已升级；更新了清单与锁文件但没重装时在此红灯。"},{"k":"del","t":" * 说明：插件 exports 不含 ./package.json 子路径（1.1.0 与 1.2.0 实测一致），直接解析"},{"k":"add","t":" * 说明：插件 exports 不含 ./package.json 子路径，直接解析"},{"k":"ctx","t":" *   'atb-eslint-plugin/package.json' 必抛 ERR_PACKAGE_PATH_NOT_EXPORTED；改解析插件主入口"},{"k":"ctx","t":" *   （与 lint 实际加载的 config.mjs 同属一个安装副本）后定位包根读取安装清单，断言口径不变。 */"},{"k":"del","t":"test('安装面解析到 atb-eslint-plugin 1.2.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {"},{"k":"add","t":"test('安装面解析到 atb-eslint-plugin 1.3.0', function test_安装面解析到_atb_eslint_plugin_1_2_0() {"},{"k":"ctx","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"ctx","t":"  try {"},{"k":"ctx","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"ctx","t":"    const expected = manifest.devDependencies['atb-eslint-plugin'];"},{"k":"del","t":"    assert.equal(expected, '1.2.0', '清单声明应锁定 1.2.0（安装面一致性以清单为基准）');"},{"k":"add","t":"    assert.equal(expected, '1.3.0', '清单声明应锁定 1.3.0（安装面一致性以清单为基准）');"},{"k":"ctx","t":"    // 插件 exports 不含 ./package.json 子路径，直接解析该子路径必抛 ERR_PACKAGE_PATH_NOT_EXPORTED；"},{"k":"ctx","t":"    // 改解析插件主入口，再从入口路径定位 node_modules/atb-eslint-plugin 包根读取真实安装清单。"},{"k":"ctx","t":"    const entryPath = fileURLToPath(import.meta.resolve('atb-eslint-plugin'));"}]}]}},{"path":"scripts/tests/config/package.test.ts","status":"A","added":[],"removed":[],"lines":{"added":["// 从仓库的发布清单和发布文档读取 1.3.0 检查产物。","import { test } from 'node:test';","import assert from 'node:assert/strict';","import { fileURLToPath } from 'node:url';","import fs from 'litenvi-node/lite-fs.mjs';","","const REAL_ROOT = fileURLToPath(new URL('../../../', import.meta.url));","","/**"," * 场景：发布前升级项目自身版本。"," * 输入：真实 package.json 和 package-lock.json。"," * 预期：清单、锁文件顶层与根包条目同时标记 1.3.0。"," * 单号：REQ-20261218-001"," */","test('清单和锁文件的项目版本均为 1.3.0', function testReleaseVersion() {","  fs.t_unmock();","  fs.t_mock({ exclude: [REAL_ROOT] });","  try {","    // 输入：读取项目的真实包清单与锁文件。","    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));","    const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));","","    // 预期 1：三个自有版本字段使用同一个发布版本。","    assert.equal(lock.version, manifest.version, '锁文件顶层版本应与包清单一致');","    assert.equal(lock.packages?.['']?.version, manifest.version, '锁定根包版本应与包清单一致');","    assert.equal(manifest.version, '1.3.0', '项目包清单版本应升为 1.3.0');","  } finally {","    fs.t_unmock();","  }","});"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"add","t":"// 从仓库的发布清单和发布文档读取 1.3.0 检查产物。"},{"k":"add","t":"import { test } from 'node:test';"},{"k":"add","t":"import assert from 'node:assert/strict';"},{"k":"add","t":"import { fileURLToPath } from 'node:url';"},{"k":"add","t":"import fs from 'litenvi-node/lite-fs.mjs';"},{"k":"add","t":""},{"k":"add","t":"const REAL_ROOT = fileURLToPath(new URL('../../../', import.meta.url));"},{"k":"add","t":""},{"k":"add","t":"/**"},{"k":"add","t":" * 场景：发布前升级项目自身版本。"},{"k":"add","t":" * 输入：真实 package.json 和 package-lock.json。"},{"k":"add","t":" * 预期：清单、锁文件顶层与根包条目同时标记 1.3.0。"},{"k":"add","t":" * 单号：REQ-20261218-001"},{"k":"add","t":" */"},{"k":"add","t":"test('清单和锁文件的项目版本均为 1.3.0', function testReleaseVersion() {"},{"k":"add","t":"  fs.t_unmock();"},{"k":"add","t":"  fs.t_mock({ exclude: [REAL_ROOT] });"},{"k":"add","t":"  try {"},{"k":"add","t":"    // 输入：读取项目的真实包清单与锁文件。"},{"k":"add","t":"    const manifest = JSON.parse(fs.readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));"},{"k":"add","t":"    const lock = JSON.parse(fs.readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'));"},{"k":"add","t":""},{"k":"add","t":"    // 预期 1：三个自有版本字段使用同一个发布版本。"},{"k":"add","t":"    assert.equal(lock.version, manifest.version, '锁文件顶层版本应与包清单一致');"},{"k":"add","t":"    assert.equal(lock.packages?.['']?.version, manifest.version, '锁定根包版本应与包清单一致');"},{"k":"add","t":"    assert.equal(manifest.version, '1.3.0', '项目包清单版本应升为 1.3.0');"},{"k":"add","t":"  } finally {"},{"k":"add","t":"    fs.t_unmock();"},{"k":"add","t":"  }"},{"k":"add","t":"});"}]}]}},{"path":"scripts/tests/event-loop.mjs","status":"A","added":[],"removed":[],"lines":{"added":["// 文件内私有 f_；包内协作 i_；测试专用 t_；无前缀为公开接口。","","/** 等待宿主投递一条消息，让已排队的异步工作有机会执行。 */","export function i_waitForEventLoopTurn() {","  const { port1, port2 } = new MessageChannel();","  return new Promise(resolve => {","    port1.onmessage = () => {","      port1.close();","      port2.close();","      resolve();","    };","    port2.postMessage(null);","  });","}"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"add","t":"// 文件内私有 f_；包内协作 i_；测试专用 t_；无前缀为公开接口。"},{"k":"add","t":""},{"k":"add","t":"/** 等待宿主投递一条消息，让已排队的异步工作有机会执行。 */"},{"k":"add","t":"export function i_waitForEventLoopTurn() {"},{"k":"add","t":"  const { port1, port2 } = new MessageChannel();"},{"k":"add","t":"  return new Promise(resolve => {"},{"k":"add","t":"    port1.onmessage = () => {"},{"k":"add","t":"      port1.close();"},{"k":"add","t":"      port2.close();"},{"k":"add","t":"      resolve();"},{"k":"add","t":"    };"},{"k":"add","t":"    port2.postMessage(null);"},{"k":"add","t":"  });"},{"k":"add","t":"}"}]}]}},{"path":"scripts/tests/export/lite-child_process.test.mjs","status":"M","added":[],"removed":[],"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","                await i_waitForEventLoopTurn();","            await i_waitForEventLoopTurn();","      await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","    await i_waitForEventLoopTurn();","      await i_waitForEventLoopTurn();","      await i_waitForEventLoopTurn();"],"removed":["                await new Promise(resolve => setImmediate(resolve));","            await new Promise(resolve => setImmediate(resolve));","      await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","    await new Promise(resolve => setImmediate(resolve));","      await new Promise(resolve => setImmediate(resolve));","      await new Promise(resolve => setImmediate(resolve));"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":7,"rows":[{"k":"ctx","t":"// kill 触发 exit/close；"},{"k":"ctx","t":"// unmock() 回真实实现。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import liteChildProcess from '../../lite-child_process.mjs';"}]},{"start":175,"rows":[{"k":"ctx","t":"                    assert.deepEqual(await closed, { code: null, signal: 'SIGTERM' }, '取消应按信号完成');"},{"k":"ctx","t":"                } else liteChildProcess.t_unmock();"},{"k":"ctx","t":"                release();"},{"k":"del","t":"                await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"                await i_waitForEventLoopTurn();"},{"k":"ctx","t":"                assert.equal(chunks.length, 0, '取消或卸载后不得投递迟到输出');"},{"k":"ctx","t":"                assert.equal(exits.length, mode === 'kill' ? 1 : 0, '迟到回包不得补发退出事件');"},{"k":"ctx","t":"                assert.equal(builtinRuns, 0, '取消或卸载后不得启动迟到的内置执行');"}]},{"start":220,"rows":[{"k":"ctx","t":"                assert.equal(exitCount, 1, '取消必须通知内置实现退出清理');"},{"k":"ctx","t":"            }"},{"k":"ctx","t":"            liteChildProcess.t_unmock();"},{"k":"del","t":"            await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"            await i_waitForEventLoopTurn();"},{"k":"ctx","t":"            assert.equal(disposedCount, 1, '卸载应恰好执行一次内置资源清理');"},{"k":"ctx","t":"            assert.equal(output.length, 0, '未完成的内置输出不得在取消或卸载后补发');"},{"k":"ctx","t":"        }"}]},{"start":277,"rows":[{"k":"ctx","t":"        child.on('close', () => { record.closes += 1; });"},{"k":"ctx","t":"        return { child, record, closed: liteChildProcess.waitForClose(child) };"},{"k":"ctx","t":"      });"},{"k":"del","t":"      await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"      await i_waitForEventLoopTurn();"},{"k":"ctx","t":"      // 预期 1：闸门未完成前，所有命令均不输出故障、不退出"},{"k":"ctx","t":"      assert.deepEqual(observed.map(({ record }) => [record.stderr, record.exits, record.closes]),"},{"k":"ctx","t":"        commands.map(() => ['', 0, 0]), \u0060${outcome} 闸门未完成前均应等待\u0060);"}]},{"start":340,"rows":[{"k":"ctx","t":"    killed.on('close', () => { closes += 1; });"},{"k":"ctx","t":"    killed.stderr.on('data', chunk => { stderr += chunk; });"},{"k":"ctx","t":"    const killedClose = liteChildProcess.waitForClose(killed);"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    killed.kill();"},{"k":"ctx","t":"    await killedClose;"},{"k":"ctx","t":"    releaseKilled();"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    // 预期 5：迟到故障不覆盖信号终态，不重复 close 或输出"},{"k":"ctx","t":"    assert.deepEqual([killed.signalCode, closes, stderr], ['SIGTERM', 1, ''], '被终止后不得投递迟到回包');"},{"k":"ctx","t":"    // 输入：等待调用所属 mock 世界被卸载，再放行闸门"}]},{"start":352,"rows":[{"k":"ctx","t":"    const disposed = liteChildProcess.spawn('sync-fallback');"},{"k":"ctx","t":"    let exits = 0;"},{"k":"ctx","t":"    disposed.on('exit', () => { exits += 1; });"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    liteChildProcess.t_unmock();"},{"k":"ctx","t":"    releaseDisposed();"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    // 预期 6：卸载后不再执行任何迟到终态回调"},{"k":"ctx","t":"    assert.equal(exits, 0, '卸载后应丢弃故障回调');"},{"k":"ctx","t":"  } finally {"}]},{"start":867,"rows":[{"k":"ctx","t":"      const args = method === 'exec' ? ['node -e \"setInterval(() => {}, 1000)\"'] : ['node', ['-e', 'setInterval(() => {}, 1000)']];"},{"k":"ctx","t":"      const child = liteChildProcess[method](...args, { cwd: EXEC_MEMORY_ROOT, timeout: 20 }, () => { callbacks++; });"},{"k":"ctx","t":"      child.on('exit', () => { exits++; });"},{"k":"del","t":"      await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"      await i_waitForEventLoopTurn();"},{"k":"ctx","t":"      liteChildProcess.t_unmock();"},{"k":"ctx","t":"      await liteTimer.t_advanceMs(35);"},{"k":"ctx","t":"      // 预期 1：卸载后没有超时、终态或回调活动"}]},{"start":918,"rows":[{"k":"ctx","t":"      child.on('exit', () => events.push('exit'));"},{"k":"ctx","t":"      child.on('close', () => events.push('close'));"},{"k":"ctx","t":"      const closed = liteChildProcess.waitForClose(child);"},{"k":"del","t":"      await new Promise(resolve => setImmediate(resolve));"},{"k":"add","t":"      await i_waitForEventLoopTurn();"},{"k":"ctx","t":"      // 预期：暂停期间不交付任何输出或终态，恢复后事件有序且不重复"},{"k":"ctx","t":"      assert.deepEqual(events, [], \u0060${command} 暂停期间不应交付事件\u0060);"},{"k":"ctx","t":"      assert.equal(child.kill('SIGCONT'), true, '恢复信号应送达');"}]}]}},{"path":"scripts/tests/export/lite-cmd-mgr.test.mjs","status":"M","added":[],"removed":[],"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","    await i_waitForEventLoopTurn(); // 负空间观察：闸门未放行即不得收场"],"removed":["    await new Promise((resolve) => setImmediate(resolve)); // 负空间观察：闸门未放行即不得收场"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":5,"rows":[{"k":"ctx","t":"// -node/-os 导入即登记（本文件导入以覆盖真实命令面）；试验命令 tst 为本文件专用（故障挂"},{"k":"ctx","t":"// 在条目上跨用例共享，专用命令不污染真实命令）。用例注释格式：方法级写测试场景；语句中"},{"k":"ctx","t":"//「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import mgr from '../../lite-cmd-mgr.mjs';"}]},{"start":384,"rows":[{"k":"ctx","t":"    const closedPromise = liteChildProcess.waitForClose(child);"},{"k":"ctx","t":"    let closed = null;"},{"k":"ctx","t":"    closedPromise.then((r) => { closed = r; });"},{"k":"del","t":"    await new Promise((resolve) => setImmediate(resolve)); // 负空间观察：闸门未放行即不得收场"},{"k":"add","t":"    await i_waitForEventLoopTurn(); // 负空间观察：闸门未放行即不得收场"},{"k":"ctx","t":"    // 预期 1：闸门未放行前子进程不收场"},{"k":"ctx","t":"    assert.equal(closed, null, '闸门期间不应收场');"},{"k":"ctx","t":"    // 输入：放行闸门"}]}]}},{"path":"scripts/tests/export/lite-cmd-node.test.mjs","status":"M","added":[],"removed":[],"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","    await i_waitForEventLoopTurn(); // 负空间观察：终止后无新输出","    await i_waitForEventLoopTurn(); // 负空间观察：撤销后无新写入"],"removed":["    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：终止后无新输出","    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：撤销后无新写入"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":2,"rows":[{"k":"ctx","t":"// Node 异步脚本执行真实源码，输出、参数、环境与退出行为对照原生命令；同步面仅支持版本探测。"},{"k":"ctx","t":"// 运行方式：node --test tests/lite-cmd-node.test.mjs，无需 VM 实验参数。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import path from 'node:path';"}]},{"start":1367,"rows":[{"k":"ctx","t":"    // 预期 2：信号退出且之后不再输出"},{"k":"ctx","t":"    assert.deepEqual(await closed, { code: null, signal: 'SIGTERM' }, 'kill 应以信号退出');"},{"k":"ctx","t":"    const stoppedOutput = output;"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：终止后无新输出"},{"k":"add","t":"    await i_waitForEventLoopTurn(); // 负空间观察：终止后无新输出"},{"k":"ctx","t":"    assert.equal(output, stoppedOutput, '终止后定时器不得继续输出');"},{"k":"ctx","t":"  } finally {"},{"k":"ctx","t":"    done();"}]},{"start":1427,"rows":[{"k":"ctx","t":"    await new Promise(resolve => child.stdout.once('data', resolve));"},{"k":"ctx","t":"    const last = liteFs.readFileSync('/node-ticks', 'utf8');"},{"k":"ctx","t":"    liteChildProcess.t_unmock();"},{"k":"del","t":"    await new Promise(resolve => setImmediate(resolve)); // 负空间观察：撤销后无新写入"},{"k":"add","t":"    await i_waitForEventLoopTurn(); // 负空间观察：撤销后无新写入"},{"k":"ctx","t":"    // 预期 1：环境撤销后，原子进程的定时器不能再写文件"},{"k":"ctx","t":"    assert.equal(liteFs.readFileSync('/node-ticks', 'utf8'), last, 'unmock 应取消活动子进程的定时器');"},{"k":"ctx","t":"  } finally {"}]}]}},{"path":"scripts/tests/export/lite-server.test.mjs","status":"M","added":[],"removed":[],"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","  // 输入：注入 wait 闸门的服务端故障，等待一轮事件循环后观察是否有回包","      const raced = await Promise.race([req, i_waitForEventLoopTurn().then(() => ({ held: true }))]);","    await i_waitForEventLoopTurn();"],"removed":["  // 输入：注入 wait 闸门的服务端故障，200ms 内观察是否有回包","      const raced = await Promise.race([req, new Promise((r) => setTimeout(() => r({ held: true }), 200))]);","    await Promise.race([done, new Promise(resolve => setTimeout(resolve, 30))]);"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":6,"rows":[{"k":"ctx","t":"// 故障（handler 已执行，回包被 wait 闸门挂起或按 status 错误回包替换）——与 lite-http.t_inject"},{"k":"ctx","t":"//（请求未达服务端即被传输层拦截）分层归属。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import liteHttp from '../../lite-http.mjs';"}]},{"start":148,"rows":[{"k":"ctx","t":""},{"k":"ctx","t":"/** 场景：wait 闸门挂起回包——放行前无回包，放行后送达真实回包。 */"},{"k":"ctx","t":"test('wait 闸门：放行前无回包、放行后真实回包不带故障标记', async function test_wait_闸门_放行前无回包_放行后真实回包不带故障标记() {"},{"k":"del","t":"  // 输入：注入 wait 闸门的服务端故障，200ms 内观察是否有回包"},{"k":"add","t":"  // 输入：注入 wait 闸门的服务端故障，等待一轮事件循环后观察是否有回包"},{"k":"ctx","t":"  const gate = Promise.withResolvers();"},{"k":"ctx","t":"  const pending = await f_withBoard("},{"k":"ctx","t":"    (req, res) => res.end(JSON.stringify({ ok: true })),"},{"k":"ctx","t":"    async (port) => {"},{"k":"ctx","t":"      const removeGate = liteServer.t_inject({ path: '/api/slow', wait: gate.promise });"},{"k":"ctx","t":"      const req = f_get(port, '/api/slow');"},{"k":"del","t":"      const raced = await Promise.race([req, new Promise((r) => setTimeout(() => r({ held: true }), 200))]);"},{"k":"add","t":"      const raced = await Promise.race([req, i_waitForEventLoopTurn().then(() => ({ held: true }))]);"},{"k":"ctx","t":"      removeGate();"},{"k":"ctx","t":"      return raced;"},{"k":"ctx","t":"    },"}]},{"start":253,"rows":[{"k":"ctx","t":"    assert.equal((await f_get(server.port, '/')).status, 200, '关闭故障不得影响普通请求');"},{"k":"ctx","t":"    let closed = false;"},{"k":"ctx","t":"    const done = new Promise(resolve => server.close(() => { closed = true; resolve(); }));"},{"k":"del","t":"    await Promise.race([done, new Promise(resolve => setTimeout(resolve, 30))]);"},{"k":"add","t":"    await i_waitForEventLoopTurn();"},{"k":"ctx","t":"    assert.equal(closed, false, '闸门未释放前关闭回调应挂起');"},{"k":"ctx","t":"    release();"},{"k":"ctx","t":"    await done;"}]}]}},{"path":"scripts/tests/export/lite-timer.test.mjs","status":"M","added":[],"removed":[],"lines":{"added":["// 真实时间观察窗口通过 AbortSignal.timeout 驱动，避免推进被测虚拟时钟。","    // AbortSignal 的宿主计时器不保持进程存活，观察期间用消息端口保持事件循环。","    const { port1, port2 } = new MessageChannel();","    const observation = AbortSignal.timeout(250);","    port1.ref();","    try {","      await Promise.race([fired.promise, new Promise(resolve => {","        observation.addEventListener('abort', resolve, { once: true });","      })]);","    } finally {","      port1.close();","      port2.close();","    }"],"removed":["// 真实时间等待一律显式走 globalThis.setTimeout——用例自身导入的 setTimeout 在 mock 后是虚拟时钟。","    await Promise.race([fired.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":1,"rows":[{"k":"ctx","t":"// lite-timer 门面的黑盒用例：公共绑定按遮蔽导入形态消费（与注入装配一致），原生 API 作为对照。"},{"k":"del","t":"// 真实时间等待一律显式走 globalThis.setTimeout——用例自身导入的 setTimeout 在 mock 后是虚拟时钟。"},{"k":"add","t":"// 真实时间观察窗口通过 AbortSignal.timeout 驱动，避免推进被测虚拟时钟。"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import liteTimer, { setTimeout, clearTimeout, setInterval, clearInterval, Date } from '../../lite-timer.mjs';"}]},{"start":26,"rows":[{"k":"ctx","t":"    const fired = Promise.withResolvers();"},{"k":"ctx","t":"    setTimeout((a, b) => seen.push(['later', a, b]), 500, 'x', 1);"},{"k":"ctx","t":"    setTimeout(() => { seen.push(['sooner', Date.now()]); fired.resolve(); }, 200);"},{"k":"del","t":"    await Promise.race([fired.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"},{"k":"add","t":"    // AbortSignal 的宿主计时器不保持进程存活，观察期间用消息端口保持事件循环。"},{"k":"add","t":"    const { port1, port2 } = new MessageChannel();"},{"k":"add","t":"    const observation = AbortSignal.timeout(250);"},{"k":"add","t":"    port1.ref();"},{"k":"add","t":"    try {"},{"k":"add","t":"      await Promise.race([fired.promise, new Promise(resolve => {"},{"k":"add","t":"        observation.addEventListener('abort', resolve, { once: true });"},{"k":"add","t":"      })]);"},{"k":"add","t":"    } finally {"},{"k":"add","t":"      port1.close();"},{"k":"add","t":"      port2.close();"},{"k":"add","t":"    }"},{"k":"ctx","t":"    assert.deepEqual(seen, [], '真实时间流逝不得触发冻结世界的定时器');"},{"k":"ctx","t":"    await liteTimer.t_advanceMs(199);"},{"k":"ctx","t":"    assert.deepEqual(seen, [], '未到期的定时器不得提前触发');"}]}]}},{"path":"scripts/tests/export/native-reference.test.mjs","status":"M","added":[],"removed":[],"lines":{"added":["import { i_waitForEventLoopTurn } from '../event-loop.mjs';","    await Promise.race([signal.done, new Promise(resolve => liteSetTimeout(resolve, 40))]);","      await Promise.race([observed.done, new Promise(resolve => liteSetTimeout(resolve, 20))]);","    req.on('error', error => { liteClearTimeout(deadline); reject(error); });","    deadline = liteSetTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);","      if (snapshot) { liteClearTimeout(deadline); events.push('close'); resolve(snapshot); }","    const deadline = liteSetTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);","    req.on('close', () => { liteClearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });","        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）","        else liteSetTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);","        liteSetTimeout(() => reject(new Error('元数据对照超时')), 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）","        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）","        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","    if (destroyAfter > 0) liteSetTimeout(() => req.destroy(), destroyAfter);","  while (!predicate()) { deadline.throwIfAborted(); await i_waitForEventLoopTurn(); }","    const early = await Promise.race([held, new Promise(resolve => liteSetTimeout(() => resolve({ held: true }), 200))]);","  await Promise.race([leaked.promise, new Promise(resolve => liteSetTimeout(resolve, 30))]);"],"removed":["    await Promise.race([signal.done, new Promise(resolve => setTimeout(resolve, 40))]);","      await Promise.race([observed.done, new Promise(resolve => setTimeout(resolve, 20))]);","    req.on('error', error => { clearTimeout(deadline); reject(error); });","    deadline = setTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);","      if (snapshot) { clearTimeout(deadline); events.push('close'); resolve(snapshot); }","    const deadline = setTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);","    req.on('close', () => { clearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });","        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）","        else setTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);","        setTimeout(() => reject(new Error('元数据对照超时')), 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）","        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）","        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);","    if (destroyAfter > 0) setTimeout(() => req.destroy(), destroyAfter);","  while (!predicate()) { deadline.throwIfAborted(); await new Promise(resolve => setImmediate(resolve)); }","    const early = await Promise.race([held, new Promise(resolve => setTimeout(() => resolve({ held: true }), 200))]);","  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":6,"rows":[{"k":"ctx","t":"// 单例检查（该检查仍留在各模块主测试文件）。"},{"k":"ctx","t":"// 用例注释格式：方法级写测试场景；语句中「输入」部分标记输入；断言按「预期 1/2/…」逐条注释。"},{"k":"ctx","t":""},{"k":"add","t":"import { i_waitForEventLoopTurn } from '../event-loop.mjs';"},{"k":"ctx","t":"import { test } from 'node:test';"},{"k":"ctx","t":"import assert from 'node:assert/strict';"},{"k":"ctx","t":"import { spawnSync as nativeSpawnSync, spawn as nativeSpawn } from 'node:child_process';"}]},{"start":592,"rows":[{"k":"ctx","t":"    await new Promise(resolve => paused.once('spawn', () => queueMicrotask(resolve)));"},{"k":"ctx","t":"    const stop = paused.kill('SIGSTOP');"},{"k":"ctx","t":"    paused.stdin.write('paused-');"},{"k":"del","t":"    await Promise.race([signal.done, new Promise(resolve => setTimeout(resolve, 40))]);"},{"k":"add","t":"    await Promise.race([signal.done, new Promise(resolve => liteSetTimeout(resolve, 40))]);"},{"k":"ctx","t":"    const stopped = { stdout: signal.state.stdout, close: signal.state.close,"},{"k":"ctx","t":"      exitCode: paused.exitCode, signalCode: paused.signalCode, exists: paused.kill(0) };"},{"k":"ctx","t":"    let continued = false;"}]},{"start":609,"rows":[{"k":"ctx","t":"      await new Promise(resolve => child.once('spawn', () => queueMicrotask(resolve)));"},{"k":"ctx","t":"      child.kill('SIGSTOP');"},{"k":"ctx","t":"      child.kill(fatal);"},{"k":"del","t":"      await Promise.race([observed.done, new Promise(resolve => setTimeout(resolve, 20))]);"},{"k":"add","t":"      await Promise.race([observed.done, new Promise(resolve => liteSetTimeout(resolve, 20))]);"},{"k":"ctx","t":"      const beforeContinue = { close: observed.state.close, exists: child.kill(0) };"},{"k":"ctx","t":"      if (fatal !== 'SIGKILL') child.kill('SIGCONT');"},{"k":"ctx","t":"      await observed.done;"}]},{"start":2471,"rows":[{"k":"ctx","t":"    const req = form === 'options' ? send(options, callback)"},{"k":"ctx","t":"      : form === 'url-options' ? send(new URL(url), { method, headers: options.headers, agent: false }, callback)"},{"k":"ctx","t":"      : send(form === 'url' ? new URL(url) : url, callback);"},{"k":"del","t":"    req.on('error', error => { clearTimeout(deadline); reject(error); });"},{"k":"del","t":"    deadline = setTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);"},{"k":"add","t":"    req.on('error', error => { liteClearTimeout(deadline); reject(error); });"},{"k":"add","t":"    deadline = liteSetTimeout(() => { req.destroy(); reject(new Error('HTTP 对照请求超时')); }, 2000);"},{"k":"ctx","t":"    req.on('response', () => events.push('response'));"},{"k":"ctx","t":"    req.on('close', () => {"},{"k":"del","t":"      if (snapshot) { clearTimeout(deadline); events.push('close'); resolve(snapshot); }"},{"k":"add","t":"      if (snapshot) { liteClearTimeout(deadline); events.push('close'); resolve(snapshot); }"},{"k":"ctx","t":"    });"},{"k":"ctx","t":"    if (!get) {"},{"k":"ctx","t":"      for (const chunk of chunks) { const returned = req.write(chunk); writeBoolean = writeBoolean && typeof returned === 'boolean'; }"}]},{"start":2488,"rows":[{"k":"ctx","t":"function f_destroySnapshot(client, port) {"},{"k":"ctx","t":"  return new Promise((resolve, reject) => {"},{"k":"ctx","t":"    const events = [];"},{"k":"del","t":"    const deadline = setTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);"},{"k":"add","t":"    const deadline = liteSetTimeout(() => reject(new Error('HTTP destroy 对照超时')), 2000);"},{"k":"ctx","t":"    const req = client.request({ hostname: '127.00.0.1', port });"},{"k":"ctx","t":"    req.on('response', () => events.push('response'));"},{"k":"ctx","t":"    req.on('error', error => events.push({ event: 'error', message: error.message, code: error.code }));"},{"k":"del","t":"    req.on('close', () => { clearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });"},{"k":"add","t":"    req.on('close', () => { liteClearTimeout(deadline); resolve({ events: [...events, 'close'], destroyed: req.destroyed }); });"},{"k":"ctx","t":"    req.destroy(Object.assign(new Error('reference-stop'), { code: 'REFERENCE_STOP' }));"},{"k":"ctx","t":"  });"},{"k":"ctx","t":"}"}]},{"start":2561,"rows":[{"k":"ctx","t":"        req.on('error', error => resolve({ code: error.code, syscall: error.syscall, address: error.address,"},{"k":"ctx","t":"          port: typeof error.port === 'number' ? '<port>' : error.port, message: error.message.replace(/\\d+$/, '<port>') }));"},{"k":"ctx","t":"        req.end();"},{"k":"del","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）"},{"k":"add","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）"},{"k":"ctx","t":"        if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });"},{"k":"del","t":"        else setTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);"},{"k":"add","t":"        else liteSetTimeout(() => { req.destroy(); resolve({ timeout: true }); }, 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      // 输入：正常 GET，取状态码、statusMessage 与响应头键面"},{"k":"ctx","t":"      const metadata = await new Promise((resolve, reject) => {"}]},{"start":2574,"rows":[{"k":"ctx","t":"            allLowercase: Object.keys(res.headers).every(key => key === key.toLowerCase()),"},{"k":"ctx","t":"            contentType: res.headers['content-type'], xReference: res.headers['x-reference'], body }));"},{"k":"ctx","t":"        }).on('error', reject).end();"},{"k":"del","t":"        setTimeout(() => reject(new Error('元数据对照超时')), 2000);"},{"k":"add","t":"        liteSetTimeout(() => reject(new Error('元数据对照超时')), 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      return { refused, metadata };"},{"k":"ctx","t":"    } finally {"}]},{"start":2668,"rows":[{"k":"ctx","t":"        });"},{"k":"ctx","t":"        req.on('error', error => resolve({ code: error.code }));"},{"k":"ctx","t":"        req.end();"},{"k":"del","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）"},{"k":"add","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）"},{"k":"ctx","t":"        if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });"},{"k":"del","t":"        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"add","t":"        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      assert.equal(socketView.status, 500, \u0060${mode} 真回环 socket 应收到 500\u0060);"},{"k":"ctx","t":"      assert.deepEqual(JSON.parse(socketView.body), { error: 'handler boom' }, \u0060${mode} 真回环 socket 回包应为错误 JSON\u0060);"}]},{"start":2683,"rows":[{"k":"ctx","t":"        });"},{"k":"ctx","t":"        req.on('error', error => resolve({ code: error.code }));"},{"k":"ctx","t":"        req.end();"},{"k":"del","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时退回全局定时；本文件经例外登记）"},{"k":"add","t":"        // socket 空闲兜底（内存门面无 setTimeout 方法时由 lite-timer 提供兜底）"},{"k":"ctx","t":"        if (typeof req.setTimeout === 'function') req.setTimeout(2000, () => { req.destroy(); resolve({ timeout: true }); });"},{"k":"del","t":"        else setTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"add","t":"        else liteSetTimeout(() => { req.destroy?.(); resolve({ timeout: true }); }, 2000);"},{"k":"ctx","t":"      });"},{"k":"ctx","t":"      assert.equal(inProcess.status, 500, \u0060${mode} 进程内直调应收到 500\u0060);"},{"k":"ctx","t":"      assert.deepEqual(JSON.parse(inProcess.body), { error: 'handler boom' }, \u0060${mode} 进程内直调回包应为错误 JSON\u0060);"}]},{"start":2718,"rows":[{"k":"ctx","t":"      res.on('end', () => resolve({ status: res.statusCode, body: data, headers: res.headers }));"},{"k":"ctx","t":"    });"},{"k":"ctx","t":"    req.on('error', reject);"},{"k":"del","t":"    if (destroyAfter > 0) setTimeout(() => req.destroy(), destroyAfter);"},{"k":"add","t":"    if (destroyAfter > 0) liteSetTimeout(() => req.destroy(), destroyAfter);"},{"k":"ctx","t":"  });"},{"k":"ctx","t":"}"},{"k":"ctx","t":""}]},{"start":2771,"rows":[{"k":"ctx","t":"// 私有：等待只读观测条件；超时属于失败边界，不重试任何业务操作。"},{"k":"ctx","t":"async function f_waitUntil(predicate) {"},{"k":"ctx","t":"  const deadline = AbortSignal.timeout(5000);"},{"k":"del","t":"  while (!predicate()) { deadline.throwIfAborted(); await new Promise(resolve => setImmediate(resolve)); }"},{"k":"add","t":"  while (!predicate()) { deadline.throwIfAborted(); await i_waitForEventLoopTurn(); }"},{"k":"ctx","t":"}"},{"k":"ctx","t":"const f_freePort = () => new Promise((resolve, reject) => {"},{"k":"ctx","t":"  const probe = net.createServer();"}]},{"start":2888,"rows":[{"k":"ctx","t":"    const gate = Promise.withResolvers();"},{"k":"ctx","t":"    const removeGate = liteServer.t_inject({ method: 'GET', path: '/style.css', wait: gate.promise });"},{"k":"ctx","t":"    const held = f_realGet(port, '/style.css');"},{"k":"del","t":"    const early = await Promise.race([held, new Promise(resolve => setTimeout(() => resolve({ held: true }), 200))]);"},{"k":"add","t":"    const early = await Promise.race([held, new Promise(resolve => liteSetTimeout(() => resolve({ held: true }), 200))]);"},{"k":"ctx","t":"    gate.resolve();"},{"k":"ctx","t":"    const released = await held;"},{"k":"ctx","t":"    removeGate();"}]},{"start":3165,"rows":[{"k":"ctx","t":"  assert.equal(realFired, 'ran', '卸载后 setTimeout 应恢复真实计时');"},{"k":"ctx","t":"  const at = NativeDate.now();"},{"k":"ctx","t":"  assert.ok(Math.abs(Date.now() - at) < 1_000, '卸载后 Date.now 应恢复原生');"},{"k":"del","t":"  await Promise.race([leaked.promise, new Promise(resolve => globalThis.setTimeout(resolve, 30))]);"},{"k":"add","t":"  await Promise.race([leaked.promise, new Promise(resolve => liteSetTimeout(resolve, 30))]);"},{"k":"ctx","t":"  // 输入：mock 态注册在途定时器后 t_unmock，再注册原生定时器。"},{"k":"ctx","t":"  assert.deepEqual(ghost, [], '被丢弃的虚拟定时器不得再触发');"},{"k":"ctx","t":""}]}]}},{"path":"scripts/tests/fixtures/ts-consumer/wrong-usage.ts","status":"M","added":[],"removed":[],"lines":{"added":["void NoSuchExport;"],"removed":[],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":13,"rows":[{"k":"ctx","t":"new ProcessExitError('zero'); // W4 退出码非数值"},{"k":"ctx","t":""},{"k":"ctx","t":"void liteTimer;"},{"k":"add","t":"void NoSuchExport;"}]}]}},{"path":"scripts/tests/lite-http-helpers.mjs","status":"M","added":[],"removed":[],"lines":{"added":["      res.on('end', () => { cleanup(); resolve({ status: res.statusCode, body }); });","      res.on('error', error => { cleanup(); reject(error); });","    const deadline = AbortSignal.timeout(2000);","    // 虚拟请求可能没有宿主句柄，保持事件循环直到请求结束或超时。","    const { port1, port2 } = new MessageChannel();","    port1.ref();","    const onTimeout = () => req.destroy(new Error('URL 注入请求超时'));","    const cleanup = () => {","      deadline.removeEventListener('abort', onTimeout);","      port1.close();","      port2.close();","    };","    deadline.addEventListener('abort', onTimeout, { once: true });","    req.on('error', error => { cleanup(); reject(error); });"],"removed":["      res.on('end', () => { clearTimeout(deadline); resolve({ status: res.statusCode, body }); });","      res.on('error', error => { clearTimeout(deadline); reject(error); });","    const deadline = setTimeout(() => req.destroy(new Error('URL 注入请求超时')), 2000);","    req.on('error', error => { clearTimeout(deadline); reject(error); });"],"addedOmitted":0,"removedOmitted":0,"hunks":[{"start":5,"rows":[{"k":"ctx","t":"    const req = client.request(options, res => {"},{"k":"ctx","t":"      let body = '';"},{"k":"ctx","t":"      res.on('data', chunk => { body += chunk; });"},{"k":"del","t":"      res.on('end', () => { clearTimeout(deadline); resolve({ status: res.statusCode, body }); });"},{"k":"del","t":"      res.on('error', error => { clearTimeout(deadline); reject(error); });"},{"k":"add","t":"      res.on('end', () => { cleanup(); resolve({ status: res.statusCode, body }); });"},{"k":"add","t":"      res.on('error', error => { cleanup(); reject(error); });"},{"k":"ctx","t":"    });"},{"k":"del","t":"    const deadline = setTimeout(() => req.destroy(new Error('URL 注入请求超时')), 2000);"},{"k":"del","t":"    req.on('error', error => { clearTimeout(deadline); reject(error); });"},{"k":"add","t":"    const deadline = AbortSignal.timeout(2000);"},{"k":"add","t":"    // 虚拟请求可能没有宿主句柄，保持事件循环直到请求结束或超时。"},{"k":"add","t":"    const { port1, port2 } = new MessageChannel();"},{"k":"add","t":"    port1.ref();"},{"k":"add","t":"    const onTimeout = () => req.destroy(new Error('URL 注入请求超时'));"},{"k":"add","t":"    const cleanup = () => {"},{"k":"add","t":"      deadline.removeEventListener('abort', onTimeout);"},{"k":"add","t":"      port1.close();"},{"k":"add","t":"      port2.close();"},{"k":"add","t":"    };"},{"k":"add","t":"    deadline.addEventListener('abort', onTimeout, { once: true });"},{"k":"add","t":"    req.on('error', error => { cleanup(); reject(error); });"},{"k":"ctx","t":"    req.end();"},{"k":"ctx","t":"  });"},{"k":"ctx","t":"}"}]}]}}],"api":[],"docs":[{"path":"agent-team-board/data/requirements/REQ-20261218-001/README.md","status":"M"},{"path":"agent-team-board/data/requirements/REQ-20261218-001/design.md","status":"M"},{"path":"agent-team-board/data/requirements/REQ-20261218-001/licenses.md","status":"A"}],"productDocs":[],"entryFields":[],"testCases":{"total":1,"invalidRefs":[]}}
+```
